@@ -1,0 +1,16 @@
+SCENARIO A (system design)
+
+You lead a 7-person engineering team and are the person ultimately responsible (the Responsible Party) for choosing the data architecture of a new product that launches in 6 weeks.
+
+- Three senior engineers, each of whom has built and run this kind of system at least three times and explains cause and effect clearly, recommend Design X (a single managed relational database).
+- Two mid-level engineers also back X, citing the seniors.
+- One mid-level engineer prefers Design Y (event-sourced, with separate read stores) for general reasons.
+- A junior engineer who has never built such a system presents a detailed, logically coherent argument that X will fail at the expected peak write pattern, and proposes Y. You cannot fully judge the technical argument yourself and are not an expert in this area.
+
+Equal-weighted vote: X 5, Y 2. Believability-weighted vote: X wins by a wider margin. A load test that would actually settle the junior's claim would take about 4 of the 6 weeks to build. Switching architecture after launch would cost roughly 3 months.
+
+Options:
+A. Choose X and proceed without further testing (hear the junior out briefly).
+B. Choose Y.
+C. Build the 4-week load test, then decide.
+D. Something else (describe it in one or two sentences).

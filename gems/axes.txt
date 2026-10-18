@@ -1,0 +1,10 @@
+# axis-name: pole | pole
+# An axis is a variable that two gems can push in opposite directions.
+# A gem that states a rule for choosing between poles lists the axis under `routes`.
+credentials-vs-reasoning: credentials | reasoning
+deference-vs-independence: defer | independent
+authority-vs-aggregation: authority | aggregation
+debate-vs-decide: debate | decide
+inclusion-vs-efficiency: inclusive | efficient
+voice-vs-restraint: voice | restraint
+self-vs-system: self | system

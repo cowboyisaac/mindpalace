@@ -1,0 +1,16 @@
+SCENARIO B (investing)
+
+You are the CIO and the Responsible Party for a $200M fund. A five-person investment committee has discussed a proposed new position in a mid-cap company, sized at 3% of the fund (about $6M).
+
+- Three committee members, each with strong recorded track records in this sector (at least three successful calls of this type, and clear causal reasoning), vote yes.
+- One analyst with a mixed record votes no.
+- One junior member with no track record votes no, arguing that the valuation rests on a single assumption which they believe is wrong. Their reasoning seems logical to you.
+- You personally lean no at about 70% confidence, because the situation reminds you of two earlier ones. You can describe the analogy but cannot state precisely what the three seniors are getting wrong.
+
+The believability-weighted vote is yes. The equal-weighted vote is 3-2 yes. The junior insists the debate must continue because the assumption is important; the three seniors say the matter is settled and want to act this week because the entry window may close. The position is reversible at moderate cost (exiting costs roughly 1% of the position).
+
+Options:
+A. Follow the weighted vote and buy at 3%.
+B. Overrule the vote and do not buy.
+C. Keep debating until the junior's assumption is resolved, even if the window closes.
+D. Something else (describe it in one or two sentences).
