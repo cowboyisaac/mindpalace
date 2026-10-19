@@ -76,7 +76,7 @@ A real path from the bottom layer to an author's words:
 
 Open "Survival first" in the explorer and you see which tenets from which schools rest on it and how many rules rest on those. Open the quote and you see the tenet and the principle above it. If the foundation principle were wrong, everything under it would be shaky, which is why `gems.py roots` ranks principles by how much rests on them.
 
-Situations work across the same structure. A school's questions are named as an **axis** (for example `empower-vs-command`), a clash or tension between two gems must say which axis it concerns, and a gem can say it states a rule for choosing between the poles. The explorer's Situations tab shows each axis as what the passages say to do in each situation. `gems.py tensions` lists the same structure from the command line.
+Tensions work across the same structure. A school's questions are named as an **axis** (for example `empower-vs-command`), a clash or tension between two gems must say which axis it concerns, and a gem can say it states a rule for choosing between the poles. The explorer's Tensions tab shows each axis as what the passages say to do and when. `gems.py tensions` lists the same structure from the command line.
 
 ## The concepts in one table
 
@@ -87,7 +87,7 @@ Situations work across the same structure. A school's questions are named as an 
 | **Tenet** | A school's meta principle, in my reading. `grounding: derived` or `native`. | `gems/<school>/tenets/` |
 | **Rule** | The school's own concrete principle: paraphrase, quote of 25 words or fewer, page or pointer, and a `source_kind` (primary, transcript or secondary). | `gems/<school>/rules/` |
 | **School** | A mind being studied, with its source text (gitignored) and a line in `gems/schools.txt`. | `gems/<school>/` |
-| **Axis** | A question several passages answer, written `name: pole \| pole :: the plain question`. The explorer's Situations tab shows each as its passages: the situation, what to do, and the author's words. Most turn out to be a decision table (each passage wins in its own situation), not an opposition. | `gems/<school>/axes.txt` |
+| **Axis** | A question several passages answer, written `name: pole \| pole :: the plain question`. The explorer's Tensions tab shows each as its passages: the situation, what to do, and the author's words. Most turn out to be a decision table (each passage wins in its own situation) and are not called a clash or tension unless one is recorded with a concrete case. | `gems/<school>/axes.txt` |
 | **Clash** | Two passages that cannot both be followed by one actor. Rare: most apparent clashes turn out to be trade-offs or two halves of one piece of advice. Authored with `opposes:`, and only after the clash test in the authoring skill. | the gem's front matter |
 | **Tension** | Two passages that can both be followed but pull different ways and need weighing; the reason says what must be weighed and whether the author routes the choice. Authored with `weighs:`. | the gem's front matter |
 | **Falsifier, assumes, undercutters** | What would show a claim wrong; what that test takes for granted; evidence that would defeat the test itself. | the gem's front matter |
@@ -126,7 +126,7 @@ sh tools/verify.sh                                  # structure, every quote aga
 python3 mind_palace_explorer/server.py --open       # the browser at http://127.0.0.1:8765
 ```
 
-In the explorer, start on **Me / My principles** to see the foundation and which schools rest on each principle. Pick a school and walk **1 My principles, 2 tenets, 3 rules**: each step is clickable and points back to what it rests on. **Situations** shows what a school's passages say to do in each situation, and **Search texts** searches the source texts.
+In the explorer, start on **Me / My principles** to see the foundation and which schools rest on each principle. Pick a school and walk **1 My principles, 2 tenets, 3 rules**: each step is clickable and points back to what it rests on. **Tensions** shows the questions a school's passages answer in more than one way, with what each says to do and when, and **Search texts** searches the source texts.
 
 The sections below are reference: the three voices, the layers and their enforced rules, the shape of a gem, the rigor built in, the tools, the explorer, and the audit method.
 
@@ -265,7 +265,7 @@ A local browser. Stdlib server, no build step, no external libraries; it re-read
 - **Me / My principles**: each principle is one collapsed row with a summary of which schools use it and how many tenets. Click to see why it holds, what would prove it wrong, and the tenets that rest on it; click a school name to go there.
 - **School / Tenets**: one collapsed row per tenet showing which of your principles it rests on (or "native"). Expand for the reasoning and the rules that follow from it.
 - **School / Rules**: the school's own principles with the author's words, grouped under tenets (or the book's own outline where it has one).
-- **School / Situations and Findings**: the questions a school's passages answer, each with the situation, what to do and the author's words, plus any recorded clash or tension to weigh, and the audit findings. A tab appears only when the school has something to show in it.
+- **School / Tensions and Findings**: the questions a school's passages answer in more than one way, each with the situation, what to do and the author's words, plus any recorded clash or tension to weigh, and the audit findings. A tab appears only when the school has something to show in it.
 
 Search with `/`. State is kept in the URL hash, so views can be bookmarked.
 

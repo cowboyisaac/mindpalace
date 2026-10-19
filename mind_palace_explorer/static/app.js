@@ -245,7 +245,7 @@ function findingLine(f) {
 /* ---------- views ---------- */
 const VIEWS_FOR = ctx => ctx === 'me' ? [['me', 'My principles']]
   : PSEUDO.includes(ctx) ? []
-  : [['tenets', 'Tenets'], ['outline', 'Rules'], ...(S.data && S.data.axes.length ? [['tensions', 'Situations']] : []), ...(S.data && S.data.findings.length ? [['findings', 'Findings']] : [])];
+  : [['tenets', 'Tenets'], ['outline', 'Rules'], ...(S.data && S.data.axes.length ? [['tensions', 'Tensions']] : []), ...(S.data && S.data.findings.length ? [['findings', 'Findings']] : [])];
 const ALL_VIEWS = ['me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search', 'about', 'review', 'decisions'];
 const defaultView = ctx => ctx === 'review' ? 'review' : ctx === 'decisions' ? 'decisions' : ctx === 'about' ? 'about' : ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : ctx === 'search' ? 'search' : 'tenets';
 
@@ -850,7 +850,7 @@ function situationBlock(row) {
 }
 function renderTensions() {
   const root = $('#view-tensions'), d = S.data;
-  root.innerHTML = '<h2 class="pageh">Situations</h2><p class="sub">What the source says to do in each situation. Every line is one passage: when it applies, what it says to do, and the author\u2019s words. A clash or a tension to weigh appears only when one has been recorded with a concrete case where both passages apply at once.</p>' +
+  root.innerHTML = '<h2 class="pageh">Tensions</h2><p class="sub">Each block is a question the source answers in more than one way. Every line is one passage: when it applies, what it says to do, and the author\u2019s words. Passages are called a clash (they cannot both be followed) or a tension to weigh (both can, but they pull apart) only when one has been recorded with a concrete case where both apply at once; otherwise each passage simply wins in its own situation.</p>' +
     d.axes.map(situationBlock).join('');
 }
 
@@ -946,7 +946,7 @@ function overviewHtml() {
     <h4>Check these first</h4><p class="sub">The gems most others rest on. If one is wrong, everything that relies on it is shaky.</p>
     <ul class="list">${found.map(item).join('') || '<li class="sub">No dependencies recorded yet.</li>'}</ul>
     ${ghosts.length ? `<h4>Referenced but not written yet</h4><ul class="list">${ghosts.map(item).join('')}</ul>` : ''}
-    ${d.axes.length ? `<h4>Situations</h4><ul class="list">${d.axes.map(a => `<li><button data-view="tensions">${esc(a.question || axisName(a))}</button></li>`).join('')}</ul>` : ''}
+    ${d.axes.length ? `<h4>Tensions</h4><ul class="list">${d.axes.map(a => `<li><button data-view="tensions">${esc(a.question || axisName(a))}</button></li>`).join('')}</ul>` : ''}
     <h4>Open findings</h4><ul class="list">${d.findings.filter(f => f.status === 'open').map(findingLine).join('') || '<li class="sub">None</li>'}</ul>
     <h4>Gaps</h4><p>${noFals} of ${d.gems.length} gems state nothing that could prove them wrong.<br>${noEv} of ${d.gems.length} cite no evidence at all.</p>
     <h4>Structural checks</h4>${d.problems.errors.length ? `<div class="warnbox">${d.problems.errors.map(esc).join('<br>')}</div>` : '<p>' + pill('no errors', 'good') + '</p>'}`;
