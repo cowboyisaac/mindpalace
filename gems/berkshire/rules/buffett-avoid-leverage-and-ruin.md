@@ -13,7 +13,7 @@ prescribes: avoid leverage that can wipe you out, because one zero erases all pr
 evidence: asserted-observation
 because: [berkshire.tenets.avoid-ruin]
 uses: []
-axes: [bet-big-vs-stay-safe:stay-safe]
+axes: []
 routes: []
 claims:
 falsifier:

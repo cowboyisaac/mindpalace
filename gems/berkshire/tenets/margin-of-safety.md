@@ -21,4 +21,8 @@ falsifier: Buying at large discounts to estimated value earns no better risk-adj
 created: 2026-10-19
 ---
 
-Your estimate of value is itself uncertain (Bayesian), and a wrong estimate must not be able to ruin you (survival). A buffer converts an uncertain estimate into a bet you can survive losing. Draft: my derivation, not yet reviewed.
+Your estimate of value is itself uncertain (Bayesian), and a wrong estimate must not be able to ruin you (survival). A buffer converts an uncertain estimate into a bet you can survive losing.
+
+Extra premise (stated after an independent read): your estimate error is smaller than the margin, discounted prices are available, and you can pass when they are not.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

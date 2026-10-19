@@ -377,3 +377,11 @@ label.pick small { color: var(--muted); }
 .eprow .chip { justify-self: start; }
 .epgov { grid-column: 2; font-size: 13px; }
 @media (max-width: 700px) { .eprow { grid-template-columns: 1fr; } .epgov { grid-column: 1; } }
+
+.sw.weighs { border-top: 3px dashed var(--warn); }
+.edge.weighs { stroke: var(--warn); stroke-width: 1.6; stroke-dasharray: 7 4; opacity: .3; }
+.edge.weighs.dim { opacity: .05; }
+.edge.weighs.hi { stroke-width: 3.2; opacity: 1; }
+.clash.tension .bolt { background: var(--warn); }
+.clash.tension .why { border-left: 3px solid var(--warn); padding-left: 8px; }
+.kindrow { margin: 0 0 4px; }

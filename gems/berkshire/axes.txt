@@ -1,4 +1,1 @@
 # axis-name: pole | pole :: the plain question a reader is asking
-circle-vs-breadth: circle | breadth :: Stay inside what you know, or reach across many fields of knowledge?
-bet-big-vs-stay-safe: bet-big | stay-safe :: When you think you have an edge, how hard do you bet versus how much do you protect against being wrong?
-edge-vs-efficiency: edge | efficient :: Can you beat the market by finding mispriced things, or are prices mostly right and an edge rare?

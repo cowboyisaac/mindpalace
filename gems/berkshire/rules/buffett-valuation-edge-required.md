@@ -13,7 +13,7 @@ prescribes: only trade when you can value the business better than the market's 
 evidence: asserted-observation
 because: [berkshire.tenets.circle-of-competence]
 uses: []
-axes: [circle-vs-breadth:circle, edge-vs-efficiency:edge]
+axes: []
 routes: []
 claims:
 falsifier:

@@ -37,6 +37,29 @@ class ExplorerTests(unittest.TestCase):
         self.assertTrue(all("school" in a for a in data["axes"]))
         self.assertEqual(data["gems"][0]["school"], "t")
 
+    def test_payload_pairs_carry_their_kind_and_gems_carry_weighs(self):
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: cannot both hold\n"}, "2": {"axes": "x-vs-y:y"},
+                       "3": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: both hold, weigh them\n"}})
+        data = server.build_data(d)
+        kinds = {frozenset((p["a"], p["b"])): p["kind"] for p in data["pairs"]}
+        self.assertEqual(kinds[frozenset(("t.a.1", "t.a.2"))], "clash")
+        self.assertEqual(kinds[frozenset(("t.a.3", "t.a.2"))], "tension")
+        by_id = {g["id"]: g for g in data["gems"]}
+        self.assertEqual(by_id["t.a.3"]["weighs"], ["t.a.2: both hold, weigh them"])
+        self.assertEqual(by_id["t.a.1"]["weighs"], [])
+        json.dumps(data)
+
+    def test_payload_builds_with_zero_clashes_and_zero_tensions(self):
+        d = make_repo({"1": {"axes": "x-vs-y:x"}, "2": {"axes": "x-vs-y:y"}})
+        data = server.build_data(d)
+        self.assertEqual(data["pairs"], [])
+        self.assertEqual([r["status"] for r in data["axes"] if r["name"] == "x-vs-y"], ["NO ROUTER"])
+
+    def test_payload_with_only_tensions_has_no_clash_pairs(self):
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: weigh\n"}, "2": {"axes": "x-vs-y:y"}})
+        data = server.build_data(d)
+        self.assertEqual([p["kind"] for p in data["pairs"]], ["tension"])
+
     def test_version_changes_when_a_gem_is_edited(self):
         d = make_repo({"1": {}})
         before = server.tree_version(d)
@@ -283,7 +306,7 @@ class WriteApiTests(unittest.TestCase):
     def test_rubric_endpoint_data_keeps_mechanisms_and_rests_on(self):
         r = server.load_rubric(Path(__file__).resolve().parent.parent)
         self.assertTrue(r["mechanisms"])
-        self.assertTrue(all(c.get("rests_on") for c in r["criteria"]))
+        self.assertTrue(all(c.get("rests_on") or c.get("convention") for c in r["criteria"]))
 
     def test_ledger_add_then_resolve_once(self):
         st, out, _ = self.call("POST", "/api/ledger/add", self.prediction(p="70%"))

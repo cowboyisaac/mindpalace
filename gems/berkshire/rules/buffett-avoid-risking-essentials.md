@@ -13,7 +13,7 @@ prescribes: do not gamble essential money for marginal gains
 evidence: asserted-observation
 because: [berkshire.tenets.avoid-ruin]
 uses: []
-axes: [bet-big-vs-stay-safe:stay-safe]
+axes: []
 routes: []
 claims:
 falsifier:

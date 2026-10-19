@@ -41,7 +41,7 @@ REVIEW_LOG = ("audits", "reviews", "log.jsonl")
 
 GEM_FIELDS = ["id", "title", "name", "plain", "layer", "grounding", "source_kind", "reopen_if", "where", "status", "kind", "provenance", "level", "ref", "page", "quote", "part_of",
               "applies_when", "prescribes", "evidence", "falsifier", "created"]
-GEM_LISTS = ["because", "uses", "axes", "routes", "claims", "opposes", "readings", "support", "assumes", "undercutters", "credence_log", "checked_by", "revises"]
+GEM_LISTS = ["because", "uses", "axes", "routes", "claims", "opposes", "weighs", "readings", "support", "assumes", "undercutters", "credence_log", "checked_by", "revises"]
 FINDING_FIELDS = ["id", "class", "confidence", "status", "steelman", "routing_rule"]
 
 
@@ -82,7 +82,7 @@ def build_data(root: Path) -> dict:
     for s in schools.values():
         s["verified"] = s["id"] in verified
         s["n_gems"] = sum(1 for i in gems if G.school_of(i) == s["id"])
-    pairs, _ = G.clash_pairs(gems, axes)
+    pairs, _ = G.relation_pairs(gems, axes)
     a_school = G.axes_school(root)
     findings, _ = G.load_findings(root)
     errors, warnings, _ = G.check_problems(root)

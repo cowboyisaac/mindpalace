@@ -14,7 +14,7 @@ quote: "Truth—or, more precisely, an accurate understanding of reality—is th
 applies_when: you form a view, make a plan, or ask why something went wrong
 prescribes: seek an accurate picture of cause and effect, treat truth as the foundation of every good outcome, and treat what you wish were true as a bias to correct
 evidence: none
-because: [foundation.bayes]
+because: [foundation.inquiry-method, foundation.know-your-biases, foundation.decision]
 uses: []
 axes: []
 routes: []
@@ -23,4 +23,6 @@ falsifier:
 created: 2026-10-19
 ---
 
-This is Dalio's 'what is true' question. His other two are what you want (values) and what to do about it (expected value).
+Using a method whose result does not depend on what you wish is the foundation's point on inquiry, and wishing is the bias it warns against. Why accuracy pays comes from expected value.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

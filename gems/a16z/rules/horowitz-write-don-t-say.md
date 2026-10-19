@@ -11,7 +11,7 @@ quote: "Write it; don’t say it."
 applies_when: when a leader must steer product work without micromanaging
 prescribes: put direction in a complete written document instead of ad hoc hallway comments
 evidence: asserted-observation
-because: [a16z.tenets.face-the-hard-thing]
+because: [a16z.tenets.empower-or-command]
 uses: []
 axes: []
 routes: []

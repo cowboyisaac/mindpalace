@@ -14,7 +14,7 @@ quote: "you must understand that people are wired very differently"
 applies_when: you hire, assign work, delegate, or rely on someone's judgment
 prescribes: learn each person's strengths, weaknesses and record, and match people to roles; no one person can do all the steps well
 evidence: none
-because: [foundation.bayes]
+because: [foundation.decision]
 uses: []
 axes: []
 routes: []
@@ -23,4 +23,6 @@ falsifier:
 created: 2026-10-19
 ---
 
-Source reliability varies by person and by domain, so you condition on who is speaking and about what.
+Matching people to roles is a choice under uncertainty, so it rests on expected value, plus the plain premise that abilities differ by role.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

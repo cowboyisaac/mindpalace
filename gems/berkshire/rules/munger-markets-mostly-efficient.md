@@ -13,7 +13,7 @@ prescribes: be humble about beating the market; look for rare exceptions, not ro
 evidence: asserted-observation
 because: [berkshire.tenets.circle-of-competence]
 uses: []
-axes: [edge-vs-efficiency:efficient]
+axes: []
 routes: []
 claims:
 falsifier:

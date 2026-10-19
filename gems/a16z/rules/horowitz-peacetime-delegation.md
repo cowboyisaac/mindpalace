@@ -14,9 +14,9 @@ evidence: asserted-observation
 because: [a16z.tenets.empower-or-command]
 uses: []
 axes: [empower-vs-command:empower]
-routes: []
-opposes:
-  - a16z.rules.horowitz-wartime-decisiveness: In the same article Horowitz says the peacetime CEO empowers people to make detailed decisions and the wartime CEO neither indulges consensus-building nor tolerates disagreements. He supplies his own tie-breaker, to know the rules of management and when to follow and when to violate them, but not how to tell which mode the moment needs.
+routes: [empower-vs-command]
+weighs:
+  - a16z.rules.horowitz-wartime-decisiveness: Horowitz's two modes pull opposite ways inside one firm: delegating detailed decisions broadly versus deciding fast without seeking consensus. Both can be followed, but not for the same decision at once. He routes the choice: peacetime means a large lead and a growing market, wartime means an existential threat, and mastering both means knowing which rules to follow and when to violate them.
 claims:
 falsifier:
 created: 2026-10-19

@@ -15,8 +15,6 @@ because: [a16z.tenets.market-first]
 uses: []
 axes: [market-vs-people:market]
 routes: []
-opposes:
-  - a16z.rules.horowitz-find-vs-maximize: Andreessen ranks the market above team and product as the factor that decides a startup's success or failure. Horowitz argues that the kind of CEO decides whether a company can find its next product cycle. They are not flatly contradictory, since finding a product cycle may be finding a market, but they weight the market and the leader differently and neither says what to do when they point apart.
 claims:
 falsifier:
 created: 2026-10-19

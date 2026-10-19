@@ -4,7 +4,7 @@ title: "Pick a market with real pull first; product and team matter after that"
 name: "Market first"
 plain: A great market pulls a good-enough product out of you; a poor market sinks a great team.
 layer: tenet
-grounding: derived
+grounding: native
 status: proposed
 kind: empirical-claim
 provenance: a16z
@@ -12,7 +12,7 @@ ref: Tenet 1
 applies_when: you choose what to build or back
 prescribes: weigh the size and pull of the market above the team and the product, and treat getting to product/market fit as the first goal
 evidence: none
-because: [foundation.decision]
+because: []
 uses: []
 axes: []
 routes: []
@@ -21,4 +21,6 @@ falsifier: Startups in large markets with weak teams and products do not outperf
 created: 2026-10-19
 ---
 
-Expected payoff depends first on how many customers could exist, so the factor with the widest range of outcomes deserves the most weight. That is a decision-theory argument for ranking the market first, but 'most important' is Andreessen's claim from experience and not a measurement. Draft: my derivation, not yet reviewed.
+Not derived from my foundation. It needs the premise that market size and pull have the widest range of outcomes and so outweigh team and product; Andreessen's claim from experience, not a measurement. The foundation does not contain that premise, so this is the school's own commitment.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

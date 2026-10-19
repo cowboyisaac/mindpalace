@@ -13,10 +13,8 @@ prescribes: buy only with a clear cushion between estimated value and price
 evidence: asserted-observation
 because: [berkshire.tenets.margin-of-safety]
 uses: []
-axes: [bet-big-vs-stay-safe:stay-safe, edge-vs-efficiency:edge]
+axes: []
 routes: []
-opposes:
-  - berkshire.rules.munger-markets-mostly-efficient: Buffett's margin of safety assumes you can find purchases priced well below value. Munger says markets are quite efficient and it is hard to beat them by significant margins. The texts do not say how often such gaps appear, or how to tell a real gap from one you are simply missing the reason for.
 claims:
 falsifier:
 created: 2026-10-19

@@ -68,9 +68,9 @@ const LABEL = {
 const lab = (cat, key) => (LABEL[cat] && LABEL[cat][key]) || key;
 const CLASS_LABEL = {
   incomplete: 'Incomplete: something needed is missing',
-  'unrouted-tension': 'Two rules clash, no tie-breaker', unfalsifiable: 'Cannot be proven wrong', circular: 'Reasoning goes in a circle',
+  'unrouted-tension': 'Two rules pull apart, no tie-breaker', unfalsifiable: 'Cannot be proven wrong', circular: 'Reasoning goes in a circle',
   contradiction: 'Direct contradiction', 'scope-mismatch': 'Rule does not fit this setting', 'unverified-claim': 'Claim needs checking',
-  routed: 'Clash already resolved by the text',
+  routed: 'Tension already resolved by the text',
 };
 const VOICE = {
   author: { label: "Author's words", tip: 'A quotation from the source, with where it is.' },
@@ -80,7 +80,7 @@ const VOICE = {
 };
 const voicePill = g => { const v = VOICE[g.voice] || VOICE.author; return `<span class="pill voice-${esc(g.voice)}" title="${esc(v.tip)}">${esc(v.label)}</span>`; };
 const NEEDS_FALS = new Set(['invariant', 'heuristic', 'empirical-claim']);
-const LINK = { part_of: { dist: 55, k: 0.09 }, uses: { dist: 105, k: 0.18 }, because: { dist: 90, k: 0.22 }, placed: { dist: 120, k: 0.05 }, opposes: { dist: 160, k: 0 } };
+const LINK = { part_of: { dist: 55, k: 0.09 }, uses: { dist: 105, k: 0.18 }, because: { dist: 90, k: 0.22 }, placed: { dist: 120, k: 0.05 }, opposes: { dist: 160, k: 0 }, weighs: { dist: 160, k: 0 } };
 const REP = 900, LX = 230, SLOT_DY = 84;
 const TIER_Y = { foundation: -330, tenet: -60, rule: 230 };
 
@@ -88,7 +88,7 @@ const TIER_Y = { foundation: -330, tenet: -60, rule: 230 };
 const S = {
   data: null, nodes: [], byId: new Map(), links: [], nb: new Map(), fwd: new Map(), rev: new Map(), findingsByGem: new Map(), clashesOf: new Map(), pairs: [],
   sel: null, finding: null, pair: null, fSchool: '', tiers: false, ctx: 'me', full: null, fullById: new Map(), fullRev: new Map(), lens: null, lensRow: null, lensH: 100, trace: 'neighbors', colorBy: 'kind',
-  edgeOn: { part_of: true, uses: true, because: true, placed: true, opposes: true }, view: 'graph', q: '', fKind: '', fNoFals: false, fHasFinding: false,
+  edgeOn: { part_of: true, uses: true, because: true, placed: true, opposes: true, weighs: true }, view: 'graph', q: '', fKind: '', fNoFals: false, fHasFinding: false,
   tx: 0, ty: 0, k: 1, w: 800, h: 600, alpha: 0, alphaTarget: 0, running: false, userMoved: false, frames: 0, labelsOn: true, titlesOn: false,
   collapsed: null, first: true,
 };
@@ -200,7 +200,7 @@ function applyData(data) {
   S.pairs.forEach((p, i) => {
     const s = byId.get(p.a), t = byId.get(p.b);
     if (!s || !t) return;
-    S.links.push({ s, t, type: 'opposes', pair: i });
+    S.links.push({ s, t, type: p.kind === 'tension' ? 'weighs' : 'opposes', pair: i });
     S.nb.get(s.id).add(t.id); S.nb.get(t.id).add(s.id);
     S.clashesOf.get(s.id).push(i); S.clashesOf.get(t.id).push(i);
   });
@@ -243,7 +243,7 @@ function buildGraph() {
   for (const l of S.links) {
     l.el = svgEl('line', { class: 'edge ' + l.type }, edges);
     if (l.type === 'uses' || l.type === 'because' || l.type === 'placed') l.el.setAttribute('marker-end', 'url(#arrow)');
-    if (l.type === 'opposes') l.hit = svgEl('line', { class: 'edge-hit', 'data-pair': l.pair }, edges);
+    if (l.type === 'opposes' || l.type === 'weighs') l.hit = svgEl('line', { class: 'edge-hit', 'data-pair': l.pair }, edges);
   }
   for (const n of S.nodes) {
     n.el = svgEl('g', { class: 'node' + (n.ghost ? ' ghost' : ''), 'data-id': n.id }, nodes);
@@ -428,7 +428,7 @@ function refreshLabels() {
   }
 }
 function edgeVisible(l) {
-  if (S.lensRow) return l.type === 'opposes' && S.pairs[l.pair].axes.some(a => a.name === S.lens);
+  if (S.lensRow) return (l.type === 'opposes' || l.type === 'weighs') && S.pairs[l.pair].axes.some(a => a.name === S.lens);
   return S.edgeOn[l.type];
 }
 function refreshStyles() {
@@ -449,7 +449,7 @@ function refreshStyles() {
     const vis = edgeVisible(l);
     l.el.classList.toggle('off', !vis);
     if (l.hit) l.hit.classList.toggle('off', !vis);
-    if (l.type === 'opposes') {
+    if (l.type === 'opposes' || l.type === 'weighs') {
       const chosen = S.pair === l.pair, outside = em && !(em.has(l.s.id) && em.has(l.t.id)) && !S.lensRow;
       const touchesSel = S.sel && (l.s.id === S.sel || l.t.id === S.sel);
       l.el.classList.toggle('hi', chosen || !!touchesSel || !!S.lensRow);
@@ -483,7 +483,7 @@ function renderLegend() {
   if (S.lensRow) {
     const r = S.lensRow;
     ul.innerHTML = `<li><i class="dot" style="background:var(--poleA)"></i>leans ${esc(r.poles[0])}</li><li><i class="dot" style="background:var(--poleB)"></i>leans ${esc(r.poles[1])}</li>` +
-      `<li><i class="dot" style="background:var(--poleBoth)"></i>holds both sides</li><li><i class="dot" style="border:3px solid var(--gold)"></i>states a rule for choosing</li><li><i class="sw opposes"></i>clash</li>`;
+      `<li><i class="dot" style="background:var(--poleBoth)"></i>holds both sides</li><li><i class="dot" style="border:3px solid var(--gold)"></i>states a rule for choosing</li><li><i class="sw opposes"></i>clash</li><li><i class="sw weighs"></i>tension to weigh</li>`;
     return;
   }
   ul.innerHTML = Object.entries(PAL[S.colorBy]).map(([k, c]) => `<li><i class="dot" style="background:${c}"></i>${esc(lab(S.colorBy, k))}</li>`).join('');
@@ -497,7 +497,7 @@ function renderBanner() {
   } else if (S.pair != null && S.pairs[S.pair]) {
     const p = S.pairs[S.pair], a = S.byId.get(p.a), c = S.byId.get(p.b);
     b.hidden = false;
-    b.innerHTML = `<span>Clash: <b>${esc(a.label)}</b> ${esc(short(a.g.title, 40))} <b>vs</b> <b>${esc(c.label)}</b> ${esc(short(c.g.title, 40))}</span><button class="x" data-clear="pair" aria-label="Clear">×</button>`;
+    b.innerHTML = `<span>${isTension(p) ? 'Tension to weigh' : 'Clash'}: <b>${esc(a.label)}</b> ${esc(short(a.g.title, 40))} <b>vs</b> <b>${esc(c.label)}</b> ${esc(short(c.g.title, 40))}</span><button class="x" data-clear="pair" aria-label="Clear">×</button>`;
   } else if (S.lensRow) {
     const r = S.lensRow;
     b.hidden = false;
@@ -561,7 +561,7 @@ function plainStatus(row) {
   const ids = new Set([...row.poles.flatMap(p => row.by_pole[p]), ...row.routers]);
   const fs = S.data.findings.filter(f => f.status === 'open' && f.class === 'unrouted-tension' && f.gems.some(g => ids.has(g)));
   if (row.status === 'one-sided') return { text: 'Only one side appears so far', cls: '', fs };
-  if (row.status === 'NO ROUTER') return { text: 'The text gives no rule for choosing between the sides', cls: 'bad', fs };
+  if (row.status === 'NO ROUTER') return { text: 'No gem here is marked as stating a rule for choosing between the sides', cls: 'warn', fs };
   if (fs.length) return { text: 'The text gives a rule, but open findings say it does not fully decide', cls: 'warn', fs };
   return { text: 'The text gives a rule; not yet tested', cls: '', fs };
 }
@@ -569,11 +569,22 @@ function sideCard(n, cls) {
   const g = n.g;
   return `<button class="side ${cls}" data-gem="${esc(n.id)}">${lt(n.label, g)}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.ref)}${g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + esc(g.where) : ''}</small></button>`;
 }
-function clashHtml(pi, axName) {
-  const p = S.pairs[pi], ax = p.axes.find(a => a.name === axName) || p.axes[0];
+const isTension = p => p.kind === 'tension';
+const pairPills = id => {
+  const idx = S.clashesOf.get(id) || [], c = idx.filter(i => !isTension(S.pairs[i])).length, t = idx.length - c;
+  return (c ? pill(c + ' clash' + (c > 1 ? 'es' : ''), 'bad') : '') + (t ? pill(t + ' to weigh', 'warn') : '');
+};
+function pairCardHtml(pi, axName) {
+  const p = S.pairs[pi], ax = p.axes.find(a => a.name === axName) || p.axes[0], tension = isTension(p);
   const L = S.byId.get(ax.left), R = S.byId.get(ax.right);
-  return `<div class="clash"><div class="vs">${sideCard(L, 'a')}<button class="bolt" data-pair="${pi}" title="Open this clash">vs</button>${sideCard(R, 'b')}</div>` +
-    `<p class="why"><b>Why they clash (my reading).</b> ${esc(p.reason)}</p></div>`;
+  return `<div class="clash ${tension ? 'tension' : ''}"><div class="kindrow">${pill(tension ? 'Tension to weigh' : 'Clash', tension ? 'warn' : 'bad')}</div><div class="vs">${sideCard(L, 'a')}<button class="bolt" data-pair="${pi}" title="Open this ${tension ? 'tension' : 'clash'}">vs</button>${sideCard(R, 'b')}</div>` +
+    `<p class="why"><b>${tension ? 'What has to be weighed (my reading).' : 'Why they cannot both hold (my reading).'}</b> ${esc(p.reason)}</p></div>`;
+}
+function pairBlock(id) {
+  const idx = S.clashesOf.get(id) || [];
+  const cards = (list, title) => list.length ? `<h4>${title}</h4>` + list.map(i => { const p = S.pairs[i], o = S.byId.get(p.a === id ? p.b : p.a);
+    return `<button class="card" data-pair="${i}"><b>${esc(o.label)}</b> ${esc(nm(o.g))}<small>${esc(p.reason)}</small></button>`; }).join('') : '';
+  return cards(idx.filter(i => !isTension(S.pairs[i])), 'Clashes with') + cards(idx.filter(i => isTension(S.pairs[i])), 'Tensions to weigh with');
 }
 function routerCard(id) {
   const n = S.byId.get(id), g = n.g;
@@ -586,7 +597,9 @@ function axisBlock(row, opts) {
   opts = opts || {};
   const st = plainStatus(row);
   const ids = new Set([...row.poles.flatMap(p => row.by_pole[p]), ...row.routers]);
-  const clashes = S.pairs.map((p, i) => [p, i]).filter(([p]) => p.axes.some(a => a.name === row.name));
+  const pairsHere = S.pairs.map((p, i) => [p, i]).filter(([p]) => p.axes.some(a => a.name === row.name));
+  const allTension = pairsHere.length > 0 && pairsHere.every(([p]) => isTension(p)), anyTension = pairsHere.some(([p]) => isTension(p));
+  const pairHead = allTension ? 'What has to be weighed between the two sides' : anyTension ? 'Where the two sides meet' : 'Where the two sides collide';
   const fs = S.data.findings.filter(f => f.gems.some(g => ids.has(g)));
   const q = S.q;
   const hit = !q || [...ids].some(i => S.byId.get(i).search.includes(q));
@@ -595,10 +608,10 @@ function axisBlock(row, opts) {
   return `<section class="axisrow ${hit ? '' : 'dim'}">
     <div class="axishead"><h3>${esc(row.question || axisName(row))}</h3>${opts.noLens ? '' : `<button class="chip" data-lens="${esc(row.name)}">Focus on this in the map</button>`}</div>
     <p class="sub">${sides} · ${pill(st.text, st.cls)}</p>
-    <h4>Where the two sides collide</h4>
-    ${clashes.length ? clashes.map(([, i]) => clashHtml(i, row.name)).join('') : '<p class="sub">No specific clash has been recorded for this tension yet.</p>'}
+    <h4>${pairHead}</h4>
+    ${pairsHere.length ? pairsHere.map(([, i]) => pairCardHtml(i, row.name)).join('') : '<p class="sub">No clash or tension to weigh has been recorded for this question yet.</p>'}
     <h4>What the text offers to decide between them</h4>
-    ${row.routers.length ? row.routers.map(routerCard).join('') : '<p class="sub">Nothing. The text gives no rule for choosing.</p>'}
+    ${row.routers.length ? row.routers.map(routerCard).join('') : '<p class="sub">No gem here is marked as stating a rule for choosing. That records what has been checked, not that the text has none.</p>'}
     ${holdsBoth.length ? `<p class="sub">${holdsBoth.map(i => esc(S.byId.get(i).label)).join(', ')} carr${holdsBoth.length > 1 ? 'y' : 'ies'} both sides in one claim.</p>` : ''}
     ${fs.length ? `<h4>What the audit found</h4><ul class="list">${fs.map(findingLine).join('')}</ul>` : ''}
     ${opts.compact ? '' : `<details><summary class="sub">All ${ids.size} gems on this tension</summary>${row.poles.map((p, k) => `<p class="sub"><b class="${k ? 'b' : 'a'}">${esc(p)}</b></p>${gemList(row.by_pole[p])}`).join('')}</details>`}
@@ -688,7 +701,7 @@ function renderView() {
 
 function renderStats() {
   const d = S.data, ghosts = S.nodes.filter(n => n.ghost).length;
-  const parts = [`<span class="stat"><b>${d.gems.length}</b> gems here</span>`, ...(S.ctx === 'me' ? [] : [`<span class="stat"><b>${S.pairs.length}</b> clashes</span>`, `<span class="stat"><b>${d.findings.length}</b> findings</span>`]),
+  const parts = [`<span class="stat"><b>${d.gems.length}</b> gems here</span>`, ...(S.ctx === 'me' ? [] : [`<span class="stat"><b>${S.pairs.filter(p => !isTension(p)).length}</b> ${S.pairs.filter(p => !isTension(p)).length === 1 ? 'clash' : 'clashes'}</span>`, `<span class="stat"><b>${S.pairs.filter(isTension).length}</b> to weigh</span>`, `<span class="stat"><b>${d.findings.length}</b> findings</span>`]),
     `<span class="stat ${d.problems.errors.length ? 'bad' : ''}" title="Structural errors such as a missing reference or a quote not found in the source"><b>${d.problems.errors.length}</b> errors</span>`];
   if (ghosts) parts.push(`<span class="stat"><b>${ghosts}</b> pending refs</span>`);
   const sc = schoolList().find(x => x.id === S.ctx);
@@ -776,7 +789,7 @@ function renderMe() {
 const ABOUT_WHY = [
   ['Too many principles to hold in your head', 'Tenets: the dozen or so ideas that explain a school’s many rules. Learn a school from ten sentences and drill down only when you need to.'],
   ['Authors cannot be compared directly', 'A foundation of my own. Every school is read against it, and schools meet only through it, so “Dalio vs Buffett” becomes “how does each relate to the same ground”.'],
-  ['Contradictions are invisible in prose', 'Each claim is a small structured record: a condition, a prescription and a direction on a named tension. A script can find a clash that memory would miss.'],
+  ['Tensions are buried in prose', 'Each claim is a small structured record: a condition, a prescription and the named tension it sits on, so the tensions between claims can be listed and checked. Whether two claims really clash is a judgment, tested against the source by a reader who did not write it.'],
   ['Claims that can never be wrong', 'Every empirical claim says what would prove it wrong, and what that test assumes. A claim with no falsifier is flagged, not hidden.'],
   ['Blurring the author with my interpretation', 'Three voices, badged everywhere: the author’s words (a checked quote and a page), my reading, and my own. Anything shown as the author’s is a verified quotation.'],
   ['Principles that feel right but do not help me decide', 'A ledger of my own predictions with probabilities, written before the outcome and scored after, so I learn which principles earn their keep.'],
@@ -788,7 +801,8 @@ const ABOUT_WORDS = [
   ['Rule', 'The school’s own concrete principle: a paraphrase, a quote of 25 words or fewer, and a page.'],
   ['School', 'A mind being studied, with its own tenets and rules. It relies only on itself and the foundation.'],
   ['Tension', 'A named variable where two gems pull opposite ways, shown as the plain question a reader would ask.'],
-  ['Clash', 'Two gems on opposite sides of a shared tension, with the reason. A clash cannot be asserted without saying which tension it concerns.'],
+  ['Clash', 'Two passages that cannot both be followed by one actor. It sits on opposite sides of a shared question, with the reason. Rare: most apparent clashes turn out to be a trade-off or two halves of one piece of advice.'],
+  ['Tension to weigh', 'Two passages that can both be followed but pull different ways, so a practitioner has to weigh them. The reason says what must be weighed and whether the author gives a rule for choosing.'],
   ['Falsifier', 'What would show a claim wrong. Beside it: what that test assumes, and the evidence that would defeat the test itself.'],
   ['Status', 'Proposed, accepted or superseded. Accepted needs a credence, a reopen condition and a check by someone other than the drafter. Today everything is a draft.'],
   ['Credence', 'A dated, reasoned probability for a gem, only ever recorded with its basis.'],
@@ -1203,8 +1217,8 @@ function renderAdd() {
 
 function renderTensions() {
   const root = $('#view-tensions'), d = S.data;
-  if (!d.axes.length) { root.innerHTML = '<div class="empty">No tensions defined in gems/axes.txt.</div>'; return; }
-  root.innerHTML = '<h2 class="pageh">Tensions</h2><p class="sub">Each block is one question the source answers inconsistently, or not at all. Read the two quotes in each clash and decide whether the clash is real, then whether the text offers a way to choose.</p>' +
+  if (!d.axes.length) { root.innerHTML = '<div class="empty">No questions are defined for this school yet. Add them to its axes.txt, then record a clash or a tension to weigh between two passages that answer one differently.</div>'; return; }
+  root.innerHTML = '<h2 class="pageh">Tensions</h2><p class="sub">Each block is one question the source answers in different ways. A <b>clash</b> is a pair of passages that cannot both be followed; a <b>tension to weigh</b> is a pair that can both be followed but pull different ways. Read the two quotes in each, decide whether the label is right, then whether the text offers a way to choose.</p>' +
     d.axes.map(r => axisBlock(r)).join('');
 }
 
@@ -1214,8 +1228,7 @@ function renderRulesByTenet() {
   const tenets = d.gems.filter(g => g.layer === 'tenet').map(g => S.byId.get(g.id)).sort((a, b) => refNum(a) - refNum(b));
   const rulesOf = id => [...S.rev.get(id)].map(i => S.byId.get(i)).filter(n => n && n.g && n.g.layer === 'rule').sort((a, b) => byNat(a.id, b.id));
   const rule = n => {
-    const nc = S.clashesOf.get(n.id).length;
-    return `<li><button data-gem="${esc(n.id)}"><b>${esc(n.g.ref)}</b> ${esc(n.g.title)}${nc ? ' ' + pill(nc + ' clash' + (nc > 1 ? 'es' : ''), 'bad') : ''}<span class="q">“${esc(n.g.quote)}”</span></button></li>`;
+    return `<li><button data-gem="${esc(n.id)}"><b>${esc(n.g.ref)}</b> ${esc(n.g.title)} ${pairPills(n.id)}<span class="q">“${esc(n.g.quote)}”</span></button></li>`;
   };
   const folds = tenets.map(c => {
     let rs = rulesOf(c.id);
@@ -1249,9 +1262,9 @@ function renderOutline() {
   }
   const noFals = d.gems.filter(g => falsClass(g) === 'missing').length;
   const row = id => {
-    const n = S.byId.get(id), g = n.g, ks = kids.get(id) || [], nc = S.clashesOf.get(id).length;
+    const n = S.byId.get(id), g = n.g, ks = kids.get(id) || [];
     const caret = ks.length ? `<button class="chip" data-toggle="${esc(id)}" aria-label="Toggle children">${S.collapsed.has(id) ? '▸' : '▾'}</button>` : '<span style="width:26px"></span>';
-    const badges = (falsClass(g) === 'stated' ? pill('says what would prove it wrong', 'good') : '') + (nc ? pill(nc + ' clash' + (nc > 1 ? 'es' : ''), 'bad') : '') +
+    const badges = (falsClass(g) === 'stated' ? pill('says what would prove it wrong', 'good') : '') + pairPills(id) +
       (n.findings.length ? pill(n.findings.length + ' finding' + (n.findings.length > 1 ? 's' : ''), 'warn') : '') + (n.nDep ? pill(n.nDep + ' rely on it', '') : '');
     return `<div style="display:flex;align-items:center;gap:4px">${caret}<button class="row ${id === S.sel ? 'sel' : ''}" data-gem="${esc(id)}"><span class="id">${esc(n.label)}</span><span class="t">${esc(g.title)}</span>${badges}</button></div>`;
   };
@@ -1311,8 +1324,8 @@ function pairHtml(i) {
   const p = S.pairs[i], rows = p.axes.map(ax => S.data.axes.find(a => a.name === ax.name)).filter(Boolean);
   const ids = new Set([p.a, p.b]);
   const fs = S.data.findings.filter(f => f.gems.some(g => ids.has(g)));
-  return `<p><button class="chip" data-clear="pair">← Overview</button></p><h2>Two claims pull against each other</h2>` + clashHtml(i) +
-    rows.map(r => { const st = plainStatus(r); return `<h4>The tension</h4><p><b>${esc(r.question || axisName(r))}</b></p><p>${pill(st.text, st.cls)} <button class="chip" data-lens="${esc(r.name)}">Focus on this in the map</button></p>` +
+  return `<p><button class="chip" data-clear="pair">← Overview</button></p><h2>${isTension(p) ? 'Two claims to weigh against each other' : 'Two claims that cannot both hold'}</h2>` + pairCardHtml(i) +
+    rows.map(r => { const st = plainStatus(r); return `<h4>The question they answer differently</h4><p><b>${esc(r.question || axisName(r))}</b></p><p>${pill(st.text, st.cls)} <button class="chip" data-lens="${esc(r.name)}">Focus on this in the map</button></p>` +
       (r.routers.length ? `<p class="sub">What the text offers to decide:</p>${r.routers.map(routerCard).join('')}` : ''); }).join('') +
     (fs.length ? `<h4>What the audit found</h4><ul class="list">${fs.map(findingLine).join('')}</ul>` : '');
 }
@@ -1342,7 +1355,6 @@ function renderDetail() {
   const relied = S.links.filter(l => l.t === n && (l.type === 'uses' || l.type === 'because' || l.type === 'placed')).map(l => l.s.id);
   const parent = g.part_of && S.byId.get(g.part_of);
   const children = S.links.filter(l => l.t === n && l.type === 'part_of').map(l => l.s.id).sort(byNat);
-  const clashes = S.clashesOf.get(n.id);
   const tensionRows = (g.axes || []).map(t => { const [name, pole] = t.split(':'), row = S.data.axes.find(a => a.name === name); return row ? { row, pole } : null; }).filter(Boolean);
   const seg = [['neighbors', 'Neighbors'], ['dependents', 'What relies on it'], ['reasons', 'What it relies on']]
     .map(([v, t]) => `<button data-trace="${v}" aria-pressed="${S.trace === v}">${t}</button>`).join('');
@@ -1357,8 +1369,7 @@ function renderDetail() {
     <h4>When it applies</h4><p>${esc(g.applies_when)}</p>
     <h4>What it tells you to do</h4><p>${esc(g.prescribes)}</p>
     <div style="margin-top:10px">${pill(lab('kind', g.kind))}${pill(lab('evidence', g.evidence), g.evidence === 'none' ? 'bad' : '')}${pill(lab('falsifier', fc), fc === 'stated' ? 'good' : fc === 'missing' ? 'bad' : '')}${pill(g.status)}</div>
-    ${clashes.length ? `<h4>Clashes with</h4>${clashes.map(i => { const p = S.pairs[i], o = S.byId.get(p.a === n.id ? p.b : p.a);
-      return `<button class="card" data-pair="${i}"><b>${esc(o.label)}</b> ${esc(o.g.title)}<small>${esc(p.reason)}</small></button>`; }).join('')}` : ''}
+    ${pairBlock(n.id)}
     ${g.claims.length ? `<h4>Claims hidden in it</h4><ul>${g.claims.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
     ${g.falsifier ? `<h4>What would prove it wrong</h4><p>${esc(g.falsifier)}</p>` : ''}
     ${g.assumes && g.assumes.length ? `<h4>What that test assumes</h4><ul>${g.assumes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
@@ -1480,7 +1491,7 @@ function wireGraph() {
       if (!ne && !ee) { tip.hidden = true; return; }
       tip.hidden = false;
       if (ne) { const n = S.byId.get(ne.dataset.id); tip.textContent = n.ghost ? n.id + ' (not written yet)' : n.label + ' · ' + n.g.title; }
-      else tip.textContent = 'Clash: ' + short(S.pairs[Number(ee.dataset.pair)].reason, 170);
+      else { const pp = S.pairs[Number(ee.dataset.pair)]; tip.textContent = (isTension(pp) ? 'Tension to weigh: ' : 'Clash: ') + short(pp.reason, 170); }
       tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 290) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px';
       return;
     }

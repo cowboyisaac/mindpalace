@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit tooling for mind gems: small, composable, dependency-explicit records.
 
-Commands: check, tensions, clashes, deps, roots, gaps, usage, coverage, summary, context. Stdlib only.
+Commands: check, tensions, clashes, weighs, deps, roots, gaps, usage, coverage, summary, context. Stdlib only.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import outline as OL  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-LIST_KEYS = {"because", "uses", "axes", "routes", "claims", "gems", "opposes", "readings", "support", "principles", "assumes", "undercutters", "credence_log", "checked_by", "revises"}
+LIST_KEYS = {"because", "uses", "axes", "routes", "claims", "gems", "opposes", "weighs", "readings", "support", "principles", "assumes", "undercutters", "credence_log", "checked_by", "revises"}
 STATUS = {"proposed", "accepted", "superseded"}
 KIND = {"invariant", "heuristic", "procedure", "empirical-claim", "definition", "value"}
 LEVEL = {"top", "mid", "sub"}
@@ -244,38 +244,58 @@ def load_findings(root: Path) -> tuple:
     return out, errors
 
 
-def clash_pairs(gems: dict, axes: dict) -> tuple:
-    """Authored `opposes: [id: reason]` links. Each pair must sit on opposite poles of a shared axis."""
-    pairs, errors, seen = [], [], set()
+RELATIONS = (("opposes", "clash"), ("weighs", "tension"))
+
+
+def relation_pairs(gems: dict, axes: dict) -> tuple:
+    """Authored `opposes:` (a clash: the two cannot both be followed) and `weighs:` (a tension: both can be followed
+    but pull different ways and need weighing) links, as [id: reason]. Each pair must sit on opposite poles of a shared
+    axis, and a pair may be one kind only. Every pair carries its kind."""
+    pairs, errors, seen = [], [], {}
     for i, g in gems.items():
-        for item in g.get("opposes", []):
-            target, _, reason = item.partition(": ")
-            target, reason = target.strip(), reason.strip()
-            if target not in gems:
-                errors.append("%s: opposes unknown gem %s" % (i, target))
-                continue
-            if not reason:
-                errors.append("%s: opposes %s without a reason" % (i, target))
-                continue
-            key = frozenset((i, target))
-            if key in seen:
-                continue
-            seen.add(key)
-            shared = []
-            for name, poles in axes.items():
-                if len(poles) < 2:
+        for field, kind in RELATIONS:
+            for item in g.get(field, []):
+                target, _, reason = item.partition(": ")
+                target, reason = target.strip(), reason.strip()
+                if target not in gems:
+                    errors.append("%s: %s (%s) names unknown gem %s" % (i, kind, field, target))
                     continue
-                mine = {t.partition(":")[2] for t in g.get("axes", []) if t.partition(":")[0] == name}
-                theirs = {t.partition(":")[2] for t in gems[target].get("axes", []) if t.partition(":")[0] == name}
-                if poles[0] in mine and poles[1] in theirs:
-                    shared.append({"name": name, "left": i, "right": target})
-                elif poles[1] in mine and poles[0] in theirs:
-                    shared.append({"name": name, "left": target, "right": i})
-            if not shared:
-                errors.append("%s: opposes %s but they sit on opposite poles of no shared axis" % (i, target))
-                continue
-            pairs.append({"a": i, "b": target, "reason": reason, "axes": shared})
+                if not reason:
+                    errors.append("%s: %s (%s) with %s has no reason" % (i, kind, field, target))
+                    continue
+                key = frozenset((i, target))
+                if key in seen:
+                    if seen[key] != kind:
+                        errors.append("%s and %s are asserted as both a clash (opposes) and a tension (weighs); a pair is one or the other" % (i, target))
+                    continue
+                seen[key] = kind
+                shared = []
+                for name, poles in axes.items():
+                    if len(poles) < 2:
+                        continue
+                    mine = {t.partition(":")[2] for t in g.get("axes", []) if t.partition(":")[0] == name}
+                    theirs = {t.partition(":")[2] for t in gems[target].get("axes", []) if t.partition(":")[0] == name}
+                    if poles[0] in mine and poles[1] in theirs:
+                        shared.append({"name": name, "left": i, "right": target})
+                    elif poles[1] in mine and poles[0] in theirs:
+                        shared.append({"name": name, "left": target, "right": i})
+                if not shared:
+                    errors.append("%s: %s (%s) with %s but they sit on opposite poles of no shared axis" % (i, kind, field, target))
+                    continue
+                pairs.append({"a": i, "b": target, "reason": reason, "axes": shared, "kind": kind})
     return pairs, errors
+
+
+def clash_pairs(gems: dict, axes: dict) -> tuple:
+    """Only the clashes (opposes:); the errors cover both kinds."""
+    pairs, errors = relation_pairs(gems, axes)
+    return [p for p in pairs if p["kind"] == "clash"], errors
+
+
+def tension_pairs(gems: dict, axes: dict) -> tuple:
+    """Only the tensions to weigh (weighs:); the errors cover both kinds."""
+    pairs, errors = relation_pairs(gems, axes)
+    return [p for p in pairs if p["kind"] == "tension"], errors
 
 
 def axis_table(gems: dict, axes: dict, questions: dict = None) -> list:
@@ -430,7 +450,7 @@ def check_problems(root: Path, source: Path = None) -> tuple:
     errors.extend(LG.validate(root, gems))
     for cyc in find_cycles(dep_edges(gems, placed_edges(root, gems))):
         errors.append("dependency cycle: " + " -> ".join(cyc))
-    errors.extend(clash_pairs(gems, axes)[1])
+    errors.extend(relation_pairs(gems, axes)[1])
     for pf in sorted((root / "gems").rglob("placement.txt")):
         school = pf.parent.name
         index = {i["ref"]: i for i in OL.load_index(root / "outline" / (school + ".txt"))}
@@ -571,6 +591,19 @@ def cmd_clashes(root: Path) -> int:
     return 1 if errors else 0
 
 
+def cmd_weighs(root: Path) -> int:
+    gems, _ = load_gems(root)
+    pairs, errors = tension_pairs(gems, load_all_axes(root))
+    for p in pairs:
+        print("%s  and  %s   [%s]" % (p["a"].replace("dalio.rules.work.", ""), p["b"].replace("dalio.rules.work.", ""),
+                                      ", ".join(a["name"] for a in p["axes"])))
+        print("    " + p["reason"])
+    for e in errors:
+        print("ERROR: " + e)
+    print("%d tensions to weigh" % len(pairs))
+    return 1 if errors else 0
+
+
 def cmd_coverage(root: Path) -> int:
     from collections import Counter
     gems, _ = load_gems(root)
@@ -679,6 +712,7 @@ def main(argv=None) -> int:
     sub.add_parser("summary")
     sub.add_parser("context")
     sub.add_parser("clashes")
+    sub.add_parser("weighs")
     sub.add_parser("coverage")
     sub.add_parser("usage")
     sub.add_parser("unchecked")
@@ -689,7 +723,7 @@ def main(argv=None) -> int:
     if a.cmd == "deps":
         return cmd_deps(a.root, a.gem_id)
     return {"tensions": cmd_tensions, "roots": cmd_roots, "gaps": cmd_gaps,
-            "summary": cmd_summary, "context": cmd_context, "clashes": cmd_clashes, "coverage": cmd_coverage, "usage": cmd_usage, "unchecked": cmd_unchecked, "history": cmd_history}[a.cmd](a.root)
+            "summary": cmd_summary, "context": cmd_context, "clashes": cmd_clashes, "weighs": cmd_weighs, "coverage": cmd_coverage, "usage": cmd_usage, "unchecked": cmd_unchecked, "history": cmd_history}[a.cmd](a.root)
 
 
 if __name__ == "__main__":

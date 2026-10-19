@@ -13,7 +13,7 @@ prescribes: make few bets, only on the ones you are most sure of
 evidence: asserted-observation
 because: [berkshire.tenets.patient-concentration]
 uses: []
-axes: [bet-big-vs-stay-safe:bet-big]
+axes: []
 routes: []
 claims:
 falsifier:

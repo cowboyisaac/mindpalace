@@ -4,7 +4,7 @@ title: "Treat prices as offers to use, not as verdicts on value"
 name: "Mr. Market"
 plain: The market's mood swings are an offer you can take or ignore, not an opinion you must follow.
 layer: tenet
-grounding: derived
+grounding: native
 status: proposed
 kind: heuristic
 provenance: berkshire
@@ -12,7 +12,7 @@ ref: Tenet 3
 applies_when: a market price moves, or other people are euphoric or fearful
 prescribes: decide from your own estimate of value; use price swings as chances to buy cheap or sell dear, and keep your temperament steady
 evidence: none
-because: [foundation.bayes, foundation.decision]
+because: []
 uses: []
 axes: []
 routes: []
@@ -21,4 +21,6 @@ falsifier: Reacting to price changes (selling after falls, buying after rises) b
 created: 2026-10-19
 ---
 
-A price is noisy evidence about value, so most of its movement should not move your belief (Bayesian). What it does change is the available option, which is a decision question. Draft: my derivation, not yet reviewed.
+Not derived from my foundation. It needs the premise that within your area of competence your estimate of value beats the market price and the price is noisy; that denies market efficiency, which a person can reasonably reject. The foundation does not contain that premise, so this is the school's own commitment.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

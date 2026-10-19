@@ -4,7 +4,7 @@ title: "Treat the group as a machine you design and keep improving"
 name: "Design the machine"
 plain: Treat your team as a system you can design and fix, instead of blaming individuals.
 layer: tenet
-grounding: derived
+grounding: native
 status: proposed
 kind: heuristic
 provenance: dalio
@@ -14,7 +14,7 @@ quote: "Different people with different abilities working well together create t
 applies_when: you run, or depend on, an organization or team
 prescribes: look down on the system from above, assign clear responsibility, turn principles into tools, protocols and checks, and build governance so the system does not depend on one person
 evidence: none
-because: [foundation.bayes, foundation.decision]
+because: []
 uses: []
 axes: []
 routes: []
@@ -23,4 +23,6 @@ falsifier:
 created: 2026-10-19
 ---
 
-Dalio says his Work Principles are the Life Principles applied to groups. This tenet is where individual principles become institutional design.
+Not derived from my foundation. It needs the premise that organizations run better as designed systems with clear responsibility and governance; nothing in the foundation says so. The foundation does not contain that premise, so this is the school's own commitment.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

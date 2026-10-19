@@ -1,0 +1,33 @@
+# Class sweep after the false-clash finding (2026-10-19)
+
+Status: **draft, my own audit record.** One reader checked each class independently of the model that asserted the relations; I verified that the passages the readers cited are verbatim in the sources and spot-read some pairs. The owner has not reviewed the individual verdicts.
+
+## The trigger and the rule
+
+The owner found one clash that was logically incoherent (it conflated the market with the data you have). An independent re-audit found 17 of 19 authored clashes were not clashes. The owner's rule, now in `AGENTS.md`: every state of the repo must be coherent, one problem means fixing its whole class, and a surface that cannot be made coherent is removed.
+
+The class: relations a model asserted and nobody independently checked. `gems.py check` only validates structure.
+
+## What was swept and what changed
+
+| Surface | Independent verdict | Change |
+|---|---|---|
+| Authored clashes (19) | 17 not a clash, 2 routed tensions | All 17 deleted. The 2 kept as tensions (`weighs:`). New `weighs:` field and a clash/tension split in schema and UI. |
+| Audit findings on Dalio and tail risk (7) | 3 do not hold, 4 hold only in part | All 7 removed. What survived is listed as leads in `audits/work-5/REPORT.md`. |
+| Tenet derivations from the foundation (24) | 3 follow, 5 need a stated premise, 7 had the wrong parent, 9 do not follow | 9 became native with the missing premise stated; 7 re-parented with new notes; 5 got the extra premise written in. |
+| Axes, pole tags and routes (13 axes, 65 tags, 10 routes) | 5 axes conflate two things, 6 tags do not address their axis, 3 routes state no rule | 6 axes removed (5 conflated, 1 left with an empty side), 33 tags and 5 routes removed. 7 axes remain. Both Horowitz mode gems marked as routers, since their own conditions are the criterion. |
+| Rubric `rests_on` mapping (15 criteria, 6 mechanisms) | 7 criteria justified, 5 weak, 3 wrong | 3 criteria now say they are conventions with no foundation parent; weak links corrected. |
+| Rule-to-tenet filing (Berkshire 49, a16z 30) | 72 fit, 7 weak or misfiled | 2 rules re-filed. The other 5 are defensible and left, with the reader's confidence of 0.35 to 0.6. |
+| Explorer wording | n/a | "The text gives no rule" was inferred from a missing tag. It now says no gem is marked as stating one, and that this records what was checked. |
+
+## What still rests on one reader
+
+Every verdict above is one independent reader, and strict testing can over-reject. The lowest-confidence calls (several derivations at 0.5 to 0.65, three clashes at 0.70 or below) deserve the owner's own read. The re-grounded and re-parented tenet notes are transcribed from the readers' statements and are drafts.
+
+## Patterns that recurred
+
+- Bayes was used as a catch-all parent when a more specific foundation principle existed.
+- A general principle licenses any contingent rule ("it depends, and expected value decides"); the domain claim is the real content and makes the tenet native.
+- Paraphrases drop qualifiers that sit in the body text, so "the text is silent" was often "the gem is silent".
+- Axis questions conflated two referents, or mixed a belief about the world with a rule for acting.
+- Counts of blank fields in our own gems were presented as defects of the author's text.

@@ -8,13 +8,13 @@ First corpus: Ray Dalio's *Principles*, treated as hypotheses to test, not rules
 
 ## Why this exists
 
-Books of principles are collections of confident claims. Taken whole they overwhelm (Dalio's outline alone has 160 placed principles), they quietly contradict each other (one Berkshire principle says bet big when you have an edge, another says never risk ruin), two authors cannot be compared because they share no vocabulary, and it is easy to blur what the author said with what I think they meant. Each problem has a matching piece of the design:
+Books of principles are collections of confident claims. Taken whole they overwhelm (Dalio's outline alone has 160 placed principles), they pull in different directions and rarely say how to weigh them, two authors cannot be compared because they share no vocabulary, and it is easy to blur what the author said with what I think they meant. Each problem has a matching piece of the design:
 
 | Problem | What the palace does about it |
 |---|---|
 | Too many principles to hold in your head | **Tenets**: the dozen or so ideas that explain a school's many rules, so you can learn a school from ten sentences and drill down only when needed. |
 | Authors cannot be compared directly | A **foundation** of my own meta principles. Every school is read against it and schools meet only through it, so "Dalio vs Buffett" becomes "how does each relate to the same ground". |
-| Contradictions are invisible in prose | Each claim is a small structured record (a condition, a prescription, a direction on a named tension), so a clash can be found by a script, not by memory. |
+| Tensions are buried in prose | Each claim is a small structured record (a condition, a prescription, the named tension it sits on), so the tensions between claims can be listed and checked. Whether two claims really clash is a judgment: it is tested against the source by a reader who did not write the claim, never decided by a script. |
 | Claims that can never be wrong | Every empirical claim says what would prove it wrong (`falsifier:`) and what that test assumes. Claims with no falsifier are flagged, not hidden. |
 | Mixing the author's words with my interpretation | **Three voices**, kept apart and badged everywhere: the author's words (a checked quote and a page), my reading, and my own. Anything stated as the author's is a verified quotation, so I can write to the authors with confidence. |
 | Principles that feel right but do not help me decide | A **ledger** of my own predictions with probabilities, written before the outcome and scored afterwards, so I learn which principles actually earn their keep. |
@@ -76,7 +76,7 @@ A real path from the bottom layer to an author's words:
 
 Open "Survival first" in the explorer and you see which tenets from which schools rest on it and how many rules rest on those. Open the quote and you see the tenet and the principle above it. If the foundation principle were wrong, everything under it would be shaky, which is why `gems.py roots` ranks principles by how much rests on them.
 
-Tensions work across the same structure. A school's own disagreements are named as an **axis** (for example `bet-big-vs-stay-safe`), a clash between two gems must say which axis it concerns, and a gem can say it states a rule for choosing between the poles. `gems.py tensions` and the explorer's Tensions tab show each as the plain question a reader would ask, with both quotes side by side.
+Tensions work across the same structure. A school's own pulls in different directions are named as an **axis** (for example `empower-vs-command`), a clash or tension between two gems must say which axis it concerns, and a gem can say it states a rule for choosing between the poles. `gems.py tensions` and the explorer's Tensions tab show each as the plain question a reader would ask, with both quotes side by side.
 
 ## The concepts in one table
 
@@ -88,7 +88,8 @@ Tensions work across the same structure. A school's own disagreements are named 
 | **Rule** | The school's own concrete principle: paraphrase, quote of 25 words or fewer, page or pointer, and a `source_kind` (primary, transcript or secondary). | `gems/<school>/rules/` |
 | **School** | A mind being studied, with its source text (gitignored) and a line in `gems/schools.txt`. | `gems/<school>/` |
 | **Axis and tension** | A named variable where two gems pull opposite ways, written as `name: pole \| pole :: the plain question`. | `gems/<school>/axes.txt` |
-| **Clash** | A pair of gems on opposite poles of a shared axis, with the reason. Authored once with `opposes:`. | the gem's front matter |
+| **Clash** | Two passages that cannot both be followed by one actor. Rare: most apparent clashes turn out to be trade-offs or two halves of one piece of advice. Authored with `opposes:`, and only after the clash test in the authoring skill. | the gem's front matter |
+| **Tension** | Two passages that can both be followed but pull different ways and need weighing; the reason says what must be weighed and whether the author routes the choice. Authored with `weighs:`. | the gem's front matter |
 | **Falsifier, assumes, undercutters** | What would show a claim wrong; what that test takes for granted; evidence that would defeat the test itself. | the gem's front matter |
 | **Evidence level** | none, analogy, anecdote, asserted-observation, data (or proof for the foundation). | `evidence:` |
 | **Status and review** | `proposed`, `accepted`, `superseded`. Accepted needs a credence, a reopen condition and a check by someone other than the drafter. Today everything is still a draft. | `status:`, `checked_by:` |
@@ -115,7 +116,7 @@ When I make or consider a real prediction, I log it in the ledger with a probabi
 
 **What is judged by a person and what by a script**
 
-Scripts answer structure: dependencies, cycles, layers, coverage, usage, gaps, clashes. A person (or a model, labelled as a draft) answers meaning: what a principle means, whether a clash is real, which tenet a rule follows from. The palace marks every such judgment as a draft until someone other than the drafter has checked it.
+Scripts answer structure: dependencies, cycles, layers, coverage, usage, gaps. A person (or a model, labelled as a draft) answers meaning: what a principle means, whether a clash is real, which tenet a rule follows from. The palace marks every such judgment as a draft until someone other than the drafter has checked it.
 
 ## Try it
 
@@ -135,7 +136,7 @@ Every piece of text in the palace is in exactly one voice, shown by a badge in t
 | Voice | What it is | Where |
 |---|---|---|
 | **Author's words** | A quotation (25 words or fewer) with a page or pointer, checked against the source | a school's `rules/` |
-| **My reading** | My distillation of what explains the school: its tenets, the plain-language lines, the reasons two passages clash. The author did not state these in this form | a school's `tenets/`, the `opposes:` reasons |
+| **My reading** | My distillation of what explains the school: its tenets, the plain-language lines, the reasons two passages clash or pull apart. The author did not state these in this form | a school's `tenets/`, the `opposes:` and `weighs:` reasons |
 | **My own** | My foundation principles, my audit findings, and my **suggested improvements** (each marked "mine, not the author's") | `gems/foundation/`, `audits/` |
 
 A finding separates its parts: the evidence (the author's words with pages and what I checked), the author's likely reply (my steelman, to be confirmed with them), and the suggested improvement. `python3 tools/letter.py <school>` assembles these from the files into a draft letter to the author, with the author's words, our reading, our questions and our suggestions in separate labelled blocks. It writes no prose of its own and is a draft to check before sending.
@@ -185,9 +186,9 @@ claims:                       # empirical claims hidden in the prescription
 falsifier:                    # what would show it wrong; empty is flagged
 ```
 
-A clash is authored once, on either gem, as `opposes:` followed by `- <gem id>: <why they clash>`. The checker requires the two gems to sit on opposite poles of a shared axis, so a clash cannot be asserted without saying which tension it concerns. Axes live in each school's `gems/<school>/axes.txt` as `name: pole | pole :: the plain question a reader is asking`.
+A clash is authored once, on either gem, as `opposes:` followed by `- <gem id>: <why they cannot both hold>`. A tension is authored the same way with `weighs:` and a reason saying what has to be weighed. The checker requires the two gems to sit on opposite poles of a shared axis, but that only validates structure: it does not say whether two claims really contradict. Before asserting a clash, apply the clash test in `.claude/skills/gem-authoring/SKILL.md` to the surrounding source text and get an independent read. Axes live in each school's `gems/<school>/axes.txt` as `name: pole | pole :: the plain question a reader is asking`.
 
-Why this shape: a contradiction can only be detected mechanically between structured claims (a condition, a prescription, a direction on an axis), so the schema is the audit tool. `part_of` (the author's outline) is kept apart from `because` and `uses` (logic), since whether a sub-principle follows from its parent is itself an audit question.
+Why this shape: structured claims (a condition, a prescription, a direction on an axis) make the tensions between claims listable and checkable. Only a reader who tests both claims against the source can say whether they really clash. `part_of` (the author's outline) is kept apart from `because` and `uses` (logic), since whether a sub-principle follows from its parent is itself an audit question.
 
 ## Rigor built in
 
@@ -228,7 +229,8 @@ Stdlib Python 3. From the repo root:
 ```
 python3 tools/gems.py check       # structure, cycles, layers; quotes and pages vs each school's own source
 python3 tools/gems.py tensions    # per axis: gems on each pole, and which gems state a routing rule
-python3 tools/gems.py clashes     # authored clashes between specific gems, with the reason
+python3 tools/gems.py clashes     # authored clashes (cannot both be followed), with the reason
+python3 tools/gems.py weighs      # authored tensions to weigh (both can be followed), with the reason
 python3 tools/gems.py coverage    # how much of a book its tenets explain
 python3 tools/gems.py usage       # which tenets of which school rest on each foundation principle
 python3 tools/letter.py SCHOOL    # draft notes to the author: their words, our reading, our suggestions
@@ -262,7 +264,7 @@ A local browser. Stdlib server, no build step, no external libraries; it re-read
 - **Me / My principles**: each principle is one collapsed row with a summary of which schools use it and how many tenets. Click to see why it holds, what would prove it wrong, and the tenets that rest on it; click a school name to go there.
 - **School / Tenets**: one collapsed row per tenet showing which of your principles it rests on (or "native"). Expand for the reasoning and the rules that follow from it.
 - **School / Rules**: the school's own principles with the author's words, grouped under tenets (or the book's own outline where it has one).
-- **School / Tensions and Findings**: each tension as the question it answers, with both quotes side by side and why they clash, and the audit findings.
+- **School / Tensions and Findings**: each tension as the question it answers, with both quotes side by side and either why they cannot both hold (a clash) or what has to be weighed (a tension), and the audit findings.
 - **Map**: force-directed, scoped to where you are. Select a gem to see its clashes, or light up what relies on it. "Focus on one tension" lays the two sides out in columns.
 
 Search with `/`. State is kept in the URL hash, so views can be bookmarked.
@@ -282,4 +284,4 @@ Findings live in `audits/<scope>/findings/` and carry a class, a confidence, the
 
 ## Status
 
-Three schools (Dalio, Berkshire Hathaway, a16z) and fourteen foundation principles. Every tenet, derivation and foundation principle is a first draft; nothing has been accepted, and the ledger is empty. The original pilot, Dalio's Work Principles chapter 5 (29 gems, 12 authored clashes, 6 open findings, 6 divergence runs), is written up in `audits/work-5/REPORT.md`.
+Three schools (Dalio, Berkshire Hathaway, a16z) and fourteen foundation principles. Every tenet, derivation and foundation principle is a first draft; nothing has been accepted, and the ledger is empty. The original pilot, Dalio's Work Principles chapter 5 (29 gems), is written up and partly retracted in `audits/work-5/REPORT.md`: an independent read found that its findings and 17 of its 19 clashes did not hold, and they were removed. Today there are no clashes and no open findings; 21 tenet derivations were re-checked and 9 became native.

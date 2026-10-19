@@ -13,7 +13,7 @@ prescribes: become more conservative as the environment becomes more reckless
 evidence: asserted-observation
 because: [berkshire.tenets.avoid-ruin]
 uses: []
-axes: [bet-big-vs-stay-safe:stay-safe]
+axes: []
 routes: []
 claims:
 falsifier:

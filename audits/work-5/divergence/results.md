@@ -1,5 +1,7 @@
 # Divergence test: Work 5 (pilot)
 
+> Note (2026-10-19): the scenarios stipulate facts and the judges saw only the gems, so these runs measure the test design, not Dalio. Kept as a record of the experiment; do not cite the results. See `audits/work-5/REPORT.md`.
+
 Question: do the 29 gems determine a decision in two fence cases? Three independent runs per scenario. Each run saw only `python3 tools/gems.py context` (rule text, no source notes, no findings) and one scenario file, and did not see the other runs. Run 2026-10-18. Replies condensed below; the tag OUTSIDE is the judges' own marker for a step the rules did not supply.
 
 | Run | Decision | Settled by | OUTSIDE step | Confidence rules determine it | Nearest alternative |

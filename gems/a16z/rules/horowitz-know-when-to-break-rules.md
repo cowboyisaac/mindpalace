@@ -14,7 +14,7 @@ evidence: asserted-observation
 because: [a16z.tenets.empower-or-command]
 uses: []
 axes: []
-routes: [empower-vs-command]
+routes: []
 claims:
 falsifier:
 created: 2026-10-19

@@ -12,7 +12,7 @@ ref: Tenet 2
 applies_when: you consider a decision, an investment or an opinion
 prescribes: restrict yourself to areas where your understanding is reliable, size your confidence to how realistically you see its edge, and pass on the rest
 evidence: none
-because: [foundation.bayes]
+because: [foundation.bayes, foundation.decision]
 uses: []
 axes: []
 routes: []
@@ -21,4 +21,6 @@ falsifier: Investors who restrict themselves to areas they know do no better, af
 created: 2026-10-19
 ---
 
-Calibration: your confidence should track how diagnostic your own evidence is, and that varies by domain. The skill is knowing your reliability, not maximizing knowledge. Draft: my derivation, not yet reviewed.
+Knowing how reliable your own judgment is (calibration) tells you where you have an edge; acting only inside it needs expected value plus the premise that acting without an edge has no positive expected value.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

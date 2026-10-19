@@ -107,12 +107,14 @@ class Tests(unittest.TestCase):
                 src = c[side]["source"]
                 self.assertTrue(src == "constructed" or src in REAL, "%s %s: %s" % (c["id"], side, src))
 
-    def test_every_criterion_and_mechanism_rests_on_a_real_foundation_principle(self):
+    def test_every_item_rests_on_real_principles_or_says_it_is_a_convention(self):
         for item in RUBRIC["criteria"] + RUBRIC["mechanisms"]:
             ids = item.get("rests_on") or []
-            self.assertTrue(ids, item.get("id") or item.get("what"))
+            name = item.get("id") or item.get("what")
+            if not ids:
+                self.assertTrue((item.get("convention") or "").strip(), name)
             for i in ids:
-                self.assertTrue(i.startswith("foundation.") and i in REAL, "%s -> %s" % (item.get("id") or item.get("what"), i))
+                self.assertTrue(i.startswith("foundation.") and i in REAL, "%s -> %s" % (name, i))
 
     def test_every_mechanical_criterion_has_a_check_and_vice_versa(self):
         mech = {c["id"] for c in RUBRIC["criteria"] if c["check"] == "mechanical"}

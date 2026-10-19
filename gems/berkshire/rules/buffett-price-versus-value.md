@@ -11,7 +11,7 @@ quote: "Price is what you pay; value is what you get."
 applies_when: when a security's price is falling or rising and you must decide whether to act
 prescribes: separate the price quoted from the worth received, and buy quality when it is marked down
 evidence: none
-because: [berkshire.tenets.margin-of-safety]
+because: [berkshire.tenets.mr-market]
 uses: []
 axes: []
 routes: []

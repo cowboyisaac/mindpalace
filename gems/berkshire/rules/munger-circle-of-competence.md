@@ -13,10 +13,8 @@ prescribes: act only where you truly understand, and know where that boundary is
 evidence: asserted-observation
 because: [berkshire.tenets.circle-of-competence]
 uses: []
-axes: [circle-vs-breadth:circle]
+axes: []
 routes: []
-opposes:
-  - berkshire.rules.munger-multidisciplinary-models: Munger says to play within your own circle of competence. In the same talk he says your models must come from many disciplines, because the wisdom of the world is not in one department. Staying inside what you know and reaching across fields pull in opposite directions, and neither quote says how far the circle may be stretched or how to know when you are ready to act outside it.
 claims:
 falsifier:
 created: 2026-10-19

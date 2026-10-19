@@ -4,7 +4,7 @@ title: "With a real edge, bet big on a few ideas and wait"
 name: "Patient concentration"
 plain: When you truly have an edge, bet big on a few things and be patient.
 layer: tenet
-grounding: derived
+grounding: native
 status: proposed
 kind: heuristic
 provenance: berkshire
@@ -12,7 +12,7 @@ ref: Tenet 7
 applies_when: you have found one of the rare opportunities where you have a large edge
 prescribes: size bets to the edge, hold few positions you understand deeply, and sit patiently rather than trading often
 evidence: none
-because: [foundation.decision, foundation.survival]
+because: []
 uses: []
 axes: []
 routes: []
@@ -21,4 +21,6 @@ falsifier: Diversified, frequently traded portfolios beat concentrated, patient 
 created: 2026-10-19
 ---
 
-Bet size should grow with edge (decision) but never past what you can survive losing (survival). Good ideas are scarce and every trade costs something, which favors a few large, long-held positions when an edge is real. Draft: my derivation, not yet reviewed.
+Not derived from my foundation. It needs the premise that real edges are rare, understanding raises your edge, trading is costly and your estimate of your edge is reliable; sizing a bet to the edge follows from the foundation, but holding few positions does not. The foundation does not contain that premise, so this is the school's own commitment.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

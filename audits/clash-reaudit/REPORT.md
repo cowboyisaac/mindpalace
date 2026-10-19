@@ -1,6 +1,6 @@
 # Re-audit of the authored clashes (2026-10-19)
 
-Status: **draft, my own audit finding.** One independent reader, who had not written the clash reasons, applied the clash test (see `.claude/skills/gem-authoring/SKILL.md`, "Writing a clash") to all 19 authored clashes using the surrounding source text. I checked that the 13 passages it cited are verbatim in the local sources and read the three Berkshire pairs myself; I did not re-read the others. The owner has not reviewed these verdicts. Nothing here has been deleted yet, apart from the first pair below.
+Status: **draft, my own audit finding.** One independent reader, who had not written the clash reasons, applied the clash test (see `.claude/skills/gem-authoring/SKILL.md`, "Writing a clash") to all 19 authored clashes using the surrounding source text. I checked that the 13 passages it cited are verbatim in the local sources and read the three Berkshire pairs myself; I did not re-read the others. The owner has not reviewed these verdicts. At the owner's direction on 2026-10-19 all 17 not-a-clash pairs were deleted; the two routed pairs were kept as tensions (`weighs:`) with corrected reasons.
 
 ## Why this was done
 

@@ -4,7 +4,7 @@ title: "Match your management mode to the situation: empower in peace, command i
 name: "Peacetime, wartime"
 plain: When things are calm, let people decide; when survival is at stake, someone has to just decide.
 layer: tenet
-grounding: derived
+grounding: native
 status: proposed
 kind: heuristic
 provenance: a16z
@@ -12,7 +12,7 @@ ref: Tenet 4
 applies_when: you set how decisions get made in an organization
 prescribes: empower people to make detailed decisions when the threat is low, decide without consensus when delay is the bigger danger, and learn the rules well enough to know when to break them
 evidence: none
-because: [foundation.decision]
+because: []
 uses: []
 axes: []
 routes: []
@@ -21,4 +21,6 @@ falsifier: Companies that use one management mode throughout do as well as those
 created: 2026-10-19
 ---
 
-Consensus and delegation cost time but add information; command saves time but loses information. Which has the higher expected value depends on how costly delay is and where the information sits, which is the decision principle applied to organizations. Horowitz states the routing rule himself: know the rules and when to break them. Draft: my derivation, not yet reviewed.
+Not derived from my foundation. It needs the premise that delegating adds information but costs time while commanding does the reverse, so the right mode depends on the situation; that is a claim about organizations, not about belief or choice in general. The foundation does not contain that premise, so this is the school's own commitment.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

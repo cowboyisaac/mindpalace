@@ -13,7 +13,7 @@ prescribes: accept passing on opportunities beyond your competence rather than c
 evidence: asserted-observation
 because: [berkshire.tenets.circle-of-competence]
 uses: []
-axes: [circle-vs-breadth:circle]
+axes: []
 routes: []
 claims:
 falsifier:

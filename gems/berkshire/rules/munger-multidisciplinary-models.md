@@ -13,7 +13,7 @@ prescribes: draw your models from many fields, not just your own specialty
 evidence: asserted-observation
 because: [berkshire.tenets.mental-models]
 uses: []
-axes: [circle-vs-breadth:breadth]
+axes: []
 routes: []
 claims:
 falsifier:

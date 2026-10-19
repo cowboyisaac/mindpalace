@@ -21,4 +21,8 @@ falsifier: Decisions based on a single reporting line do as well as decisions ba
 created: 2026-10-19
 ---
 
-A causal story is a hypothesis, and a report from the person being judged comes from a source with a stake. The foundation says to weigh a report by the reliability of its source and to prefer evidence independent of the claim. Draft: my derivation, not yet reviewed.
+A causal story is a hypothesis, and a report from the person being judged comes from a source with a stake. The foundation says to weigh a report by the reliability of its source and to prefer evidence independent of the claim.
+
+Extra premise (stated after an independent read): the people being judged are interested sources and poor at explaining their own causes.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

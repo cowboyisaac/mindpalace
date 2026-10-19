@@ -13,7 +13,7 @@ prescribes: master the few dozen big models; the job is smaller than it looks
 evidence: asserted-observation
 because: [berkshire.tenets.mental-models]
 uses: []
-axes: [circle-vs-breadth:breadth]
+axes: []
 routes: []
 claims:
 falsifier:

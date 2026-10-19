@@ -24,3 +24,7 @@ created: 2026-10-19
 ---
 
 Learning from prediction error (update) plus acting to improve (decide), run repeatedly.
+
+Extra premise (stated after an independent read): problems have findable root causes and a repeated update-and-act cycle is the right procedure; the goal step is a value.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

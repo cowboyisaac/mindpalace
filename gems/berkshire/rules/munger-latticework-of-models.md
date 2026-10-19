@@ -13,7 +13,7 @@ prescribes: organize what you learn onto a connected framework of models so it s
 evidence: asserted-observation
 because: [berkshire.tenets.mental-models]
 uses: []
-axes: [circle-vs-breadth:breadth]
+axes: []
 routes: []
 claims:
 falsifier:

@@ -14,7 +14,7 @@ quote: "Our biggest barriers for doing this well are our ego barrier and our bli
 applies_when: you are confident in a view, or emotional about a decision
 prescribes: assume ego and blind spots distort your view, seek out the best people who disagree, and act only when your emotional and logical selves agree
 evidence: none
-because: [foundation.bayes]
+because: [foundation.know-your-biases, foundation.hear-the-other-side]
 uses: []
 axes: []
 routes: []
@@ -23,4 +23,6 @@ falsifier:
 created: 2026-10-19
 ---
 
-Your own estimate is one noisy source, and its errors correlate with your own beliefs, so the most diagnostic evidence is often what you least want to hear.
+Seeking people who will tell you that you are wrong is hearing the other side, and distrusting your own mind is the foundation's point about suspecting what you prefer. The rule to act only when your emotional and logical selves agree is extra and comes from neither.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

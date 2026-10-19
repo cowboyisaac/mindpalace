@@ -12,7 +12,7 @@ ref: Tenet 8
 applies_when: you analyze a problem or form a judgment
 prescribes: learn the big ideas of the main disciplines, apply several models to each problem, ask why, and use the models as a checklist so you do not miss one
 evidence: none
-because: [foundation.bayes]
+because: [foundation.underdetermination]
 uses: []
 axes: []
 routes: []
@@ -21,4 +21,6 @@ falsifier: Decision makers trained in many disciplines' models forecast no bette
 created: 2026-10-19
 ---
 
-Bayesian updating needs a rich set of hypotheses to compare. Reasoning with a single model rules out explanations before the evidence is weighed. Draft: my derivation, not yet reviewed.
+The foundation says other theories may fit the same evidence, so look for rival explanations. Using many models from many fields makes that search routine. A bet remains: that models from other fields beat a specialist's, which is this tenet's own falsifier.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

@@ -13,7 +13,7 @@ prescribes: carry many models so you do not force reality to fit a single one
 evidence: asserted-observation
 because: [berkshire.tenets.mental-models]
 uses: []
-axes: [circle-vs-breadth:breadth]
+axes: []
 routes: []
 claims:
 falsifier:

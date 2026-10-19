@@ -19,6 +19,11 @@ When the owner makes or considers a real prediction or decision, offer to log it
 ## Keep the author's words apart from mine
 Three voices, never mixed: the **author's words** (rules: a quote and a page), **my reading** (tenets, plain one-liners, why two passages clash) and **my own** (the foundation, audit findings, suggested improvements). A suggestion for improving a school goes in an audit finding and is labelled as the owner's, never into a rule or a tenet that reads as the author's. The owner will use these to write to the authors, so anything stated as the author's must be a checked quotation.
 
+## Coherence is a requirement, and one problem means the whole class
+- Every state of the repo must be coherent: no claim, relation, count or sentence that a careful reader would find contradicted, unsupported or illogical. Do not ship something incoherent and plan to fix it later.
+- When you find one problem, do not patch the instance. Name the class it belongs to (every surface that asserts the same kind of thing in the same way), check the whole class, and fix or remove all of it in the same change. If a surface cannot be made coherent, remove the whole surface rather than keep the part you could not check. Say in your reply what the class was and what you swept.
+- A relation a model asserted (a clash, a tension, a tenet's derivation, an axis pole, a routing rule, a rubric mapping, an audit finding) is unverified until an independent reader who did not write it has tested it against the source. Passing `check` only means the structure is valid. Do not ship such a relation on its author's say-so.
+
 ## Conventions
 - Gems hold paraphrases, a short quote (25 words or fewer) and a page number, never the source's text. Every empirical claim should say what would prove it wrong.
 - Layers, bottom to top: **foundation** (`gems/foundation/`, the owner's own meta principles) <- **tenets** (`gems/<school>/tenets/`, a school's meta principles; derived from the foundation or marked native) <- **rules** (`gems/<school>/rules/`, the school's concrete principles). Use these three names everywhere (code, UI, docs, replies). A school may rely only on itself and the foundation. The foundation is the owner's: propose additions as drafts and ask, never add them silently.

@@ -12,7 +12,7 @@ ref: Tenet 9
 applies_when: incentives, social pressure, loss, envy or commitment are in play
 prescribes: study the standard tendencies of human misjudgment, watch for several acting together, and check your own reasoning against them
 evidence: none
-because: [foundation.bayes]
+because: [foundation.know-your-biases]
 uses: []
 axes: []
 routes: []
@@ -21,4 +21,6 @@ falsifier: Learning the named biases does not reduce your own error rate in the 
 created: 2026-10-19
 ---
 
-Each named bias is a systematic distortion in how evidence is weighed, the opposite of calibrated updating. Naming them is a way to correct your estimates. Draft: my derivation, not yet reviewed.
+This is the foundation's own principle applied to money and markets: the foundation states it and Berkshire applies it.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

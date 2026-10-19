@@ -24,3 +24,7 @@ created: 2026-10-19
 ---
 
 A disagreement is evidence about your own estimate; once more discussion is not worth its cost, you decide and act.
+
+Extra premise (stated after an independent read): once a decision is made, unified action beats continued dissent; the agreed decision rule is Dalio's addition.
+
+Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

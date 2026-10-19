@@ -13,7 +13,7 @@ prescribes: concentrate on a few businesses you understand well rather than dive
 evidence: asserted-observation
 because: [berkshire.tenets.patient-concentration]
 uses: []
-axes: [bet-big-vs-stay-safe:bet-big]
+axes: []
 routes: []
 claims:
 falsifier:

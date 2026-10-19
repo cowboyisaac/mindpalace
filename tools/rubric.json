@@ -21,7 +21,7 @@
         "source": "constructed"
       },
       "rests_on": [
-        "foundation.underdetermination"
+        "foundation.test-by-refutation"
       ]
     },
     {
@@ -45,7 +45,8 @@
       },
       "rests_on": [
         "foundation.pragmatic-meaning"
-      ]
+      ],
+      "convention": "Partly a schema choice: the separate applies_when field is a design decision, not something the principle requires."
     },
     {
       "id": "concrete-action",
@@ -90,8 +91,7 @@
         "source": "constructed"
       },
       "rests_on": [
-        "foundation.test-by-refutation",
-        "foundation.underdetermination"
+        "foundation.test-by-refutation"
       ]
     },
     {
@@ -113,7 +113,8 @@
       },
       "rests_on": [
         "foundation.testimony-trust"
-      ]
+      ],
+      "convention": "Partly copyright and the owner's rule that author's words and my words stay apart; no foundation principle says never to reproduce a source."
     },
     {
       "id": "short-verbatim-quote",
@@ -135,7 +136,8 @@
       "rests_on": [
         "foundation.testimony-trust",
         "foundation.inquiry-method"
-      ]
+      ],
+      "convention": "The 25-word cap is a copyright limit, not a principle."
     },
     {
       "id": "quote-supports-claim",
@@ -155,7 +157,7 @@
         "source": "constructed"
       },
       "rests_on": [
-        "foundation.knowledge-not-luck"
+        "foundation.testimony-trust"
       ]
     },
     {
@@ -200,9 +202,8 @@
         "why": "That is the full statement, not a name; nobody can repeat or refer to it in passing.",
         "source": "constructed"
       },
-      "rests_on": [
-        "foundation.pragmatic-meaning"
-      ]
+      "rests_on": [],
+      "convention": "A usability convention: people repeat a short name. No foundation principle requires it."
     },
     {
       "id": "plain-one-liner",
@@ -222,9 +223,8 @@
         "why": "Longer words, not simpler ones; a non-expert cannot repeat it.",
         "source": "constructed"
       },
-      "rests_on": [
-        "foundation.pragmatic-meaning"
-      ]
+      "rests_on": [],
+      "convention": "A usability convention: a non-expert should be able to repeat it. No foundation principle requires it."
     },
     {
       "id": "grounding-explained",
@@ -265,7 +265,8 @@
         "source": "constructed"
       },
       "rests_on": [
-        "foundation.reflective-equilibrium"
+        "foundation.reflective-equilibrium",
+        "foundation.evidence-duty"
       ]
     },
     {
@@ -311,9 +312,8 @@
         "why": "Names ids and a number instead of saying what the idea is.",
         "source": "constructed"
       },
-      "rests_on": [
-        "foundation.pragmatic-meaning"
-      ]
+      "rests_on": [],
+      "convention": "A usability convention: people read meaning, not identifiers. No foundation principle requires it."
     },
     {
       "id": "real-clash",
@@ -333,17 +333,17 @@
         "source": "a16z.rules.andreessen-product-market-fit-first"
       },
       "rests_on": [
-        "foundation.hear-the-other-side",
         "foundation.pragmatic-meaning"
       ]
     }
   ],
-  "rests_on_note": "Draft mapping (my reading, for the owner to review): each criterion applies the epistemic principle(s) it rests on. A criterion changes when its principle's justification or the evidence changes, not by taste.",
+  "rests_on_note": "Draft mapping (my reading), independently re-read once on 2026-10-19: 7 of 15 criteria held, 5 were weak, 3 were wrong and now say they are conventions. A criterion with an empty rests_on is a convention and says why; it is not derived from the foundation. The owner has not reviewed this.",
   "mechanisms": [
     {
       "what": "A second reader checks a draft before it can be accepted",
       "rests_on": [
-        "foundation.hear-the-other-side"
+        "foundation.hear-the-other-side",
+        "foundation.know-your-biases"
       ]
     },
     {

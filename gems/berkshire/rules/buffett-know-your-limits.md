@@ -13,7 +13,7 @@ prescribes: be honest about the limits of what you understand and stay inside th
 evidence: asserted-observation
 because: [berkshire.tenets.circle-of-competence]
 uses: []
-axes: [circle-vs-breadth:circle]
+axes: []
 routes: []
 claims:
 falsifier:
