@@ -51,7 +51,8 @@ def build(root: Path, school: str) -> str:
             return None
         loc = ("p.%s" % g["page"]) if g.get("page") else g.get("where", "")
         label = g.get("ref", "") if (g.get("layer") or "rule") == "rule" else schools[school]["name"]
-        return "> %s\n> (%s%s)" % (g.get("quote", "").strip(), label, (", " + loc) if loc else "")
+        note = "; a summary by the reference work, not the author's own words" if g.get("source_kind") == "secondary" else ""
+        return "> %s\n> (%s%s%s)" % (g.get("quote", "").strip(), label, (", " + loc) if loc else "", note)
     if pairs:
         L += ["## Passages that seem to pull against each other", ""]
         for p in pairs:

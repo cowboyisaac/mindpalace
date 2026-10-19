@@ -10,6 +10,9 @@ If a request is ambiguous, or a choice would change the shape of the palace (the
 ## Structure is computed by scripts, not by a model
 Dependencies, dependents, cycles, layer and school rules, coverage, usage counts and gaps are answered by the stdlib scripts in `tools/` (`gems.py check|deps|roots|usage|coverage|gaps|clashes`, `outline.py`). Run them; do not read dozens of gem files and summarise them yourself, and do not spend model calls on anything a script can decide. Spend model effort only on judgments a script cannot make (what a principle means, whether two gems really clash, which tenet a rule follows from), and when you do, say it is a judgment. If a structural question has no script yet, write the script first.
 
+## Use the fast loop before spending tokens
+Fetching a text, finding an exact quote, checking whether a topic is already covered, and writing a rule from a quote are scripts: `tools/ingest.py`, `tools/search.py` (`--quote`), `tools/addrule.py`. Use them instead of reading large texts or asking an agent to copy quotes by hand; a quote you typed is a quote that can be wrong, and one the index returned is verbatim by construction. Run `sh tools/verify.sh` before committing. Delegate to an agent only the judgments (which tenet a rule follows from, whether two passages clash), and give it these tools.
+
 ## Keep the author's words apart from mine
 Three voices, never mixed: the **author's words** (rules: a quote and a page), **my reading** (tenets, plain one-liners, why two passages clash) and **my own** (the foundation, audit findings, suggested improvements). A suggestion for improving a school goes in an audit finding and is labelled as the owner's, never into a rule or a tenet that reads as the author's. The owner will use these to write to the authors, so anything stated as the author's must be a checked quotation.
 
@@ -19,4 +22,4 @@ Three voices, never mixed: the **author's words** (rules: a quote and a page), *
 - Show people meaning (titles, quotes, the reason for a clash), not IDs or graph jargon. Check any UI change in a browser before calling it done.
 - Every foundation principle and tenet gets a plain one-liner (`plain:`) a non-expert can repeat, and supporting facts in `support:` written `claim :: source`. Only add a fact you have a source for, and say in the source line how far you checked it (search listing only, page opened, and so on). Prefer the academic statement first, the relatable line beside it.
 - To add a school, run `tools/new_school.py` and draft its tenets from its primary texts; get quotes from the source itself (never from quote sites) and let `check` verify them. Keep full source texts in the gitignored `sources/`; commit only short quotes. Mark every tenet derivation as a draft.
-- Run `python3 tools/gems.py check` and every test file in `tests/` before committing.
+- Run `sh tools/verify.sh` before committing.

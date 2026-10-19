@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, USC Law (2007)
+source_kind: transcript
 where: "USC Gould School of Law commencement address, 2007"
 quote: "problems frequently get easier and I would even say usually are easier to solve if you turn them around in reverse."
 applies_when: when a problem resists a direct forward attack

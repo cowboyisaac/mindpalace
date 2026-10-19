@@ -21,6 +21,7 @@ LEVEL = {"top", "mid", "sub"}
 EVIDENCE = {"none", "analogy", "anecdote", "asserted-observation", "data", "proof"}
 LAYER = {"foundation", "tenet", "rule"}
 GROUNDING = {"derived", "native"}
+SOURCE_KIND = {"primary", "transcript", "secondary"}
 FALSIFIER_REQUIRED = {"invariant", "heuristic", "empirical-claim"}
 REQUIRED = ["id", "title", "status", "kind", "provenance", "ref", "applies_when", "prescribes", "evidence", "created"]
 REQUIRED_RULE = ["quote"]
@@ -119,8 +120,11 @@ def load_all_questions(root: Path) -> dict:
     return out
 
 
-def voice_of(layer: str) -> str:
-    """Whose words a gem holds: a rule is the author's; a tenet is my reading of the school; the foundation is my own."""
+def voice_of(layer: str, source_kind: str = "") -> str:
+    """Whose words a gem holds: a rule is the author's (or a summary of the author, if its source is secondary); a tenet is
+    my reading of the school; the foundation is my own."""
+    if layer == "rule" and source_kind == "secondary":
+        return "summary"
     return {"rule": "author", "tenet": "reading", "foundation": "mine"}.get(layer, "author")
 
 
@@ -364,6 +368,8 @@ def check_problems(root: Path, source: Path = None) -> tuple:
         for r in g.get("routes", []):
             if r not in axes:
                 errors.append("%s: unknown routed axis %s" % (i, r))
+        if g.get("source_kind") and g["source_kind"] not in SOURCE_KIND:
+            errors.append("%s: bad source_kind %r" % (i, g["source_kind"]))
         if layer in ("foundation", "tenet") and not g.get("plain"):
             warnings.append("%s: no plain one-liner (plain:) for a non-expert" % i)
         for item in g.get("support", []):

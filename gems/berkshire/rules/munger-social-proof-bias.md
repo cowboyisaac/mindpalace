@@ -5,6 +5,7 @@ status: proposed
 kind: empirical-claim
 provenance: berkshire
 ref: Munger, Misjudgment (1995)
+source_kind: transcript
 where: "The Psychology of Human Misjudgment (1995)"
 quote: "bias from over-influence by social proof, that is, the conclusions of others, particularly under conditions of natural uncertainty and stress."
 applies_when: when uncertain or stressed and everyone around you seems to agree

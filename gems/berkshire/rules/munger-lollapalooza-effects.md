@@ -5,6 +5,7 @@ status: proposed
 kind: empirical-claim
 provenance: berkshire
 ref: Munger, Misjudgment (1995)
+source_kind: transcript
 where: "The Psychology of Human Misjudgment (1995)"
 quote: "When you get these lollapalooza effects you will almost always find four or five of these things working together."
 applies_when: when you see an extreme, outsized outcome or behavior

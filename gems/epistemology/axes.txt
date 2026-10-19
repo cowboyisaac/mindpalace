@@ -1,0 +1,6 @@
+# axis-name: pole | pole :: the plain question a reader is asking
+evidence-vs-will: evidence | will :: Must you believe only on sufficient evidence, or may your needs decide when evidence cannot?
+justification-shape: foundations | coherence :: Does a belief rest on bedrock beliefs, or on how well all your beliefs fit together?
+confirm-vs-refute: confirmation | refutation :: Do you build belief by gathering supporting evidence, or by trying to refute?
+trust-vs-verify: trust | verify :: Do you accept what people tell you by default, or insist on checking first?
+protect-core-vs-reexamine: protect | reexamine :: Do you shield your core assumptions while you work, or keep questioning them?

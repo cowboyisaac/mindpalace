@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, USC Law (2007)
+source_kind: transcript
 where: "USC Gould School of Law commencement address, 2007"
 quote: "Darwin paid special attention to disconfirming evidence, particularly when it disconfirmed something he believed and loved."
 applies_when: when a conclusion you favour or are fond of seems well supported

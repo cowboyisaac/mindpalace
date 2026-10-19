@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, Misjudgment (1995)
+source_kind: transcript
 where: "The Psychology of Human Misjudgment (1995)"
 quote: "to the man with a hammer, every problem tends to look pretty much like a nail."
 applies_when: when you apply your favorite tool or discipline to everything

@@ -1,0 +1,23 @@
+---
+id: epistemology.tenets.test-by-refutation
+title: "Look for what would prove a claim wrong; ideas survive tests, not proofs"
+plain: Look for the one fact that would prove you wrong; ideas survive by passing hard tests, never by being proven.
+layer: tenet
+grounding: derived
+status: proposed
+kind: heuristic
+provenance: epistemology
+ref: Tenet 4
+applies_when: you evaluate a claim or a theory
+prescribes: state what observation would refute it, count a single genuine counter-instance against a universal claim, and call a theory corroborated rather than verified when it passes
+evidence: none
+because: [foundation.bayes]
+uses: []
+axes: []
+routes: []
+claims:
+falsifier: Theories chosen by seeking refutation do no better in later tests than theories chosen by accumulated confirmation.
+created: 2026-10-19
+---
+
+A universal claim forbids some observation, so one genuine counter-instance sets its likelihood to zero and drives its probability to zero whatever the prior. That is the Bayesian reading of Popper's asymmetry. Popper's rejection of induction goes further than the foundation does; see the clash with the Bayesian tenet. Draft: my derivation, not yet reviewed.

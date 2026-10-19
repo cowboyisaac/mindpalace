@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "just the way if you want to become a golfer, you can’t use the natural swing that broad evolution gave you."
 applies_when: when intuition handles probability or math poorly

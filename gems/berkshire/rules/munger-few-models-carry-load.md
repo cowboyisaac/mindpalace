@@ -5,6 +5,7 @@ status: proposed
 kind: empirical-claim
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "80 or 90 important models will carry about 90% of the freight in making you a worldly-wise person."
 applies_when: when the breadth of knowledge needed feels overwhelming

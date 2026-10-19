@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, USC Law (2007)
+source_kind: transcript
 where: "USC Gould School of Law commencement address, 2007"
 quote: "unless I can state the arguments against my position better than the people do who are supporting it."
 applies_when: when you are drifting toward one side of a contested question

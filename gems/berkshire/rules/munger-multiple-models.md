@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "you’ve got to have multiple models— because if you just have one or two that you’re using"
 applies_when: when you rely on only one or two ways of analysing a problem

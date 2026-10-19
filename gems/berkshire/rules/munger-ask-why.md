@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "you want to start getting worldly wisdom by asking why, why, why"
 applies_when: when you encounter a fact, rule or claim

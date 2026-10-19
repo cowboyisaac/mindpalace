@@ -74,6 +74,7 @@ const CLASS_LABEL = {
 };
 const VOICE = {
   author: { label: "Author's words", tip: 'A quotation from the source, with where it is.' },
+  summary: { label: 'A summary of the author (secondary source)', tip: 'The words are a reference work\'s account of the author, not the author\'s own.' },
   reading: { label: 'My reading of the school', tip: 'My distillation of what explains the rules. The author did not state it this way.' },
   mine: { label: 'My own principle', tip: 'Part of my own foundation, not from any school.' },
 };
@@ -121,12 +122,12 @@ const schoolList = () => (S.full ? S.full.schools.filter(s => s.id !== 'foundati
 function scopeData(full, ctx) {
   const gems = full.gems;
   let keep;
-  if (ctx === 'me' || ctx === 'add') keep = new Set(gems.filter(g => g.layer === 'foundation' || g.layer === 'tenet').map(g => g.id));
+  if (ctx === 'me' || ctx === 'add' || ctx === 'search') keep = new Set(gems.filter(g => g.layer === 'foundation' || g.layer === 'tenet').map(g => g.id));
   else {
     keep = new Set(gems.filter(g => g.school === ctx).map(g => g.id));
     for (const g of gems) if (g.school === ctx) for (const b of [...g.because, ...g.uses]) { const x = full.gems.find(y => y.id === b); if (x && x.layer === 'foundation') keep.add(b); }
   }
-  const school = ctx === 'me' || ctx === 'add' ? null : ctx;
+  const school = ctx === 'me' || ctx === 'add' || ctx === 'search' ? null : ctx;
   const scoped = Object.assign({}, full);
   scoped.gems = gems.filter(g => keep.has(g.id));
   scoped.edges = full.edges.filter(e => keep.has(e.source) && (keep.has(e.target) || !full.gems.some(g => g.id === e.target)));
@@ -145,7 +146,7 @@ function setFull(full) {
   S.fullRev = new Map();
   for (const e of full.edges) if (e.type !== 'part_of') { if (!S.fullRev.has(e.target)) S.fullRev.set(e.target, new Set()); S.fullRev.get(e.target).add(e.source); }
   if (!S.fullById.size) { applyData(scopeData(full, S.ctx)); return; }
-  if (S.ctx !== 'me' && S.ctx !== 'add' && !schoolList().some(s => s.id === S.ctx)) S.ctx = 'me';
+  if (!['me', 'add', 'search'].includes(S.ctx) && !schoolList().some(s => s.id === S.ctx)) S.ctx = 'me';
   applyData(scopeData(full, S.ctx));
   renderChrome();
 }
@@ -602,13 +603,13 @@ function axisBlock(row, opts) {
 
 /* ---------- views ---------- */
 const VIEWS_FOR = ctx => ctx === 'me' ? [['me', 'My principles'], ['graph', 'Map']]
-  : ctx === 'add' ? []
+  : ctx === 'add' || ctx === 'search' ? []
   : [['tenets', 'Tenets'], ['outline', 'Rules'], ['tensions', 'Tensions'], ['findings', 'Findings'], ['graph', 'Map']];
-const ALL_VIEWS = ['graph', 'me', 'tenets', 'tensions', 'outline', 'findings', 'add'];
-const defaultView = ctx => ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : 'tenets';
+const ALL_VIEWS = ['graph', 'me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search'];
+const defaultView = ctx => ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : ctx === 'search' ? 'search' : 'tenets';
 
 function setCtx(ctx, view, keepSel) {
-  if (ctx !== 'me' && ctx !== 'add' && !schoolList().some(s => s.id === ctx)) ctx = 'me';
+  if (!['me', 'add', 'search'].includes(ctx) && !schoolList().some(s => s.id === ctx)) ctx = 'me';
   const changed = ctx !== S.ctx;
   S.ctx = ctx;
   S.view = view || (changed || !VIEWS_FOR(ctx).some(v => v[0] === S.view) ? defaultView(ctx) : S.view);
@@ -622,13 +623,16 @@ function renderChrome() {
   if (!S.full) return;
   const schools = schoolList();
   $('#worlds').innerHTML = `<button class="world ${S.ctx === 'me' ? 'on' : ''}" data-ctx="me" style="--wc:${worldColor('me')}"><i class="wdot"></i><b>Me</b><small>my foundation</small></button>` +
-    schools.map(s => `<button class="world ${S.ctx === s.id ? 'on' : ''}" data-ctx="${esc(s.id)}" style="--wc:${worldColor(s.id)}"><i class="wdot"></i><b>${esc(s.name.split(',')[0])}</b><small>school · ${s.n_gems} gems</small></button>`).join('') +
+    schools.map(s => `<button class="world ${S.ctx === s.id ? 'on' : ''}" data-ctx="${esc(s.id)}" style="--wc:${worldColor(s.id)}"><i class="wdot"></i><b>${esc(s.name.split(',')[0].split(' (')[0])}</b><small>school · ${s.n_gems} gems</small></button>`).join('') +
+    `<button class="world srch ${S.ctx === 'search' ? 'on' : ''}" data-ctx="search"><b>Search texts</b></button>` +
     `<button class="world add ${S.ctx === 'add' ? 'on' : ''}" data-ctx="add"><b>+ Add a school</b></button>`;
   const bar = $('#ctxbar'), wc = worldColor(S.ctx);
   bar.style.setProperty('--wc', wc);
   if (S.ctx === 'me') {
     const nF = S.full.gems.filter(g => g.layer === 'foundation').length, nT = S.full.gems.filter(g => g.layer === 'tenet' && g.grounding !== 'native').length;
     bar.innerHTML = `<div class="ctxmain"><b>You are in: your own foundation.</b> <span class="sub">${nF} principles that hold for any reasoner. ${nT} school tenets from ${schools.length} school${schools.length === 1 ? '' : 's'} rest on them.</span></div>`;
+  } else if (S.ctx === 'search') {
+    bar.innerHTML = `<div class="ctxmain"><b>Search every text and principle.</b> <span class="sub">Ranked passages from the source texts and the gems, or exact quotes of up to 25 words you can copy into a rule.</span></div>`;
   } else if (S.ctx === 'add') {
     bar.innerHTML = `<div class="ctxmain"><b>Add a school.</b> <span class="sub">A school is one mind or one book, with its own tenets and rules, resting on your foundation.</span></div>`;
   } else {
@@ -637,8 +641,8 @@ function renderChrome() {
     bar.innerHTML = `<div class="ctxmain"><b>You are in: ${esc(s.name || S.ctx)}.</b> <span class="sub">${esc(s.about || '')}</span></div>
       <div class="path" aria-label="How the layers connect">
         <button class="step" data-ctx="me"><i>1</i> My principles <small>${used} used here</small></button><span class="arr">›</span>
-        <button class="step ${S.view === 'tenets' ? 'on' : ''}" data-view="tenets"><i>2</i> ${esc(s.name.split(',')[0])} tenets</button><span class="arr">›</span>
-        <button class="step ${S.view === 'outline' ? 'on' : ''}" data-view="outline"><i>3</i> ${esc(s.name.split(',')[0])} rules</button>
+        <button class="step ${S.view === 'tenets' ? 'on' : ''}" data-view="tenets"><i>2</i> ${esc(s.name.split(',')[0].split(' (')[0])} tenets</button><span class="arr">›</span>
+        <button class="step ${S.view === 'outline' ? 'on' : ''}" data-view="outline"><i>3</i> ${esc(s.name.split(',')[0].split(' (')[0])} rules</button>
       </div>`;
   }
   $('#subtabs').innerHTML = VIEWS_FOR(S.ctx).map(([v, label]) => `<button role="tab" data-view="${v}" aria-selected="${S.view === v}">${label}</button>`).join('');
@@ -660,6 +664,7 @@ function renderView() {
   if (S.view === 'me') renderMe();
   else if (S.view === 'tenets') renderTenets();
   else if (S.view === 'add') renderAdd();
+  else if (S.view === 'search') renderSearch();
   else if (S.view === 'tensions') renderTensions();
   else if (S.view === 'outline') renderOutline();
   else if (S.view === 'findings') renderFindings();
@@ -677,8 +682,8 @@ function renderStats() {
 
 function evidenceItems(g, ruleNodes) {
   const items = [];
-  if (g.quote) items.push({ voice: 'author', text: `“${g.quote}”`, src: schoolName(g.school) + (g.page ? ', p.' + g.page : g.where ? ', ' + g.where : '') });
-  for (const r of ruleNodes || []) if (r.g.quote) items.push({ voice: 'author', text: `“${r.g.quote}”`, src: r.g.ref + (r.g.page ? ', p.' + r.g.page : '') });
+  if (g.quote) items.push({ voice: g.voice === 'summary' ? 'summary' : 'author', text: `“${g.quote}”`, src: schoolName(g.school) + (g.page ? ', p.' + g.page : g.where ? ', ' + g.where : '') });
+  for (const r of ruleNodes || []) if (r.g.quote) items.push({ voice: r.g.voice === 'summary' ? 'summary' : 'author', text: `“${r.g.quote}”`, src: r.g.ref + (r.g.page ? ', p.' + r.g.page : '') });
   for (const s of g.support || []) { const [claim, ...src] = s.split(' :: '); items.push({ voice: 'fact', text: claim, src: src.join(' :: ') }); }
   return items;
 }
@@ -686,7 +691,7 @@ function evidenceHtml(g, ruleNodes) {
   const items = evidenceItems(g, ruleNodes);
   if (!items.length) return '';
   return `<details class="evid"><summary class="sub">Facts and quotes behind it (${items.length})</summary><ul class="evlist">${items.map(i =>
-    `<li><span class="evtag ${i.voice}">${i.voice === 'author' ? "author's words" : 'fact'}</span> ${esc(i.text)} <span class="sub">${i.src ? '— ' + esc(i.src) : ''}</span></li>`).join('')}</ul></details>`;
+    `<li><span class="evtag ${i.voice}">${i.voice === 'author' ? "author's words" : i.voice === 'summary' ? 'summary of author' : 'fact'}</span> ${esc(i.text)} <span class="sub">${i.src ? '— ' + esc(i.src) : ''}</span></li>`).join('')}</ul></details>`;
 }
 const plainLine = g => g.plain ? `<span class="plainline">${esc(g.plain)}</span>` : '';
 
@@ -706,7 +711,7 @@ function renderMe() {
     const by = schools.map(s => [s, kids.filter(k => k.school === s.id)]).filter(([, k]) => k.length);
     const total = closureFull(p.id).size;
     const hit = !q || (p.title + ' ' + p.prescribes).toLowerCase().includes(q);
-    const chips = by.map(([s, k]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0])} · ${countsLine(k.length, 'tenet')}</span>`).join('') || '<span class="sub">no school uses it yet</span>';
+    const chips = by.map(([s, k]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(k.length, 'tenet')}</span>`).join('') || '<span class="sub">no school uses it yet</span>';
     return `<details class="fold ${hit ? '' : 'dim'}">
       <summary><span class="ftitle">${esc(p.title)}${plainLine(p)}</span><span class="fsum">${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
       <div class="fbody">
@@ -770,6 +775,39 @@ function renderTenets() {
       Source: ${s.verified ? 'quotes checked against the local source text' : 'no local source text found: quotes unchecked'}.</p>
     ${usageLine ? `<p class="sub">Rest on my principles: ${usageLine}</p>` : ''}
     ${tenets.map(row).join('')}`;
+}
+
+const SS = { q: '', mode: 'search', kind: '', school: '', res: null, busy: false };
+function renderSearch() {
+  const root = $('#view-search');
+  const schools = (S.full.schools || []).filter(s => s.id !== 'foundation');
+  const hl = s => esc(s).replace(/\[/g, '<mark>').replace(/\]/g, '</mark>');
+  const rows = !SS.res ? '' : !SS.res.length ? '<div class="empty">No matches.</div>' : SS.mode === 'quote'
+    ? `<ul class="list">${SS.res.map((r, i) => `<li class="qres"><span class="sub">${esc(r.school)}/${esc(r.name)}${r.page ? ' · p.' + esc(r.page) : ''} · ${r.words} words · match ${r.score.toFixed(2)}</span><div class="qtext">“${esc(r.quote)}”</div><button class="chip" data-copyq="${i}">Copy quote</button></li>`).join('')}</ul>`
+    : `<ul class="list">${SS.res.map(r => r.kind === 'gem'
+      ? `<li><button data-go="${esc(r.name)}"><span class="evtag fact">gem</span> <b>${esc(r.school)}</b> ${hl(r.snippet)}</button></li>`
+      : `<li class="sres"><span class="evtag author">text</span> <b>${esc(r.school)}/${esc(r.name)}</b>${r.loc ? ' <small>p.' + esc(r.loc) + '</small>' : ''}<div>${hl(r.snippet)}</div></li>`).join('')}</ul>`;
+  root.innerHTML = `<h2 class="pageh">Search texts</h2>
+    <div class="sbar"><input id="sq" type="search" placeholder="e.g. margin of safety, or words you remember from a passage" value="${esc(SS.q)}" autocomplete="off">
+      <select id="smode"><option value="search" ${SS.mode === 'search' ? 'selected' : ''}>Ranked passages</option><option value="quote" ${SS.mode === 'quote' ? 'selected' : ''}>Exact quotes (≤ 25 words)</option></select>
+      <select id="sschool"><option value="">All schools</option>${schools.map(s => `<option value="${esc(s.id)}" ${SS.school === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+      <select id="skind"><option value="">Texts and gems</option><option value="source" ${SS.kind === 'source' ? 'selected' : ''}>Texts only</option><option value="gem" ${SS.kind === 'gem' ? 'selected' : ''}>Gems only</option></select>
+      <button class="chip" id="sgo">Search</button></div>
+    <p class="sub">${SS.busy ? 'Searching…' : SS.res ? SS.res.length + ' result' + (SS.res.length === 1 ? '' : 's') : 'Matches come from the local index, which refreshes itself when a text or gem changes. Exact quotes are checked against the source text.'}</p>
+    ${rows}`;
+  const go = async () => {
+    SS.q = $('#sq').value.trim(); SS.mode = $('#smode').value; SS.school = $('#sschool').value; SS.kind = $('#skind').value;
+    if (!SS.q) { SS.res = null; renderSearch(); return; }
+    SS.busy = true; renderSearch();
+    const url = (SS.mode === 'quote' ? '/api/quote' : '/api/search') + '?q=' + encodeURIComponent(SS.q) + (SS.school ? '&school=' + encodeURIComponent(SS.school) : '') + (SS.kind && SS.mode !== 'quote' ? '&kind=' + SS.kind : '');
+    try { SS.res = (await (await fetch(url)).json()).results; } catch (_) { SS.res = []; }
+    SS.busy = false; renderSearch();
+    const el = $('#sq'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  };
+  $('#sgo').onclick = go;
+  $('#sq').onkeydown = e => { if (e.key === 'Enter') go(); };
+  ['smode', 'sschool', 'skind'].forEach(id => { $('#' + id).onchange = () => { if ($('#sq').value.trim()) go(); }; });
+  $$('[data-copyq]', root).forEach(b => { b.onclick = () => { try { navigator.clipboard.writeText(SS.res[Number(b.dataset.copyq)].quote); b.textContent = 'Copied'; } catch (_) { /* clipboard unavailable */ } }; });
 }
 
 function renderAdd() {

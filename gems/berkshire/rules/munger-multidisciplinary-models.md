@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "the models have to come from multiple disciplines—because all the wisdom of the world is not to be found in one little academic department."
 applies_when: when choosing what to study to improve judgment

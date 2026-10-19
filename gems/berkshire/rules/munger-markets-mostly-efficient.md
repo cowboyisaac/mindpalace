@@ -5,6 +5,7 @@ status: proposed
 kind: empirical-claim
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "markets are quite efficient and it’s quite hard for anybody to beat the market by significant margins as a stock picker"
 applies_when: when you believe you can easily outsmart a competitive market

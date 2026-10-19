@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, USC Law (2007)
+source_kind: transcript
 where: "USC Gould School of Law commencement address, 2007"
 quote: "You should have all this elementary wisdom and then you should go through a mental checklist in order to use it."
 applies_when: when you hold many mental models and must apply them to a real decision

@@ -22,9 +22,12 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import gems as G  # noqa: E402
 import outline as OL  # noqa: E402
+import search as SE  # noqa: E402
+
+SEARCH_LOCK = threading.Lock()
 
 
-GEM_FIELDS = ["id", "title", "plain", "layer", "grounding", "where", "status", "kind", "provenance", "level", "ref", "page", "quote", "part_of",
+GEM_FIELDS = ["id", "title", "plain", "layer", "grounding", "source_kind", "where", "status", "kind", "provenance", "level", "ref", "page", "quote", "part_of",
               "applies_when", "prescribes", "evidence", "falsifier", "created"]
 GEM_LISTS = ["because", "uses", "axes", "routes", "claims", "opposes", "readings", "support"]
 FINDING_FIELDS = ["id", "class", "confidence", "status", "steelman", "routing_rule"]
@@ -81,7 +84,7 @@ def build_data(root: Path) -> dict:
     for i, g in gems.items():
         rec = {k: g.get(k, "") for k in GEM_FIELDS}
         rec["layer"] = g.get("layer") or "rule"
-        rec["voice"] = G.voice_of(rec["layer"])
+        rec["voice"] = G.voice_of(rec["layer"], g.get("source_kind", ""))
         rec["school"] = G.school_of(i)
         for k in GEM_LISTS:
             rec[k] = list(g.get(k, []))
@@ -162,6 +165,18 @@ def make_handler(cache: Cache, verbose: bool):
                 return self._json({"version": v})
             if route == "/api/data":
                 return self._json(cache.current())
+            if route in ("/api/search", "/api/quote"):
+                from urllib.parse import parse_qs, urlparse
+                q = parse_qs(urlparse(self.path).query)
+                text = (q.get("q") or [""])[0][:300]
+                school = (q.get("school") or [""])[0] or None
+                kind = (q.get("kind") or [""])[0] or None
+                with SEARCH_LOCK:
+                    if route == "/api/quote":
+                        res = SE.find_quote(cache.root, text, school, n=6)
+                    else:
+                        res = SE.search(cache.root, text, kind, school, n=12)
+                return self._json({"q": text, "results": res})
             return super().do_GET()
 
         def end_headers(self):

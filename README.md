@@ -4,6 +4,20 @@ A workbench for turning principles into small, composable records ("mind gems"),
 
 First corpus: Ray Dalio's *Principles*, treated as hypotheses to test, not rules to adopt.
 
+## The fast loop (no model calls)
+
+Everything that used to need an agent or a long read is a script over a local full-text index (SQLite FTS5, in the gitignored `.cache/`; it refreshes itself when a text or gem changes).
+
+```
+python3 tools/ingest.py URL_OR_FILE --school ID --name SLUG   # fetch/convert a page, PDF or text into sources/ID/ and index it
+python3 tools/search.py "words"            [--school ID] [--kind source|gem]   # ranked passages and gems ("do we already have this?")
+python3 tools/search.py --quote "loose paraphrase" --school ID                 # exact verbatim spans (25 words or fewer), verified
+python3 tools/addrule.py --school ID --tenet SLUG --find "words" --ref ... --where ... --title ... --when ... --do ...   # write a rule from a found quote
+sh tools/verify.sh                         # structure, quotes and every test in one go
+```
+
+A new school then takes minutes: `new_school.py`, a few `ingest.py` calls, tenets by hand, rules with `addrule.py`, `verify.sh`. The explorer's **Search texts** tab does the same searches in the browser.
+
 ## Three voices, kept apart
 
 Every piece of text in the palace is in exactly one voice, shown by a badge in the explorer, so it is always clear what the author said and what I added.
@@ -87,7 +101,7 @@ python3 tools/gems.py deps ID     # transitive dependents of a gem
 python3 tools/gems.py gaps        # missing falsifiers, evidence mix
 python3 tools/gems.py summary     # compact one line per gem
 python3 tools/gems.py context     # gem-only rule set for divergence tests
-python3 tests/test_gems.py && python3 tests/test_explorer.py && python3 tests/test_new_school.py
+sh tools/verify.sh
 ```
 
 ## Explorer

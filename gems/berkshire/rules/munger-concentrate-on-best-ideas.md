@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "If you don’t load up when you get those opportunities, it’s a big mistake."
 applies_when: when a rare, clearly excellent opportunity appears

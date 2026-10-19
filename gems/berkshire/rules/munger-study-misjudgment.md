@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "The elementary part of psychology—the psychology of misjudgment, as I call it—is a terribly important thing to learn."
 applies_when: when asking why smart people decide badly

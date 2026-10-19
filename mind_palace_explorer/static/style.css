@@ -284,3 +284,14 @@ blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--line
 .evlist li { background: var(--chip); border-radius: 8px; padding: 6px 10px; }
 .evtag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border-radius: 4px; padding: 0 5px; margin-right: 4px; }
 .evtag.author { background: var(--good); color: #fff; } .evtag.fact { background: var(--poleBoth); color: #fff; }
+
+.pill.voice-summary { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.evtag.summary { background: var(--warn); color: #fff; }
+
+.sbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.sbar input { flex: 1; min-width: 260px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.sbar select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.sres, .qres { background: var(--chip); border-radius: 8px; padding: 8px 10px; }
+.qtext { font-style: italic; margin: 4px 0 6px; }
+mark { background: color-mix(in srgb, var(--gold) 40%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.world.srch { border-style: dashed; }

@@ -5,6 +5,7 @@ status: proposed
 kind: empirical-claim
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
+source_kind: transcript
 where: "A Lesson on Elementary, Worldly Wisdom (1994)"
 quote: "what determines the behavior are incentives for the decision maker."
 applies_when: when predicting or explaining what a person or organization does

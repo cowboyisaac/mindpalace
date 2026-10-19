@@ -5,6 +5,7 @@ status: proposed
 kind: empirical-claim
 provenance: berkshire
 ref: Munger, Misjudgment (1995)
+source_kind: transcript
 where: "The Psychology of Human Misjudgment (1995)"
 quote: "It’s not greed that drives the world but envy."
 applies_when: when judging your own and others’ motives
