@@ -15,8 +15,6 @@ because: [a16z.tenets.empower-or-command]
 uses: []
 axes: [empower-vs-command:empower]
 routes: [empower-vs-command]
-weighs:
-  - a16z.rules.horowitz-wartime-decisiveness: Horowitz's two modes pull opposite ways inside one firm: delegating detailed decisions broadly versus deciding fast without seeking consensus. Both can be followed, but not for the same decision at once. He routes the choice: peacetime means a large lead and a growing market, wartime means an existential threat, and mastering both means knowing which rules to follow and when to violate them.
 claims:
 falsifier:
 created: 2026-10-19

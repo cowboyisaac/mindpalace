@@ -91,22 +91,29 @@ class Tests(unittest.TestCase):
         self.assertEqual(gems.cmd_check(d), 1)
 
     def test_clash_on_shared_axis_is_valid_and_oriented(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: they pull apart\n"}, "2": {"axes": "x-vs-y:y"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. they pull apart\n"}, "2": {"axes": "x-vs-y:y"}})
         self.assertEqual(gems.cmd_check(d), 0)
         pairs, errors = gems.clash_pairs(*_gems_and_axes(d))
         self.assertEqual(errors, [])
         self.assertEqual(pairs[0]["axes"], [{"name": "x-vs-y", "left": "t.a.1", "right": "t.a.2"}])
 
+    def test_clash_or_tension_needs_a_concrete_shared_case(self):
+        for field in ("opposes", "weighs"):
+            d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "%s:\n  - t.a.2: they pull apart\n" % field}, "2": {"axes": "x-vs-y:y"}})
+            self.assertEqual(gems.cmd_check(d), 1)
+            _, errors = gems.relation_pairs(*_gems_and_axes(d))
+            self.assertTrue(any("must start its reason with 'Case:'" in e for e in errors), errors)
+
     def test_clash_on_same_pole_fails(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: nope\n"}, "2": {"axes": "x-vs-y:x"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. nope\n"}, "2": {"axes": "x-vs-y:x"}})
         self.assertEqual(gems.cmd_check(d), 1)
 
     def test_clash_with_unknown_gem_fails(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.99: nope\n"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.99: Case: one situation where both apply at once and one actor must choose. nope\n"}})
         self.assertEqual(gems.cmd_check(d), 1)
 
     def test_tension_on_shared_axis_is_valid_oriented_and_not_a_clash(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: both hold, weigh them\n"}, "2": {"axes": "x-vs-y:y"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. both hold, weigh them\n"}, "2": {"axes": "x-vs-y:y"}})
         self.assertEqual(gems.cmd_check(d), 0)
         g, ax = _gems_and_axes(d)
         tensions, errors = gems.tension_pairs(g, ax)
@@ -116,38 +123,38 @@ class Tests(unittest.TestCase):
         self.assertEqual(gems.clash_pairs(g, ax)[0], [])
 
     def test_clash_and_tension_pairs_carry_their_kind(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: cannot both hold\n"}, "2": {"axes": "x-vs-y:y"},
-                       "3": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: weigh\n"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. cannot both hold\n"}, "2": {"axes": "x-vs-y:y"},
+                       "3": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. weigh\n"}})
         pairs, errors = gems.relation_pairs(*_gems_and_axes(d))
         self.assertEqual(errors, [])
         self.assertEqual(sorted(p["kind"] for p in pairs), ["clash", "tension"])
 
     def test_tension_on_same_pole_fails_and_says_tension(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: nope\n"}, "2": {"axes": "x-vs-y:x"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. nope\n"}, "2": {"axes": "x-vs-y:x"}})
         self.assertEqual(gems.cmd_check(d), 1)
         errors = gems.relation_pairs(*_gems_and_axes(d))[1]
         self.assertTrue(any("tension" in e and "no shared axis" in e for e in errors), errors)
 
     def test_tension_with_unknown_gem_or_no_reason_fails(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.99: nope\n"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.99: Case: one situation where both apply at once and one actor must choose. nope\n"}})
         self.assertEqual(gems.cmd_check(d), 1)
         d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2\n"}, "2": {"axes": "x-vs-y:y"}})
         self.assertEqual(gems.cmd_check(d), 1)
 
     def test_a_pair_cannot_be_both_clash_and_tension(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: cannot both hold\n"},
-                       "2": {"axes": "x-vs-y:y", "opposes": "weighs:\n  - t.a.1: weigh\n"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. cannot both hold\n"},
+                       "2": {"axes": "x-vs-y:y", "opposes": "weighs:\n  - t.a.1: Case: one situation where both apply at once and one actor must choose. weigh\n"}})
         self.assertEqual(gems.cmd_check(d), 1)
         errors = gems.relation_pairs(*_gems_and_axes(d))[1]
         self.assertTrue(any("both a clash" in e and "tension" in e for e in errors), errors)
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: a\nweighs:\n  - t.a.2: b\n"}, "2": {"axes": "x-vs-y:y"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. a\nweighs:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. b\n"}, "2": {"axes": "x-vs-y:y"}})
         self.assertEqual(gems.cmd_check(d), 1)
 
     def test_clashes_and_weighs_commands_print_only_their_own_kind(self):
         import contextlib
         import io
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: cannot both hold\n"}, "2": {"axes": "x-vs-y:y"},
-                       "3": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: weigh\n"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. cannot both hold\n"}, "2": {"axes": "x-vs-y:y"},
+                       "3": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. weigh\n"}})
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             gems.cmd_clashes(d)

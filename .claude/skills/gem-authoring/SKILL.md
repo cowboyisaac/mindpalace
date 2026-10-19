@@ -27,6 +27,7 @@ description: Use when writing, reviewing or editing a gem, tenet, rule or founda
 
 A clash passing `gems.py check` only means the structure is valid: two gems sit on opposite poles of an axis. It says nothing about whether they actually contradict. Before asserting one, run this test on the surrounding source text, not only the 25-word quotes:
 
+0. **Are the two `applies_when` guards disjoint?** If the conditions never hold at once (peacetime vs wartime, a general rule and its named exception, a rule and the decision type it depends on), these are branches of one conditional thesis, not a clash or a tension. The condition is the routing rule. Stop here. Record the branches with `routes:` and let each gem's `applies_when` carry the criterion.
 1. **Same subject?** Name each side's referent in a few words. If they differ (the market vs the data you have, a goal vs a method, a thing vs a proxy for it), it is probably not a clash.
 2. **Same conditions?** Could both rules be live in one situation?
 3. **Can one actor follow both at once?** If yes, it is not a clash. Usual non-clashes: goal vs method, a rule and its own bound, strategy vs execution, two failure modes of one aim, different time horizons.
@@ -43,6 +44,10 @@ Patterns that showed up when 17 of the first 19 authored clashes failed this tes
 - **A shared concrete case:** write one situation where both `applies_when` clauses hold and a single actor cannot do both.
 
 A trade-off that needs weighing is a *tension*, not a *clash*. Do not label it a clash.
+
+Every `opposes:` or `weighs:` reason must start with `Case:` and name one concrete situation where both passages apply at once. `gems.py check` enforces the form only; the case is what the independent reader tests. If you cannot write it honestly, there is no pair. Do not keep a pair because the schema or the explorer has room for one.
+
+Second worked failure: Horowitz's peacetime mode (delegate broadly, when the company has a large lead and a growing market) and wartime mode (decide fast, when it faces an existential threat) were filed as a tension to weigh. Their conditions are disjoint, so they are two branches of one thesis; nothing is weighed, and the routing rule is the phase. It survived two reviews because the first reader scored it 0.65 and I kept the borderline pair instead of testing it myself.
 
 Worked failure: Andreessen, "the only thing that matters is getting to product/market fit" vs Horowitz, "left to themselves, [product teams] will optimize the product around the data they have". It was asserted as follow-vs-lead. It is not a clash: Andreessen names the goal (the market's real pull); Horowitz warns that existing usage data is a narrow proxy for that market and tells the CEO to reach past it toward unmet demand. Same direction; the axis question had conflated "the market" with "the data". An independent reader, who had not written the reason, caught it in a minute. So: have a fresh reader apply this test to every clash you author, and treat the axis wording as suspect too.
 
@@ -70,3 +75,7 @@ The rubric is meant to get better from evidence, not from taste.
 4. The owner reads the drafts and bumps the rubric version by hand.
 
 Two honest limits. The loop needs data: below 10 reviews the report refuses a verdict, and a few dozen are needed before per-criterion numbers mean much. And it carries a Goodhart risk: once authors write to pass the lint, a rising pass rate can hide stagnant quality. The report flags it when the pass rate rises while reviewer acceptance does not. A clean lint is never evidence a gem is good; only a reviewer's check is.
+
+## Briefing an independent reader
+
+An independent read is only as good as its brief. A brief for checking any asserted relation must: give the test, not the author's reasons; require the reader to name each side's referent and the concrete shared case; require the reader to check whether the `applies_when` guards are disjoint before anything else; ask for the strongest 'they are two parts of one coherent thesis' reading and require a verdict against it; and say that a confidence below 0.7 means the pair is removed or re-read, never kept. The author does not get to keep a borderline instance.

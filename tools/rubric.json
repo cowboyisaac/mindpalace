@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "criteria": [
     {
       "id": "one-claim",
@@ -321,7 +321,7 @@
       "applies": [
         "rule"
       ],
-      "why": "A clash means two passages cannot both be followed. If one actor can follow both, it is a trade-off or two halves of one piece of advice, and calling it a clash sends readers to a contradiction that is not there.",
+      "why": "A clash means two passages cannot both be followed in the same situation. If their own conditions never hold at once (peacetime and wartime, a general rule and its named exception) they are branches of one conditional thesis, and if one actor can follow both they are a trade-off or two halves of one piece of advice. Calling either a clash or a tension sends readers to a contradiction that is not there. The record must name one concrete situation where both apply at once.",
       "check": "judgment",
       "good": {
         "text": "A says always get three competing bids before choosing a supplier; B says never solicit bids, commit to one trusted supplier. For the same purchase one actor cannot do both, and neither text routes the choice.",
@@ -329,7 +329,7 @@
       },
       "bad": {
         "text": "Andreessen: the only thing that matters is product/market fit. Horowitz: left to themselves, teams optimize the product around the data they have.",
-        "why": "Different referents (the market vs the data you currently have): Andreessen names the goal, Horowitz warns that existing data is a narrow proxy for it. Both can be followed at once. Removed as a false clash after the owner read it.",
+        "why": "Different referents (the market vs the data you currently have): Andreessen names the goal, Horowitz warns that existing data is a narrow proxy for it. Both can be followed at once. Removed as a false clash after the owner read it. The same mistake in a second form: Horowitz's peacetime and wartime modes were filed as a tension, but their conditions (a large lead, an existential threat) are disjoint, so they are two branches of one thesis and the routing rule is the phase.",
         "source": "a16z.rules.andreessen-product-market-fit-first"
       },
       "rests_on": [

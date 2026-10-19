@@ -38,14 +38,14 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(data["gems"][0]["school"], "t")
 
     def test_payload_pairs_carry_their_kind_and_gems_carry_weighs(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: cannot both hold\n"}, "2": {"axes": "x-vs-y:y"},
-                       "3": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: both hold, weigh them\n"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. cannot both hold\n"}, "2": {"axes": "x-vs-y:y"},
+                       "3": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. both hold, weigh them\n"}})
         data = server.build_data(d)
         kinds = {frozenset((p["a"], p["b"])): p["kind"] for p in data["pairs"]}
         self.assertEqual(kinds[frozenset(("t.a.1", "t.a.2"))], "clash")
         self.assertEqual(kinds[frozenset(("t.a.3", "t.a.2"))], "tension")
         by_id = {g["id"]: g for g in data["gems"]}
-        self.assertEqual(by_id["t.a.3"]["weighs"], ["t.a.2: both hold, weigh them"])
+        self.assertEqual(by_id["t.a.3"]["weighs"], ["t.a.2: %sboth hold, weigh them" % "Case: one situation where both apply at once and one actor must choose. "])
         self.assertEqual(by_id["t.a.1"]["weighs"], [])
         json.dumps(data)
 
@@ -56,7 +56,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual([r["status"] for r in data["axes"] if r["name"] == "x-vs-y"], ["NO ROUTER"])
 
     def test_payload_with_only_tensions_has_no_clash_pairs(self):
-        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: weigh\n"}, "2": {"axes": "x-vs-y:y"}})
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "weighs:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. weigh\n"}, "2": {"axes": "x-vs-y:y"}})
         data = server.build_data(d)
         self.assertEqual([p["kind"] for p in data["pairs"]], ["tension"])
 

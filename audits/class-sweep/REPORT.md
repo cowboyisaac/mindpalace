@@ -12,13 +12,17 @@ The class: relations a model asserted and nobody independently checked. `gems.py
 
 | Surface | Independent verdict | Change |
 |---|---|---|
-| Authored clashes (19) | 17 not a clash, 2 routed tensions | All 17 deleted. The 2 kept as tensions (`weighs:`). New `weighs:` field and a clash/tension split in schema and UI. |
+| Authored clashes (19) | 17 not a clash, 2 routed tensions | All 17 deleted. The 2 were first kept as tensions (`weighs:`), then removed after the owner pointed out that peacetime and wartime are two branches of one thesis and that 5.5.b is a branch under the chapter's own rule. The `weighs:` field and the clash/tension split stay in the schema and UI with no instances today. |
 | Audit findings on Dalio and tail risk (7) | 3 do not hold, 4 hold only in part | All 7 removed. What survived is listed as leads in `audits/work-5/REPORT.md`. |
 | Tenet derivations from the foundation (24) | 3 follow, 5 need a stated premise, 7 had the wrong parent, 9 do not follow | 9 became native with the missing premise stated; 7 re-parented with new notes; 5 got the extra premise written in. |
 | Axes, pole tags and routes (13 axes, 65 tags, 10 routes) | 5 axes conflate two things, 6 tags do not address their axis, 3 routes state no rule | 6 axes removed (5 conflated, 1 left with an empty side), 33 tags and 5 routes removed. 7 axes remain. Both Horowitz mode gems marked as routers, since their own conditions are the criterion. |
 | Rubric `rests_on` mapping (15 criteria, 6 mechanisms) | 7 criteria justified, 5 weak, 3 wrong | 3 criteria now say they are conventions with no foundation parent; weak links corrected. |
 | Rule-to-tenet filing (Berkshire 49, a16z 30) | 72 fit, 7 weak or misfiled | 2 rules re-filed. The other 5 are defensible and left, with the reader's confidence of 0.35 to 0.6. |
 | Explorer wording | n/a | "The text gives no rule" was inferred from a missing tag. It now says no gem is marked as stating one, and that this records what was checked. |
+
+## A second miss, and what it showed
+
+I kept the two routed pairs because the reader scored them only 0.60 to 0.65 and the new `weighs:` field needed instances. That is the failure: keeping a borderline instance to justify a surface. The guard test (are the two `applies_when` guards disjoint?) would have removed both. Changes: the clash test now starts with that guard check; every `opposes:` and `weighs:` reason must start with `Case:` and name one concrete situation where both passages apply at once (`gems.py check` enforces the form, the independent reader tests the case); a borderline pair is removed, never kept; and the briefing for an independent reader is written down in the authoring skill. Rubric version 3.
 
 ## What still rests on one reader
 

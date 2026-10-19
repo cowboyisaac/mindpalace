@@ -263,6 +263,9 @@ def relation_pairs(gems: dict, axes: dict) -> tuple:
                 if not reason:
                     errors.append("%s: %s (%s) with %s has no reason" % (i, kind, field, target))
                     continue
+                if not re.match(r"case:\s*\S+(?:\s+\S+){6,}", reason, re.I):
+                    errors.append("%s: %s (%s) with %s must start its reason with 'Case:' and name one concrete situation where both passages apply at once; if you cannot write that case, there is no %s" % (i, kind, field, target, kind))
+                    continue
                 key = frozenset((i, target))
                 if key in seen:
                     if seen[key] != kind:
