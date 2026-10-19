@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, partnership principle"
 quote: "We hope you instead visualize yourself as a part owner of a business that you expect to stay with indefinitely"
 applies_when: when you are deciding how to think about owning shares

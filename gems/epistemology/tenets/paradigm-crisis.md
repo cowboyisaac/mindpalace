@@ -17,6 +17,11 @@ axes: []
 routes: []
 claims:
 falsifier: Scientific fields change frameworks gradually through steady testing, with no crisis phase.
+assumes:
+  - The episodes historians chose are representative of science in general
+  - A field's confidence in its framework can be read from its published work
+undercutters:
+  - Evidence that the historical episodes were selected to fit the account
 created: 2026-10-19
 ---
 

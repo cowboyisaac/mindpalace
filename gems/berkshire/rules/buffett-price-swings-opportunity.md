@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, partnership principle"
 quote: "short-term price changes are meaningless for us except to the extent they offer us an opportunity to increase our ownership at an attractive price"
 applies_when: when a holding's price swings and you still like the business

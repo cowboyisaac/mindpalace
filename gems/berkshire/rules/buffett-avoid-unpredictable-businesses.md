@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1992 letter
+source_kind: primary
 where: "1992 Chairman's letter, how we think about investing"
 quote: "If a business is complex or subject to constant change, we're not smart enough to predict future cash flows."
 applies_when: when evaluating a business whose future earnings are hard to foresee

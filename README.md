@@ -30,6 +30,20 @@ Every piece of text in the palace is in exactly one voice, shown by a badge in t
 
 A finding separates its parts: the evidence (the author's words with pages and what I checked), the author's likely reply (my steelman, to be confirmed with them), and the suggested improvement. `python3 tools/letter.py <school>` assembles these from the files into a draft letter to the author, with the author's words, our reading, our questions and our suggestions in separate labelled blocks. It writes no prose of its own and is a draft to check before sending.
 
+## Rigor built in
+
+The palace holds itself to the standards it records. All of this is checked by `gems.py check`, not by convention.
+
+| Idea | What is built |
+|---|---|
+| Progress, not just patches (Lakatos) | `tools/ledger.py`: predictions with a probability and the principles used, written before the outcome, resolved once, then scored (Brier, calibration). `ledger.py progress` compares each school's right calls with the findings patched, and gives no verdict below 10 resolved predictions. |
+| What a test assumes (Duhem-Quine, defeaters) | `assumes:` and `undercutters:` beside `falsifier:`. |
+| Credence moves only on evidence (Bayes) | `credence_log:` entries `date | p | basis`, added with `tools/annotate.py credence`. |
+| Accepted means reviewed (Gettier) | `status: accepted` needs a credence entry, a `reopen_if:` (the evidence that would reopen it) and a `checked_by:` entry from someone other than the drafter (`annotate.py check`). `gems.py unchecked` lists what is still a draft. |
+| Contact with the world (coherentism's isolation problem) | A tenet with no rule or quote under it is flagged. |
+| How principles improve (reflective equilibrium) | `revises:` on the replacing gem (`gem :: principle|judgment :: reason`); a gem marked superseded must be revised by another. `gems.py history` lists them. |
+| Whose words (testimony) | Every rule declares `source_kind`: primary, transcript or secondary. |
+
 ## Relatable and academic
 
 Each foundation principle and tenet has a one-line plain statement (`plain:`) a non-expert can repeat ("Never bet more than you can afford to lose"), and a collapsible list of facts and quotes behind it (`support:` items written `claim :: source`; a tenet also shows the quotes of the rules under it). Facts are only added with a source, and the source line says how far it was checked.
@@ -50,7 +64,7 @@ Each school also has its own `axes.txt` (the tensions inside it), an `outline/<s
 
 To add a mind (a school): `python3 tools/new_school.py <id> "<Name>" "<what it is>" [--source sources/<id>.txt]` scaffolds `gems/<id>/{tenets,rules}`, a tension list, and its line in `gems/schools.txt`. Then write its tenets (derived ones with `because: [foundation....]`, native ones with a note on why they are not derivable) and its rules (a short quote, a `where` pointer or page, `because: [<id>.tenets....]`). A school with a local source text gets every quote checked against it. The browser picks the new school up automatically.
 
-Schools so far: `dalio` (Ray Dalio, *Principles*; 10 tenets, 29 of its rules written) and `berkshire` (Buffett and Munger; 11 tenets and 49 rules, each quote verified against the Owner's Manual, shareholder letters and Munger's talks, which are kept in the gitignored `sources/berkshire/`). The Berkshire tenets and their derivations are my first draft.
+Schools so far (counts from `gems.py usage`): `dalio` (Ray Dalio, *Principles*; 10 tenets, 29 rules written, 160 book principles placed), `berkshire` (Buffett and Munger; 11 tenets, 49 rules from the Owner's Manual, letters and talks), `epistemology` (16 tenets, 63 rules from classic essays and Stanford Encyclopedia entries), and `a16z` (Andreessen and Horowitz's public essays and a16z crypto researchers; 12 tenets, 41 rules; the two Horowitz books need your copies: `python3 tools/ingest.py book.pdf --school a16z --name hard-thing`). Every tenet and derivation is a first draft.
 
 ## A gem
 

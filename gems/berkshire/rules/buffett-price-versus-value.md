@@ -5,6 +5,7 @@ status: proposed
 kind: definition
 provenance: berkshire
 ref: Buffett, 2008 letter
+source_kind: primary
 where: "2008 Chairman's letter, buying in a downturn"
 quote: "Price is what you pay; value is what you get."
 applies_when: when a security's price is falling or rising and you must decide whether to act

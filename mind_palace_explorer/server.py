@@ -27,9 +27,9 @@ import search as SE  # noqa: E402
 SEARCH_LOCK = threading.Lock()
 
 
-GEM_FIELDS = ["id", "title", "plain", "layer", "grounding", "source_kind", "where", "status", "kind", "provenance", "level", "ref", "page", "quote", "part_of",
+GEM_FIELDS = ["id", "title", "plain", "layer", "grounding", "source_kind", "reopen_if", "where", "status", "kind", "provenance", "level", "ref", "page", "quote", "part_of",
               "applies_when", "prescribes", "evidence", "falsifier", "created"]
-GEM_LISTS = ["because", "uses", "axes", "routes", "claims", "opposes", "readings", "support"]
+GEM_LISTS = ["because", "uses", "axes", "routes", "claims", "opposes", "readings", "support", "assumes", "undercutters", "credence_log", "checked_by", "revises"]
 FINDING_FIELDS = ["id", "class", "confidence", "status", "steelman", "routing_rule"]
 
 
@@ -97,6 +97,12 @@ def build_data(root: Path) -> dict:
         rec["warnings"] = by_gem_warn.get(i, [])
         out_gems.append(rec)
 
+    revised_by: dict = {}
+    for i, g in gems.items():
+        for item in g.get("revises", []):
+            revised_by.setdefault(item.split("::")[0].strip(), []).append(i)
+    for rec in out_gems:
+        rec["revised_by"] = revised_by.get(rec["id"], [])
     edges = []
     for i, g in gems.items():
         if g.get("part_of"):

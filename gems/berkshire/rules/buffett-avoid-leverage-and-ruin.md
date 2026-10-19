@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 2010 letter
+source_kind: primary
 where: "2010 Chairman's letter, financial conservatism"
 quote: "History tells us that leverage all too often produces zeroes, even when it is employed by very smart people."
 applies_when: when borrowed money could magnify your returns

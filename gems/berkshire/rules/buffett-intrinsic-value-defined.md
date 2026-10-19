@@ -5,6 +5,7 @@ status: proposed
 kind: definition
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, 'Intrinsic Value'"
 quote: "It is the discounted value of the cash that can be taken out of a business during its remaining life."
 applies_when: when estimating what a business or stock is actually worth

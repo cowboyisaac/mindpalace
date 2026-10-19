@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1992 letter
+source_kind: primary
 where: "1992 Chairman's letter, how we think about investing"
 quote: "What counts for most people in investing is not how much they know, but rather how realistically they define what they don't know."
 applies_when: when assessing your own knowledge before investing

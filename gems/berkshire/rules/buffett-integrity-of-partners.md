@@ -5,6 +5,7 @@ status: proposed
 kind: value
 provenance: berkshire
 ref: Buffett, 1989 letter
+source_kind: primary
 where: "1989 Chairman's letter, mistakes of the first 25 years"
 quote: "I learned to go into business only with people whom I like, trust, and admire."
 applies_when: when choosing managers, partners or business counterparties

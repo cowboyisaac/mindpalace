@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1987 letter
+source_kind: primary
 where: "1987 Chairman's letter, investment success"
 quote: "coupling good business judgment with an ability to insulate his thoughts and behavior from the super-contagious emotions that swirl about the marketplace"
 applies_when: when market euphoria or panic is influencing your thinking

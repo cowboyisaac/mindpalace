@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1987 letter
+source_kind: primary
 where: "1987 Chairman's letter, Mr. Market"
 quote: "if you aren't certain that you understand and can value your business far better than Mr. Market, you don't belong in the game"
 applies_when: before taking a position in any security

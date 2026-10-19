@@ -693,6 +693,24 @@ function evidenceHtml(g, ruleNodes) {
   return `<details class="evid"><summary class="sub">Facts and quotes behind it (${items.length})</summary><ul class="evlist">${items.map(i =>
     `<li><span class="evtag ${i.voice}">${i.voice === 'author' ? "author's words" : i.voice === 'summary' ? 'summary of author' : 'fact'}</span> ${esc(i.text)} <span class="sub">${i.src ? '— ' + esc(i.src) : ''}</span></li>`).join('')}</ul></details>`;
 }
+function credenceHtml(g) {
+  const log = (g.credence_log || []).map(x => x.split('|').map(s => s.trim()));
+  if (!log.length) return g.layer === 'rule' ? '' : '<h4>Confidence</h4><p class="sub">No credence logged yet. It changes only by a dated entry with a stated basis (tools/annotate.py credence).</p>';
+  const [day, p, basis] = log[log.length - 1];
+  return `<h4>Confidence</h4><p><b>${esc(p)}</b> as of ${esc(day)} <span class="sub">— ${esc(basis)}</span></p>${log.length > 1 ? `<details class="evid"><summary class="sub">History (${log.length})</summary><ul class="evlist">${log.map(([d, q, b]) => `<li>${esc(d)}: <b>${esc(q)}</b> <span class="sub">${esc(b)}</span></li>`).join('')}</ul></details>` : ''}`;
+}
+function revisionHtml(g) {
+  const out = (g.revises || []).map(x => x.split('::').map(s => s.trim()));
+  const by = g.revised_by || [];
+  if (!out.length && !by.length) return '';
+  return '<h4>Revisions</h4>' + out.map(([id, kind, why]) => `<p>Revises <button class="chip" data-go="${esc(id)}">${esc(id.split('.').slice(-1)[0])}</button> — revised the <b>${esc(kind)}</b>: ${esc(why)}</p>`).join('') +
+    by.map(id => `<p>Revised by <button class="chip" data-go="${esc(id)}">${esc(id.split('.').slice(-1)[0])}</button></p>`).join('');
+}
+const reviewPill = g => {
+  if (g.layer === 'rule') return '';
+  const who = (g.checked_by || []).map(x => x.split('::')[0].trim()).filter(n => n && n !== 'claude');
+  return who.length ? pill('checked by ' + who.join(', '), 'good') : pill('unchecked draft', 'warn');
+};
 const plainLine = g => g.plain ? `<span class="plainline">${esc(g.plain)}</span>` : '';
 
 const countsLine = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
@@ -960,7 +978,7 @@ function renderDetail() {
     .map(([v, t]) => `<button data-trace="${v}" aria-pressed="${S.trace === v}">${t}</button>`).join('');
   el.innerHTML = `<p><button class="chip" data-clear="sel">← Overview</button></p>
     <div class="sub">${esc(lab('layer', g.layer))} · ${esc(g.layer === 'foundation' ? g.ref : g.ref + (g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + g.where : ''))} · <button data-copy="${esc(g.id)}">copy id</button></div>
-    <p style="margin:6px 0">${voicePill(g)}</p>
+    <p style="margin:6px 0">${voicePill(g)}${reviewPill(g)}</p>
     <h2>${esc(g.title)}</h2>
     ${g.plain ? `<p class="plainbig">${esc(g.plain)}</p>` : ''}
     ${g.quote ? `<blockquote>“${esc(g.quote)}”</blockquote>` : ''}
@@ -972,6 +990,10 @@ function renderDetail() {
       return `<button class="card" data-pair="${i}"><b>${esc(o.label)}</b> ${esc(o.g.title)}<small>${esc(p.reason)}</small></button>`; }).join('')}` : ''}
     ${g.claims.length ? `<h4>Claims hidden in it</h4><ul>${g.claims.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
     ${g.falsifier ? `<h4>What would prove it wrong</h4><p>${esc(g.falsifier)}</p>` : ''}
+    ${g.assumes && g.assumes.length ? `<h4>What that test assumes</h4><ul>${g.assumes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${g.undercutters && g.undercutters.length ? `<h4>What would undercut the evidence (without refuting the claim)</h4><ul>${g.undercutters.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${credenceHtml(g)}
+    ${revisionHtml(g)}
     ${tensionRows.length ? `<h4>Sits on these tensions</h4><ul class="list">${tensionRows.map(({ row, pole }) => `<li><button data-lens="${esc(row.name)}">${esc(row.question || axisName(row))} <small>leans ${esc(pole)}${g.routes.includes(row.name) ? ' · states a rule for choosing' : ''}</small></button></li>`).join('')}</ul>` : ''}
     <h4>How it connects</h4>
     <div class="seg" role="group" aria-label="Light up on the map">${seg}</div>

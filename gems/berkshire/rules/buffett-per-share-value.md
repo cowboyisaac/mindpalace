@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, long-term economic goal principle"
 quote: "We do not measure the economic significance or performance of Berkshire by its size; we measure by per-share progress."
 applies_when: when judging whether a business or portfolio is really improving

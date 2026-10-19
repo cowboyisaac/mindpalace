@@ -19,7 +19,7 @@ Every quote is shown as 'the author's words', but for the encyclopedia entries t
 
 ## Applied 2026-10-19
 
-Added `source_kind` (primary, transcript, secondary) on rules, a separate badge ('A summary of the author') and wording in `tools/letter.py` that does not present a secondary quote as the author's own. Not yet done: a per-source default in `schools.txt`, and a check that every source has a kind.
+Finished: every rule must now carry `source_kind` (primary, transcript or secondary); `check` errors without it and `addrule.py` writes it. Backfilled 55 existing rules. Secondary quotes get their own badge and the letter says they are not the author's words.
 
 ## Unverified
 

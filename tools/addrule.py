@@ -39,6 +39,7 @@ def main(argv=None) -> int:
     ap.add_argument("--do", required=True)
     ap.add_argument("--slug")
     ap.add_argument("--kind", default="heuristic", choices=sorted(G.KIND))
+    ap.add_argument("--source-kind", dest="source_kind", default="primary", choices=sorted(G.SOURCE_KIND), help="whose words the quote is: primary (the author), transcript, or secondary (a summary of the author)")
     ap.add_argument("--evidence", default="asserted-observation", choices=sorted(G.EVIDENCE))
     ap.add_argument("--doc", help="only consider this source file (name without .txt)")
     ap.add_argument("--pick", type=int, help="which candidate to use when several match")
@@ -69,7 +70,7 @@ def main(argv=None) -> int:
         print("%s already exists" % gid)
         return 1
     page = c["page"]
-    pairs = [("id", gid), ("title", '"%s"' % a.title), ("status", "proposed"), ("kind", a.kind), ("provenance", a.school), ("ref", a.ref),
+    pairs = [("id", gid), ("title", '"%s"' % a.title), ("status", "proposed"), ("kind", a.kind), ("provenance", a.school), ("ref", a.ref), ("source_kind", a.source_kind),
              ("where", '"%s"' % a.where)]
     if page:
         pairs.append(("page", page))

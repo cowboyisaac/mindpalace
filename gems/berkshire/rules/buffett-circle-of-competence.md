@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1989 letter
+source_kind: primary
 where: "1989 Chairman's letter, lessons"
 quote: "It's no sin to miss a great opportunity outside one's area of competence."
 applies_when: when you feel pressure to act on something you do not understand

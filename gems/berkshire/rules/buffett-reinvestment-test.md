@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, retained-earnings principle"
 quote: "assessing whether retention, over time, delivers shareholders at least $1 of market value for each $1 retained"
 applies_when: when deciding whether profits should be reinvested or paid out

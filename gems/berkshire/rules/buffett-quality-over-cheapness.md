@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1989 letter
+source_kind: primary
 where: "1989 Chairman's letter, lessons"
 quote: "it's far better to buy a wonderful company at a fair price than a fair company at a wonderful price"
 applies_when: when choosing between a cheap mediocre business and a pricier excellent one

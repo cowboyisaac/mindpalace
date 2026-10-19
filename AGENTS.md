@@ -4,7 +4,7 @@
 If a request is ambiguous, or a choice would change the shape of the palace (the gem schema, which layer something belongs in, what counts as a tenet, how a tension is framed), ask a clarifying question before building. Prefer one short question with a recommended default over a long questionnaire. Do not ask about things the code, the README or this file already settle.
 
 ## Things that need the owner's judgment
-- What a principle *means*, whether a clash is real, and which tenet a rule belongs under are judgments. Draft them, label them as drafts, and ask for review. Never mark a gem `accepted` on your own.
+- What a principle *means*, whether a clash is real, and which tenet a rule belongs under are judgments. Draft them, label them as drafts, and ask for review. Never mark a gem `accepted` on your own; the checker also refuses it without a credence, a reopen condition and a check by someone other than the drafter (`claude`).
 - The owner has said to push "once in a while": push at the end of a coherent batch whose checks and tests pass, and say that you did. Never force-push or rewrite history, and ask before pushing anything else. Do not commit anything under `sources/` (the book text is copyrighted and gitignored).
 
 ## Structure is computed by scripts, not by a model
@@ -12,6 +12,9 @@ Dependencies, dependents, cycles, layer and school rules, coverage, usage counts
 
 ## Use the fast loop before spending tokens
 Fetching a text, finding an exact quote, checking whether a topic is already covered, and writing a rule from a quote are scripts: `tools/ingest.py`, `tools/search.py` (`--quote`), `tools/addrule.py`. Use them instead of reading large texts or asking an agent to copy quotes by hand; a quote you typed is a quote that can be wrong, and one the index returned is verbatim by construction. Run `sh tools/verify.sh` before committing. Delegate to an agent only the judgments (which tenet a rule follows from, whether two passages clash), and give it these tools.
+
+## Predictions go in the ledger
+When the owner makes or considers a real prediction or decision, offer to log it with `tools/ledger.py add` (a probability, how it will be judged, which principles were used) before the outcome is known, and resolve it when it is. Never backfill or edit a resolved entry. Do not invent credences for principles: use `tools/annotate.py credence` only with a stated basis.
 
 ## Keep the author's words apart from mine
 Three voices, never mixed: the **author's words** (rules: a quote and a page), **my reading** (tenets, plain one-liners, why two passages clash) and **my own** (the foundation, audit findings, suggested improvements). A suggestion for improving a school goes in an audit finding and is labelled as the owner's, never into a rule or a tenet that reads as the author's. The owner will use these to write to the authors, so anything stated as the author's must be a checked quotation.

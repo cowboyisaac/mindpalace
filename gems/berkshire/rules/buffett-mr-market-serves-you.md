@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1987 letter
+source_kind: primary
 where: "1987 Chairman's letter, Mr. Market"
 quote: "Mr. Market is there to serve you, not to guide you."
 applies_when: when market prices tempt you to follow the crowd's mood

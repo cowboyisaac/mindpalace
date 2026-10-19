@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, principle on a depressed stock market"
 quote: "So when the market plummets - as it will from time to time - neither panic nor mourn."
 applies_when: when the whole market falls sharply

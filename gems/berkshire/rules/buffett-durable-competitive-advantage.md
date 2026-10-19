@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1993 letter
+source_kind: primary
 where: "1993 Chairman's letter, Coca-Cola and Gillette"
 quote: "setting up a protective moat around their economic castles"
 applies_when: when assessing the long-term durability of a business

@@ -5,6 +5,7 @@ status: proposed
 kind: value
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, candor principle"
 quote: "The CEO who misleads others in public may eventually mislead himself in private."
 applies_when: when deciding how candidly to report results and mistakes

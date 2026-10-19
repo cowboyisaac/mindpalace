@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1988 letter
+source_kind: primary
 where: "1988 Chairman's letter, holdings"
 quote: "when we own portions of outstanding businesses with outstanding managements, our favorite holding period is forever"
 applies_when: when you own a great business run by a great manager

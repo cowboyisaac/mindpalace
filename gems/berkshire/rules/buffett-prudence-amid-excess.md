@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1988 letter
+source_kind: primary
 where: "1988 Chairman's letter, financial prudence"
 quote: "the less the prudence with which others conduct their affairs, the greater the prudence with which we should conduct our own affairs"
 applies_when: when credit is easy and others around you are taking on risk

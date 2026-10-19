@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, accounting principle"
 quote: "Accounting consequences do not influence our operating or capital-allocation decisions."
 applies_when: when reported earnings and economic reality point different ways

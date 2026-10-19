@@ -12,6 +12,7 @@ title: "T"
 status: proposed
 kind: {kind}
 provenance: test
+source_kind: primary
 level: top
 ref: T {n}
 page: {page}

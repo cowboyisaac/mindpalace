@@ -20,6 +20,13 @@ readings:
   - Howard, Information Value Theory: the value of information
 claims:
 falsifier: A decision rule that, under the same beliefs and values, reliably does better than expected-value maximization over repeated decisions.
+assumes:
+  - The decider's preferences over outcomes are complete and consistent
+  - Probabilities of outcomes are available or can be estimated
+  - The decision is made once, or its repetition is accounted for
+undercutters:
+  - Evidence that the decider cannot estimate probabilities in this domain (deep uncertainty)
+  - Evidence that the decider's values change in the course of the decision
 created: 2026-10-19
 ---
 

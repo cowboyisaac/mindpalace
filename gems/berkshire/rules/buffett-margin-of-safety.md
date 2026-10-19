@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, 1992 letter
+source_kind: primary
 where: "1992 Chairman's letter, how we think about investing"
 quote: "we insist on a margin of safety in our purchase price"
 applies_when: when you are comparing your estimate of value with the market price

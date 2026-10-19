@@ -22,6 +22,13 @@ support:
   - In a classic study about 95 of 100 physicians, told that a cancer screen had a 1% base rate, 80% sensitivity and a 9.6% false-positive rate, estimated the chance of cancer after a positive result at about 75%. The correct answer is about 8%. :: Gerd Gigerenzer, 'Helping Physicians Understand Screening Tests Will Improve Health Care', APS Observer (psychologicalscience.org), describing Eddy (1982). Secondhand account of Eddy's informal study; the correct answer is 7.7 to 7.8% depending on rounding. Page not opened.
 claims:
 falsifier: A rival way of updating beliefs that, given the same information, makes better-calibrated predictions than Bayesian updating on resolved questions, out of sample.
+assumes:
+  - Beliefs can be represented by numbers between 0 and 1 that obey the rules of probability
+  - The hypotheses being compared include the true one, or a catch-all is kept
+  - Likelihoods of the evidence under each hypothesis can be estimated well enough to be useful
+undercutters:
+  - Evidence that likelihoods in this domain cannot be estimated (the reference class is unstable)
+  - Evidence that the person updating assigns likelihoods in a systematically biased way
 created: 2026-10-19
 ---
 

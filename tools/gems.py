@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import outline as OL  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-LIST_KEYS = {"because", "uses", "axes", "routes", "claims", "gems", "opposes", "readings", "support"}
+LIST_KEYS = {"because", "uses", "axes", "routes", "claims", "gems", "opposes", "readings", "support", "principles", "assumes", "undercutters", "credence_log", "checked_by", "revises"}
 STATUS = {"proposed", "accepted", "superseded"}
 KIND = {"invariant", "heuristic", "procedure", "empirical-claim", "definition", "value"}
 LEVEL = {"top", "mid", "sub"}
@@ -22,6 +22,8 @@ EVIDENCE = {"none", "analogy", "anecdote", "asserted-observation", "data", "proo
 LAYER = {"foundation", "tenet", "rule"}
 GROUNDING = {"derived", "native"}
 SOURCE_KIND = {"primary", "transcript", "secondary"}
+REVISION_OF = {"principle", "judgment"}
+DRAFTER = "claude"
 FALSIFIER_REQUIRED = {"invariant", "heuristic", "empirical-claim"}
 REQUIRED = ["id", "title", "status", "kind", "provenance", "ref", "applies_when", "prescribes", "evidence", "created"]
 REQUIRED_RULE = ["quote"]
@@ -314,6 +316,8 @@ def check_problems(root: Path, source: Path = None) -> tuple:
     warnings = []
     axes = load_all_axes(root)
     schools = load_schools(root)
+    revised_by: dict = {}
+    dependents = _dependents(gems, placed_edges(root, gems))
     for i, g in gems.items():
         p = g["_path"]
         layer = g.get("layer") or "rule"
@@ -370,6 +374,41 @@ def check_problems(root: Path, source: Path = None) -> tuple:
                 errors.append("%s: unknown routed axis %s" % (i, r))
         if g.get("source_kind") and g["source_kind"] not in SOURCE_KIND:
             errors.append("%s: bad source_kind %r" % (i, g["source_kind"]))
+        if layer == "rule" and not g.get("source_kind"):
+            errors.append("%s: a rule needs source_kind: primary, transcript or secondary (whose words the quote is)" % i)
+        last_day = ""
+        for item in g.get("credence_log", []):
+            parts = [x.strip() for x in item.split("|")]
+            try:
+                day, p_, basis = parts[0], float(parts[1]), parts[2] if len(parts) > 2 else ""
+                assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) and 0 <= p_ <= 1 and basis and day >= last_day
+                last_day = day
+            except (ValueError, IndexError, AssertionError):
+                errors.append("%s: bad credence_log entry %r (want 'YYYY-MM-DD | 0.7 | basis', dates in order)" % (i, item))
+        checks = []
+        for item in g.get("checked_by", []):
+            parts = [x.strip() for x in item.split("::")]
+            if len(parts) < 2 or not parts[0] or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", parts[1]):
+                errors.append("%s: bad checked_by entry %r (want 'name :: YYYY-MM-DD :: note')" % (i, item))
+            else:
+                checks.append(parts[0])
+        for item in g.get("revises", []):
+            parts = [x.strip() for x in item.split("::")]
+            if len(parts) < 3 or parts[0] not in gems or parts[1] not in REVISION_OF or not parts[2]:
+                errors.append("%s: bad revises entry %r (want 'gem-id :: principle|judgment :: reason', gem must exist)" % (i, item))
+            else:
+                revised_by.setdefault(parts[0], []).append(i)
+                if parts[0] == i:
+                    errors.append("%s: revises itself" % i)
+        if g.get("status") == "accepted":
+            if not g.get("credence_log"):
+                errors.append("%s: accepted needs a credence_log entry (a stated credence and its basis)" % i)
+            if not g.get("reopen_if"):
+                errors.append("%s: accepted needs reopen_if: the kind of evidence that would reopen it" % i)
+            if not [c for c in checks if c != DRAFTER]:
+                errors.append("%s: accepted needs a check by someone other than the drafter (%s)" % (i, DRAFTER))
+        if layer == "tenet" and not [r for r in dependents.get(i, ()) if layer_of_id(r) == "rule"] and not g.get("quote"):
+            warnings.append("%s: tenet has no anchor (no rule or quote under it); a coherent set can float free of the world" % i)
         if layer in ("foundation", "tenet") and not g.get("plain"):
             warnings.append("%s: no plain one-liner (plain:) for a non-expert" % i)
         for item in g.get("support", []):
@@ -379,6 +418,14 @@ def check_problems(root: Path, source: Path = None) -> tuple:
             warnings.append("%s: no falsifier (%s)" % (i, g["kind"]))
         elif g.get("claims") and not g.get("falsifier"):
             warnings.append("%s: claims without falsifier" % i)
+    for target, by in revised_by.items():
+        if gems[target].get("status") != "superseded":
+            warnings.append("%s: revised by %s but not marked superseded (takes effect once the revision is accepted)" % (target, ", ".join(by)))
+    for i, g in gems.items():
+        if g.get("status") == "superseded" and i not in revised_by:
+            errors.append("%s: superseded but no gem revises it (add revises: to the replacement)" % i)
+    import ledger as LG
+    errors.extend(LG.validate(root, gems))
     for cyc in find_cycles(dep_edges(gems, placed_edges(root, gems))):
         errors.append("dependency cycle: " + " -> ".join(cyc))
     errors.extend(clash_pairs(gems, axes)[1])
@@ -489,6 +536,8 @@ def cmd_roots(root: Path) -> int:
 
 def cmd_gaps(root: Path) -> int:
     gems, _ = load_gems(root)
+    nof_a = [i for i, g in gems.items() if g.get("falsifier") and g.get("kind") == "empirical-claim" and not g.get("assumes")]
+    print("%d empirical claims state a falsifier but not the assumptions its test depends on" % len(nof_a))
     nof = [i for i, g in gems.items()
            if (g["kind"] in FALSIFIER_REQUIRED or g.get("claims")) and not g.get("falsifier")]
     noe = [i for i, g in gems.items() if g.get("evidence") == "none"]
@@ -564,6 +613,38 @@ def cmd_usage(root: Path) -> int:
     return 0
 
 
+def cmd_unchecked(root: Path) -> int:
+    """Tenets and findings with no check by anyone but the drafter, and foundation principles likewise."""
+    gems, _ = load_gems(root)
+    findings, _ = load_findings(root)
+    rows = [(i, g) for i, g in gems.items() if g.get("layer") in ("tenet", "foundation")] + [(f["id"], f) for f in findings]
+    todo = []
+    for i, g in rows:
+        who = {x.split("::")[0].strip() for x in g.get("checked_by", [])} - {DRAFTER}
+        if not who:
+            todo.append(i)
+    per = {}
+    for i in todo:
+        per.setdefault(i.split(".")[0], []).append(i)
+    for k, v in sorted(per.items()):
+        print("%-14s %d unchecked" % (k, len(v)))
+    print("%d of %d tenets, foundation principles and findings have no check by anyone but the drafter (%s)" % (len(todo), len(rows), DRAFTER))
+    return 0
+
+
+def cmd_history(root: Path) -> int:
+    """Revisions: which gem replaced or amended which, what was revised (a principle or a judgment), and why."""
+    gems, _ = load_gems(root)
+    n = 0
+    for i, g in sorted(gems.items()):
+        for item in g.get("revises", []):
+            tgt, kind, why = [x.strip() for x in item.split("::")][:3]
+            print("%s revises %s\n    revised the %s: %s\n    now: %s / was: %s" % (i, tgt, kind, why, g.get("status", ""), gems.get(tgt, {}).get("status", "?")))
+            n += 1
+    print("%d revisions" % n if n else "no revisions recorded yet")
+    return 0
+
+
 def cmd_context(root: Path) -> int:
     """Gem-only rule set (no source notes, no findings) for divergence tests."""
     gems, _ = load_gems(root)
@@ -592,13 +673,15 @@ def main(argv=None) -> int:
     sub.add_parser("clashes")
     sub.add_parser("coverage")
     sub.add_parser("usage")
+    sub.add_parser("unchecked")
+    sub.add_parser("history")
     a = ap.parse_args(argv)
     if a.cmd == "check":
         return cmd_check(a.root, a.source)
     if a.cmd == "deps":
         return cmd_deps(a.root, a.gem_id)
     return {"tensions": cmd_tensions, "roots": cmd_roots, "gaps": cmd_gaps,
-            "summary": cmd_summary, "context": cmd_context, "clashes": cmd_clashes, "coverage": cmd_coverage, "usage": cmd_usage}[a.cmd](a.root)
+            "summary": cmd_summary, "context": cmd_context, "clashes": cmd_clashes, "coverage": cmd_coverage, "usage": cmd_usage, "unchecked": cmd_unchecked, "history": cmd_history}[a.cmd](a.root)
 
 
 if __name__ == "__main__":

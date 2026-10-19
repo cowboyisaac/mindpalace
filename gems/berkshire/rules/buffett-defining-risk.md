@@ -5,6 +5,7 @@ status: proposed
 kind: definition
 provenance: berkshire
 ref: Buffett, 1993 letter
+source_kind: primary
 where: "1993 Chairman's letter, risk"
 quote: "we define risk, using dictionary terms, as "the possibility of loss or injury.""
 applies_when: when measuring the risk of an investment

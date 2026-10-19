@@ -23,6 +23,13 @@ support:
   - In September 1998 fourteen banks and brokerages, convened by the New York Fed, put about $3.6 billion into the hedge fund Long-Term Capital Management, which had carried roughly $30 of debt for each $1 of its own capital. No public money was used. :: Federal Reserve History, 'Near Failure of Long-Term Capital Management' (federalreservehistory.org/essays/ltcm-near-failure). The exact amount is $3.625 billion in other sources and the leverage ratio is 25 to 30 to 1 depending on source and date. Checked from search listings; the page itself was not opened.
 claims:
 falsifier: Strategies that accept a real chance of ruin for a higher average payoff outperform capped-exposure strategies over lifetimes of repeated decisions, once the ruin cases are counted.
+assumes:
+  - Bets compound multiplicatively, so a large loss shrinks every later stake
+  - A wipeout is irreversible and ends the sequence of bets
+  - The worst case can be estimated well enough to set the limit
+undercutters:
+  - Evidence that a rescue is reliably available, so that ruin is recoverable
+  - Domains where outcomes add rather than multiply, so the average and the lived path agree
 created: 2026-10-19
 ---
 

@@ -5,6 +5,7 @@ status: proposed
 kind: empirical-claim
 provenance: berkshire
 ref: Buffett, 1993 letter
+source_kind: primary
 where: "1993 Chairman's letter, diversification"
 quote: "a policy of portfolio concentration may well decrease risk"
 applies_when: when you are deciding how widely to spread your capital

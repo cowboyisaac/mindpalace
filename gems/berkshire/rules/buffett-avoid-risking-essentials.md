@@ -5,6 +5,7 @@ status: proposed
 kind: heuristic
 provenance: berkshire
 ref: Buffett, Owner's Manual
+source_kind: primary
 where: "Owner's Manual, debt principle"
 quote: "I've never believed in risking what my family and friends have and need in order to pursue what they don't have and don't need"
 applies_when: when tempted to stretch for extra return with capital you cannot afford to lose
