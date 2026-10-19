@@ -11,7 +11,7 @@ quote: "social epistemology proceeds on the idea that we often rely on others in
 applies_when: treating knowing as something an isolated individual does
 prescribes: account for dependence on other people, institutions and shared practices when assessing what is known
 evidence: none
-because: [epistemology.tenets.testimony-trust]
+because: [foundation.testimony-trust]
 uses: []
 axes: []
 routes: []

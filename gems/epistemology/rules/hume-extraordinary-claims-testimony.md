@@ -11,7 +11,7 @@ quote: "no testimony is sufficient to establish a miracle, unless the testimony 
 applies_when: someone reports an extraordinary event
 prescribes: accept the report only if its being false would be more surprising than the event itself
 evidence: asserted-observation
-because: [epistemology.tenets.proportion-belief-to-evidence]
+because: [foundation.bayes]
 uses: []
 axes: [trust-vs-verify:verify]
 routes: []

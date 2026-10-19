@@ -8,7 +8,7 @@ grounding: native
 status: proposed
 kind: heuristic
 provenance: epistemology
-ref: Tenet 12
+ref: Tenet 7
 applies_when: you grade a belief or a decision as knowledge or as a lucky guess
 prescribes: require a belief to be true, justified and not accidentally true; credit knowledge to the agent's own reliable ability
 evidence: none

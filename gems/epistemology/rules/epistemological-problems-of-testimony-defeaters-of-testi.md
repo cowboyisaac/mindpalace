@@ -11,7 +11,7 @@ quote: "if they do not have an undefeated defeater that indicates that the speak
 applies_when: you have specific reason to doubt the speaker or the claim
 prescribes: withhold acceptance, because a standing defeater cancels the default entitlement
 evidence: none
-because: [epistemology.tenets.testimony-trust]
+because: [foundation.testimony-trust]
 uses: []
 axes: []
 routes: []

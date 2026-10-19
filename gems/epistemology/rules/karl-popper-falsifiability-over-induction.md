@@ -11,7 +11,7 @@ quote: "Popper accordingly rejects the view that induction is the characteristic
 applies_when: judging what makes a claim scientific, or choosing how science should proceed
 prescribes: demand that a theory forbid some observable outcome rather than seeking confirming instances
 evidence: none
-because: [epistemology.tenets.test-by-refutation]
+because: [foundation.test-by-refutation]
 uses: []
 axes: [confirm-vs-refute:refutation]
 routes: []

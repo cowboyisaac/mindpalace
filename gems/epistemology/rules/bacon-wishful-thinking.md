@@ -11,7 +11,7 @@ quote: "for man always believes more readily that which he prefers"
 applies_when: you want a claim to be true
 prescribes: suspect your judgment and demand more evidence for what you hope
 evidence: asserted-observation
-because: [epistemology.tenets.know-your-biases]
+because: [foundation.know-your-biases]
 uses: []
 axes: []
 routes: []

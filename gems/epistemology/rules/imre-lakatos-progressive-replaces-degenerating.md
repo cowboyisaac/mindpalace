@@ -11,7 +11,7 @@ quote: "A scientific revolution occurs when a degenerating programme is supersed
 applies_when: deciding when to abandon a framework
 prescribes: give up a stalling framework only when a progressive rival is available to replace it
 evidence: none
-because: [epistemology.tenets.research-programmes]
+because: [foundation.research-programmes]
 uses: []
 axes: []
 routes: []

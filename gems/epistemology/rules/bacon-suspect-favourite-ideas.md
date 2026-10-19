@@ -11,7 +11,7 @@ quote: "he who contemplates nature should suspect whatever particularly takes an
 applies_when: an idea has captured you and feels especially satisfying
 prescribes: treat that very attachment as a reason for extra suspicion
 evidence: asserted-observation
-because: [epistemology.tenets.know-your-biases]
+because: [foundation.know-your-biases]
 uses: []
 axes: []
 routes: []

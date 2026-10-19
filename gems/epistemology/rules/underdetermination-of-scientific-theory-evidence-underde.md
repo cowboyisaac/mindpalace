@@ -11,7 +11,7 @@ quote: "the evidence available to us at a given time may be insufficient to dete
 applies_when: several theories fit the same data
 prescribes: admit that evidence alone may not settle the choice and look for what else is doing the work
 evidence: none
-because: [epistemology.tenets.underdetermination]
+because: [foundation.underdetermination]
 uses: []
 axes: []
 routes: []

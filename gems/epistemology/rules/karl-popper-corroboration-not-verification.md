@@ -11,7 +11,7 @@ quote: "If such conclusions are shown to be true, the theory is corroborated (bu
 applies_when: a theory has survived a severe test
 prescribes: keep it provisionally as the best available, never as proven
 evidence: none
-because: [epistemology.tenets.test-by-refutation]
+because: [foundation.test-by-refutation]
 uses: []
 axes: [confirm-vs-refute:refutation]
 routes: []

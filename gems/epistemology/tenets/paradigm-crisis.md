@@ -8,7 +8,7 @@ grounding: native
 status: proposed
 kind: empirical-claim
 provenance: epistemology
-ref: Tenet 10
+ref: Tenet 5
 applies_when: you work inside a field or framework
 prescribes: expect most work to be puzzle-solving inside a paradigm, notice anomalies, and expect a revolution only when confidence in the paradigm is lost and a rival exists
 evidence: none

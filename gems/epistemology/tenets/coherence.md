@@ -8,7 +8,7 @@ grounding: native
 status: proposed
 kind: definition
 provenance: epistemology
-ref: Tenet 14
+ref: Tenet 9
 applies_when: you ask whether a set of beliefs is justified as a whole
 prescribes: judge a belief by how well it coheres with the rest, and beware that a coherent system can still float free of the world
 evidence: none

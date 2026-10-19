@@ -11,7 +11,7 @@ quote: "Bayesian epistemologists study norms governing degrees of beliefs, inclu
 applies_when: new evidence arrives that bears on something you believe
 prescribes: revise your confidence by a disciplined rule rather than ad hoc, in proportion to the evidence
 evidence: none
-because: [epistemology.tenets.proportion-belief-to-evidence]
+because: [foundation.bayes]
 uses: []
 axes: [confirm-vs-refute:confirmation]
 routes: []

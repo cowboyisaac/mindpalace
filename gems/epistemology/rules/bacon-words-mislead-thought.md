@@ -11,7 +11,7 @@ quote: "men imagine that their reason governs words, while, in fact, words react
 applies_when: an argument turns on a word or label
 prescribes: check whether the terms are tracking real things before trusting the reasoning
 evidence: asserted-observation
-because: [epistemology.tenets.know-your-biases]
+because: [foundation.know-your-biases]
 uses: []
 axes: []
 routes: []

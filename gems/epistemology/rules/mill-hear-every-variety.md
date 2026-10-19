@@ -11,7 +11,7 @@ quote: "by hearing what can be said about it by persons of every variety of opin
 applies_when: you want to understand a subject fully
 prescribes: seek out people who disagree and listen to their accounts
 evidence: asserted-observation
-because: [epistemology.tenets.hear-the-other-side]
+because: [foundation.hear-the-other-side]
 uses: []
 axes: []
 routes: []

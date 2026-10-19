@@ -11,7 +11,7 @@ quote: "when anything is affirmed utterly absurd and miraculous, it rather the m
 applies_when: a claim is more marvelous or absurd the more it is told
 prescribes: treat the thrill of the marvelous as a bias toward belief and discount it
 evidence: asserted-observation
-because: [epistemology.tenets.know-your-biases]
+because: [foundation.know-your-biases]
 uses: []
 axes: []
 routes: []

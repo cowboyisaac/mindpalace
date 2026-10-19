@@ -11,7 +11,7 @@ quote: "investigating the epistemic effects of social interactions, practices, n
 applies_when: designing or judging a community's way of finding truth
 prescribes: study how its social structure helps or hinders reliable belief, not only individual reasoning
 evidence: none
-because: [epistemology.tenets.testimony-trust]
+because: [foundation.testimony-trust]
 uses: []
 axes: []
 routes: []

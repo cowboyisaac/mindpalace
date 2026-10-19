@@ -11,7 +11,7 @@ quote: "Each theory produced within a research programme contains the same commo
 applies_when: a core framework meets a failed prediction and you must decide what to give up
 prescribes: aim the refutation at the auxiliary assumptions first and keep the core while it remains fruitful
 evidence: none
-because: [epistemology.tenets.research-programmes]
+because: [foundation.research-programmes]
 uses: []
 axes: [protect-core-vs-reexamine:protect]
 routes: []

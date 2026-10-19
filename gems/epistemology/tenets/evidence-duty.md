@@ -8,7 +8,7 @@ grounding: native
 status: proposed
 kind: value
 provenance: epistemology
-ref: Tenet 2
+ref: Tenet 1
 applies_when: you are tempted to believe something you have not earned
 prescribes: treat having enough evidence as a duty, question what you believe, and keep inquiry open instead of treating it as settled
 evidence: none

@@ -728,9 +728,12 @@ function renderMe() {
   const block = p => {
     const kids = tenets.filter(g => g.because.includes(p.id));
     const by = schools.map(s => [s, kids.filter(k => k.school === s.id)]).filter(([, k]) => k.length);
+    const direct = f.gems.filter(g => g.layer === 'rule' && g.because.includes(p.id));
+    const directBy = schools.map(s => [s, direct.filter(r => r.school === s.id)]).filter(([, r]) => r.length);
     const total = closureFull(p.id).size;
     const hit = !q || ((p.name || '') + ' ' + p.title + ' ' + p.prescribes).toLowerCase().includes(q);
-    const chips = by.map(([s, k]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(k.length, 'tenet')}</span>`).join('') || '<span class="sub">no school uses it yet</span>';
+    const chips = by.map(([s, k]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(k.length, 'tenet')}</span>`).join('') +
+      directBy.map(([s, r]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(r.length, 'author rule')}</span>`).join('') || '<span class="sub">no school uses it yet</span>';
     return `<details class="fold ${hit ? '' : 'dim'}">
       <summary><span class="ftitle fname">${esc(nm(p))}${plainLine(p)}</span><span class="fsum">${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
       <div class="fbody">
@@ -742,6 +745,7 @@ function renderMe() {
         <h4>What would prove it wrong</h4><p>${esc(p.falsifier)}</p>
         <h4>Tenets that rest on it</h4>
         ${by.map(([s, k]) => `<div class="byschool"><button class="chip schoolgo" style="--wc:${worldColor(s.id)}" data-ctx="${esc(s.id)}">${esc(s.name)} →</button><ul class="list">${k.map(rowFor).join('')}</ul></div>`).join('') || '<p class="sub">None yet.</p>'}
+        ${directBy.length ? '<h4>Author rules that rest on it directly</h4>' + directBy.map(([s, r]) => `<div class="byschool"><button class="chip schoolgo" style="--wc:${worldColor(s.id)}" data-ctx="${esc(s.id)}">${esc(s.name)} →</button><ul class="list">${r.map(g => `<li><button data-go="${esc(g.id)}"><b>${esc(g.ref)}</b> ${esc(g.title)}</button></li>`).join('')}</ul></div>`).join('') : ''}
         <p><button class="chip" data-gem="${esc(p.id)}">Open details</button></p>
       </div>
     </details>`;
@@ -792,7 +796,7 @@ function renderTenets() {
       </div></details>`;
   };
   root.innerHTML = `<h2 class="pageh">${esc(s.name || S.ctx)}: tenets</h2>
-    <p class="sub"><b>Tenets are my reading</b> of the ideas that explain this school's rules; the author did not state them this way. Each rule below them is the author's own words. The ${countsLine(tenets.length, 'idea')} that explain this school's ${rules.length ? countsLine(rules.length, 'rule') + ' written so far' : 'rules'}. ${derived.length} derived from my principles${native.length ? ', ' + native.length + ' native to the school' : ''}.
+    <p class="sub"><b>Tenets are my reading</b> of the ideas that explain this school's rules; the author did not state them this way. Each rule below them is the author's own words. The ${countsLine(tenets.length, 'idea')} that explain this school's ${rules.length ? countsLine(rules.length, 'rule') + ' written so far' : 'rules'}. ${derived.length} derived from my principles${native.length ? ', ' + native.length + ' native to the school' : ''}. Rules that rest directly on one of my principles are listed under that principle in the Rules tab.
       Source: ${s.verified ? 'quotes checked against the local source text' : 'no local source text found: quotes unchecked'}.</p>
     ${usageLine ? `<p class="sub">Rest on my principles: ${usageLine}</p>` : ''}
     ${tenets.map(row).join('')}`;
@@ -865,7 +869,13 @@ function renderRulesByTenet() {
     if (q && !rs.length) return '';
     return `<details class="fold" ${q ? 'open' : ''}><summary><span class="ftitle">${esc(nm(c.g))}</span><span class="fsum"><span class="sub">${countsLine(rs.length, 'rule')}</span></span></summary><div class="fbody"><ul class="list">${rs.map(rule).join('') || '<li class="sub">No rules under this tenet yet.</li>'}</ul></div></details>`;
   }).join('');
-  root.innerHTML = `<h2 class="pageh">${esc(s.name || S.ctx)}: rules</h2><p class="sub">The school's own principles, each with the author's words, grouped under the tenet it follows from. Click a group to open it.</p>${folds}`;
+  const foundFolds = S.full.gems.filter(g => g.layer === 'foundation').map(fg => {
+    let rs = d.gems.filter(g => g.layer === 'rule' && g.because.includes(fg.id)).map(g => S.byId.get(g.id)).filter(Boolean).sort((a, b) => byNat(a.id, b.id));
+    if (q) rs = rs.filter(r => r.search.includes(q));
+    if (!rs.length) return '';
+    return `<details class="fold" ${q ? 'open' : ''}><summary><span class="ftitle">${esc(nm(fg))} <small class="sub">in my foundation</small></span><span class="fsum"><span class="sub">${countsLine(rs.length, 'rule')}</span></span></summary><div class="fbody"><ul class="list">${rs.map(rule).join('')}</ul></div></details>`;
+  }).join('');
+  root.innerHTML = `<h2 class="pageh">${esc(s.name || S.ctx)}: rules</h2><p class="sub">The school's own principles, each with the author's words, grouped under the tenet it follows from. Click a group to open it.</p>${folds}${foundFolds}`;
 }
 
 function renderOutline() {

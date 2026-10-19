@@ -11,7 +11,7 @@ quote: "it is the peculiar and perpetual error of the human understanding to be 
 applies_when: you count the cases that confirm your belief
 prescribes: give disconfirming instances at least equal weight
 evidence: asserted-observation
-because: [epistemology.tenets.know-your-biases]
+because: [foundation.know-your-biases]
 uses: []
 axes: [confirm-vs-refute:refutation]
 routes: []

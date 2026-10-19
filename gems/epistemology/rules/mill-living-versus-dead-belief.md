@@ -11,7 +11,7 @@ quote: "it will be held as a dead dogma, not a living truth"
 applies_when: a belief is accepted but never contested
 prescribes: keep testing it in discussion, or it becomes a rote prejudice you cannot defend
 evidence: asserted-observation
-because: [epistemology.tenets.hear-the-other-side]
+because: [foundation.hear-the-other-side]
 uses: []
 axes: []
 routes: []

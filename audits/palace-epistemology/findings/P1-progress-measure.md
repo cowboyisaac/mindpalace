@@ -3,7 +3,7 @@ id: epi.P1
 class: incomplete
 confidence: 0.6
 status: applied
-gems: [epistemology.tenets.research-programmes]
+gems: [foundation.research-programmes]
 steelman: A pre-1.0 palace with few decisions logged may have nothing to measure yet; building the machinery early could be wasted effort.
 routing_rule: Add the decision ledger (a prediction, a probability, a date) and report per school how many logged predictions came true against how many fixes were patches. Treat a school as degenerating when fixes outnumber confirmed predictions over a stated window. Change the foundation only by named supersession, never by editing in place.
 ---

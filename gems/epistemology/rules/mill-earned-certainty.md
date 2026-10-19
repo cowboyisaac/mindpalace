@@ -11,7 +11,7 @@ quote: "liberty of contradicting and disproving our opinion, is the very conditi
 applies_when: you want to act on a belief as if it were true
 prescribes: let it be challenged freely first; only then is acting on it justified
 evidence: asserted-observation
-because: [epistemology.tenets.hear-the-other-side]
+because: [foundation.hear-the-other-side]
 uses: []
 axes: []
 routes: []

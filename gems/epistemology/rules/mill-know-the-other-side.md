@@ -11,7 +11,7 @@ quote: "He who knows only his own side of the case, knows little of that."
 applies_when: you are confident in a view you have only heard argued one way
 prescribes: learn the opposing case well enough to answer it
 evidence: asserted-observation
-because: [epistemology.tenets.hear-the-other-side]
+because: [foundation.hear-the-other-side]
 uses: []
 axes: []
 routes: []

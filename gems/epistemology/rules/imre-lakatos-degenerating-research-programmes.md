@@ -11,7 +11,7 @@ quote: "a research programme is degenerating if the successive theories do not d
 applies_when: judging whether a long-running programme or belief system is still worth pursuing
 prescribes: check whether each revision predicts something new or merely patches old failures; drop it if only the latter
 evidence: none
-because: [epistemology.tenets.research-programmes]
+because: [foundation.research-programmes]
 uses: []
 axes: []
 routes: []

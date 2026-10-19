@@ -11,7 +11,7 @@ quote: "a universal statement is falsified by a single genuine counter-instance"
 applies_when: weighing evidence for or against a general law
 prescribes: treat one solid counterexample as decisive against the universal claim, however many confirmations pile up
 evidence: none
-because: [epistemology.tenets.test-by-refutation]
+because: [foundation.test-by-refutation]
 uses: []
 axes: [confirm-vs-refute:refutation]
 routes: []

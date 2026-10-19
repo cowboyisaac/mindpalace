@@ -11,7 +11,7 @@ quote: "A wise man, therefore, proportions his belief to the evidence."
 applies_when: you are weighing a claim against the evidence for it
 prescribes: scale your confidence to the strength of the evidence, no more and no less
 evidence: asserted-observation
-because: [epistemology.tenets.proportion-belief-to-evidence]
+because: [foundation.bayes]
 uses: []
 axes: []
 routes: []

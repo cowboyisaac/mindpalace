@@ -8,7 +8,7 @@ grounding: native
 status: proposed
 kind: heuristic
 provenance: epistemology
-ref: Tenet 11
+ref: Tenet 6
 applies_when: your principles and your considered judgments about cases disagree
 prescribes: revise either principle or judgment in the light of argument, keep initial judgments as an anchor outside the system, and stop when they agree
 evidence: none

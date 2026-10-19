@@ -8,7 +8,7 @@ grounding: derived
 status: proposed
 kind: heuristic
 provenance: epistemology
-ref: Tenet 6
+ref: Tenet 3
 applies_when: you want a belief settled and not just comfortable
 prescribes: treat doubt as the starting point of inquiry, aim only at settled opinion, and choose a method whose result does not depend on what you wish
 evidence: none

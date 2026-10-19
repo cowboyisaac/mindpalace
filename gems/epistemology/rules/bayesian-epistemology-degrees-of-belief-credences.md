@@ -11,7 +11,7 @@ quote: "The idea that beliefs can come in different strengths is a central idea 
 applies_when: you are tempted to treat belief as all-or-nothing
 prescribes: represent confidence as degrees and keep track of how strongly you hold each belief
 evidence: none
-because: [epistemology.tenets.proportion-belief-to-evidence]
+because: [foundation.bayes]
 uses: []
 axes: []
 routes: []

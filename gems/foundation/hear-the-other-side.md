@@ -1,14 +1,13 @@
 ---
-id: epistemology.tenets.hear-the-other-side
+id: foundation.hear-the-other-side
 title: "You do not understand your view until you have heard the best case against it"
 name: "Hear the other side"
 plain: You do not understand your own view until you have heard the best case against it.
-layer: tenet
-grounding: derived
+layer: foundation
 status: proposed
 kind: heuristic
-provenance: epistemology
-ref: Tenet 8
+provenance: mine
+ref: Hear the other side
 applies_when: you hold a view others contest
 prescribes: seek out the strongest opposing arguments, from people who hold them, and keep your opinion open to contradiction
 evidence: none
@@ -16,6 +15,11 @@ because: [foundation.bayes, foundation.decision]
 uses: []
 axes: []
 routes: []
+readings:
+  - Mill, On Liberty: let it be challenged freely first; only then is acting on it justified
+  - Mill, On Liberty: seek out people who disagree and listen to their accounts
+  - Mill, On Liberty: learn the opposing case well enough to answer it
+  - Mill, On Liberty: keep testing it in discussion, or it becomes a rote prejudice you cannot defend
 claims:
 falsifier: People who study the strongest opposing case hold no more accurate beliefs than those who do not.
 created: 2026-10-19

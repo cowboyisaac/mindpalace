@@ -3,7 +3,7 @@ id: epi.P2
 class: incomplete
 confidence: 0.6
 status: applied
-gems: [epistemology.tenets.underdetermination]
+gems: [foundation.underdetermination]
 steelman: More fields cost the owner effort per gem; a single falsifier may be enough for most principles.
 routing_rule: Add two optional lists to gems: `assumes:` (auxiliary assumptions the falsifying test needs) and `undercutters:` (what would show the evidence unreliable without contradicting the claim). Have `check` warn on a falsifier with no stated assumptions for empirical claims.
 ---

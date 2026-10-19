@@ -11,7 +11,7 @@ quote: "what really matters is how new evidence E ought to change one’s creden
 applies_when: evaluating whether a piece of evidence supports a hypothesis
 prescribes: ask how much it should raise or lower your confidence in the hypothesis rather than whether it merely fits
 evidence: none
-because: [epistemology.tenets.proportion-belief-to-evidence]
+because: [foundation.bayes]
 uses: []
 axes: [confirm-vs-refute:confirmation]
 routes: []

@@ -8,7 +8,7 @@ grounding: native
 status: proposed
 kind: heuristic
 provenance: epistemology
-ref: Tenet 7
+ref: Tenet 4
 applies_when: you are unsure what a claim really asserts
 prescribes: ask what conceivable practical effects the claim has; if there is no possible difference, treat the distinction as empty
 evidence: none

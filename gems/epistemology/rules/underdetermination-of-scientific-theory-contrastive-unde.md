@@ -11,7 +11,7 @@ quote: "there might well be other theories that are also well confirmed by that 
 applies_when: you think your theory is the only one the evidence supports
 prescribes: search for rival theories equally supported by the same evidence before claiming yours is established
 evidence: none
-because: [epistemology.tenets.underdetermination]
+because: [foundation.underdetermination]
 uses: []
 axes: []
 routes: []

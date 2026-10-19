@@ -3,7 +3,7 @@ id: epi.P3
 class: incomplete
 confidence: 0.55
 status: applied
-gems: [epistemology.tenets.proportion-belief-to-evidence]
+gems: [foundation.bayes]
 steelman: Numbers on principles can be false precision; a gem with `credence: 0.7` that was never updated by anything would mislead.
 routing_rule: Add an optional `credence:` with a date and a basis, changed only by a logged event (a finding, a ledger outcome, a clash resolved), and have the explorer show the history. Accept a gem only by a stated credence threshold plus a named kind of evidence that would reopen it.
 ---

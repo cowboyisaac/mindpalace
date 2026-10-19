@@ -11,7 +11,7 @@ quote: "we must balance the opposite experiments, where they are opposite, and d
 applies_when: you have evidence pointing both ways
 prescribes: net the opposing evidence against each other and hold only the belief the remainder supports
 evidence: asserted-observation
-because: [epistemology.tenets.proportion-belief-to-evidence]
+because: [foundation.bayes]
 uses: []
 axes: []
 routes: []

@@ -11,7 +11,7 @@ quote: "we have a defeasible but presumptive right to believe what people tell u
 applies_when: most everyday reports from others, with no sign of trouble
 prescribes: accept them by default, while staying ready to withdraw that trust
 evidence: none
-because: [epistemology.tenets.testimony-trust]
+because: [foundation.testimony-trust]
 uses: []
 axes: [trust-vs-verify:trust]
 routes: []

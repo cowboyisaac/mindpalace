@@ -11,7 +11,7 @@ quote: "Reductionists maintain that in order to acquire testimonial justificatio
 applies_when: deciding whether to accept what someone tells you
 prescribes: require positive grounds for the speaker's reliability before treating their word as justified
 evidence: none
-because: [epistemology.tenets.testimony-trust]
+because: [foundation.testimony-trust]
 uses: []
 axes: [trust-vs-verify:verify]
 routes: []

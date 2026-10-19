@@ -11,7 +11,7 @@ quote: "Duhem drew the quite general conclusion that our response to the experim
 applies_when: a prediction fails and you must decide what to blame
 prescribes: recall that hypotheses are tested only together with auxiliary assumptions, so failure does not say which part is wrong
 evidence: none
-because: [epistemology.tenets.underdetermination]
+because: [foundation.underdetermination]
 uses: []
 axes: []
 routes: []

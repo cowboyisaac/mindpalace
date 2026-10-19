@@ -3,7 +3,7 @@ id: epi.P7
 class: incomplete
 confidence: 0.7
 status: applied
-gems: [epistemology.tenets.testimony-trust]
+gems: [foundation.testimony-trust]
 steelman: The ref line already says 'SEP', so a reader is not misled if they look.
 routing_rule: Add `source_kind: primary | transcript | secondary` per source in `gems/schools.txt` or per rule, show it in the badge ('Author's words' versus 'A summary of the author'), and make `tools/letter.py` quote only primary or transcript sources as the author's own words.
 ---

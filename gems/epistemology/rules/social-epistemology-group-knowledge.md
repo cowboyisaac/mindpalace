@@ -11,7 +11,7 @@ quote: "It is also concerned with the pursuit of truth by groups, or collective 
 applies_when: a team, committee or institution has to form beliefs
 prescribes: treat the group as a knower in its own right and ask how it should aggregate and justify its views
 evidence: none
-because: [epistemology.tenets.testimony-trust]
+because: [foundation.testimony-trust]
 uses: []
 axes: []
 routes: []
