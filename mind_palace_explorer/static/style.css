@@ -388,3 +388,11 @@ label.pick small { color: var(--muted); }
 
 .doubt { margin: 6px 0 8px; padding: 6px 10px; border-left: 4px solid var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); border-radius: 6px; font-size: 13px; }
 .doubt-pill { cursor: help; }
+
+.situations { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.situations li > button { all: unset; box-sizing: border-box; display: grid; gap: 4px; width: 100%; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.situations li > button:hover { border-color: var(--accent); }
+.situations small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.situations .q { color: var(--muted); font-style: italic; }
+.situations .q small { display: inline; text-transform: none; letter-spacing: 0; font-style: normal; }
+.situations li > button > .pill { justify-self: start; }

@@ -13,7 +13,7 @@ prescribes: weigh the size and pull of the market above team and product polish
 evidence: asserted-observation
 because: [a16z.tenets.market-first]
 uses: []
-axes: [market-vs-people:market]
+axes: []
 routes: []
 claims:
 falsifier:

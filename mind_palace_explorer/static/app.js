@@ -623,7 +623,7 @@ function axisBlock(row, opts) {
 /* ---------- views ---------- */
 const VIEWS_FOR = ctx => ctx === 'me' ? [['me', 'My principles'], ['graph', 'Map']]
   : PSEUDO.includes(ctx) ? []
-  : [['tenets', 'Tenets'], ['outline', 'Rules'], ['tensions', 'Tensions'], ['findings', 'Findings'], ['graph', 'Map']];
+  : [['tenets', 'Tenets'], ['outline', 'Rules'], ...(S.data && S.data.axes.length ? [['tensions', 'Situations']] : []), ...(S.data && S.data.findings.length ? [['findings', 'Findings']] : []), ['graph', 'Map']];
 const ALL_VIEWS = ['graph', 'me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search', 'about', 'review', 'decisions'];
 const defaultView = ctx => ctx === 'review' ? 'review' : ctx === 'decisions' ? 'decisions' : ctx === 'about' ? 'about' : ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : ctx === 'search' ? 'search' : 'tenets';
 
@@ -1218,11 +1218,20 @@ function renderAdd() {
     <p class="sub">The explorer refreshes on its own. Quotes are checked against the school's local source text if you list one in <code>gems/schools.txt</code>.</p></div>`;
 }
 
+function situationBlock(row) {
+  const ids = [...new Set([...row.poles.flatMap(p => row.by_pole[p]), ...row.routers])].filter(id => S.byId.has(id) && !S.byId.get(id).ghost);
+  const pairsHere = S.pairs.map((p, i) => [p, i]).filter(([p]) => p.axes.some(a => a.name === row.name));
+  const q = S.q;
+  const hit = !q || ids.some(i => S.byId.get(i).search.includes(q));
+  const line = id => { const g = S.byId.get(id).g; return `<li><button data-gem="${esc(id)}"><span class="when"><small>Situation</small>${esc(g.applies_when)}</span><span class="do"><small>What to do</small><b>${esc(g.prescribes)}</b></span><span class="q">\u201c${esc(g.quote)}\u201d <small>${esc(g.ref)}${g.page ? ' · p.' + esc(g.page) : ''}</small></span> ${doubtPill(g.doubt)}</button></li>`; };
+  return `<section class="axisrow ${hit ? '' : 'dim'}"><div class="axishead"><h3>${esc(row.question || axisName(row))}</h3></div>
+    <ul class="situations">${ids.map(line).join('')}</ul>
+    ${pairsHere.length ? `<h4>Recorded ${pairsHere.every(([p]) => isTension(p)) ? 'tension to weigh' : 'clash'}</h4>${pairsHere.map(([, i]) => pairCardHtml(i, row.name)).join('')}` : ''}</section>`;
+}
 function renderTensions() {
   const root = $('#view-tensions'), d = S.data;
-  if (!d.axes.length) { root.innerHTML = '<div class="empty">No questions are defined for this school yet. Add them to its axes.txt, then record a clash or a tension to weigh between two passages that answer one differently.</div>'; return; }
-  root.innerHTML = '<h2 class="pageh">Tensions</h2><p class="sub">Each block is one question the source answers in different ways. A <b>clash</b> is a pair of passages that cannot both be followed; a <b>tension to weigh</b> is a pair that can both be followed but pull different ways. Read the two quotes in each, decide whether the label is right, then whether the text offers a way to choose.</p>' +
-    d.axes.map(r => axisBlock(r)).join('');
+  root.innerHTML = '<h2 class="pageh">Situations</h2><p class="sub">What the source says to do in each situation. Every line is one passage: when it applies, what it says to do, and the author\u2019s words. A clash or a tension to weigh appears only when one has been recorded with a concrete case where both passages apply at once.</p>' +
+    d.axes.map(situationBlock).join('');
 }
 
 function renderRulesByTenet() {
@@ -1317,7 +1326,7 @@ function overviewHtml() {
     <h4>Check these first</h4><p class="sub">Foundations other gems rest on. If one is wrong, everything that relies on it is shaky.</p>
     <ul class="list">${found.map(item).join('') || '<li class="sub">No dependencies recorded yet.</li>'}</ul>
     ${ghosts.length ? `<h4>Referenced but not written yet</h4><ul class="list">${ghosts.map(item).join('')}</ul>` : ''}
-    <h4>Tensions</h4><ul class="list">${d.axes.map(a => `<li><button data-lens="${esc(a.name)}">${esc(a.question || axisName(a))} <small>${esc(plainStatus(a).text)}</small></button></li>`).join('')}</ul>
+    ${d.axes.length ? `<h4>Situations</h4><ul class="list">${d.axes.map(a => `<li><button data-view="tensions">${esc(a.question || axisName(a))}</button></li>`).join('')}</ul>` : ''}
     <h4>Open findings</h4><ul class="list">${d.findings.filter(f => f.status === 'open').map(findingLine).join('') || '<li class="sub">None</li>'}</ul>
     <h4>Gaps</h4><p>${noFals} of ${d.gems.length} gems state nothing that could prove them wrong.<br>${noEv} of ${d.gems.length} cite no evidence at all.</p>
     <h4>Structural checks</h4>${d.problems.errors.length ? `<div class="warnbox">${d.problems.errors.map(esc).join('<br>')}</div>` : '<p>' + pill('no errors', 'good') + '</p>'}`;

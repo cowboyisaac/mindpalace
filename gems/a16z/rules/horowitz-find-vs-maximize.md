@@ -2,7 +2,6 @@
 id: a16z.rules.horowitz-find-vs-maximize
 title: "Separate the skill of finding a new opportunity from the skill of exploiting it"
 status: proposed
-doubt: 0.60 :: Tagged as taking the people side. It is about which kind of CEO finds or exploits a product cycle, not what makes a startup win.
 kind: empirical-claim
 provenance: a16z
 ref: Horowitz, Why We Prefer Founding CEOs
@@ -14,7 +13,7 @@ prescribes: separate the skill of finding a new opportunity from the skill of ex
 evidence: asserted-observation
 because: [a16z.tenets.founder-led-invention]
 uses: []
-axes: [market-vs-people:people]
+axes: []
 routes: []
 claims:
 falsifier:

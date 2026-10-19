@@ -24,6 +24,19 @@ The class: relations a model asserted and nobody independently checked. `gems.py
 
 I kept the two routed pairs because the reader scored them only 0.60 to 0.65 and the new `weighs:` field needed instances. That is the failure: keeping a borderline instance to justify a surface. The guard test (are the two `applies_when` guards disjoint?) would have removed both. The owner then chose how to treat borderline items: keep them, flagged. 18 items the readers scored below 0.7 (10 tenet derivations, 5 rule filings, 3 axis tags) now carry a `doubt: <confidence> :: <why>` line, are shown as unsure in the explorer and listed first in the Review tab, and my confidence is logged with each review verdict and scored against the owner's. Changes: the clash test now starts with that guard check; every `opposes:` and `weighs:` reason must start with `Case:` and name one concrete situation where both passages apply at once (`gems.py check` enforces the form, the independent reader tests the case); an unmarked borderline pair is not allowed; and the briefing for an independent reader is written down in the authoring skill. Rubric version 3.
 
+## The Tensions tab, a surface-level miss (same day)
+
+The owner read the Tensions tab and found nothing actionable. Reading it as a user, every card said "No clash or tension to weigh has been recorded" under a tab called Tensions, the Findings tab read "No findings match" in every school, and the intro described clashes that no longer existed. An independent reader tested the seven axes against the owner's criterion (a real tension needs a conflict case, a case where both are right, and what decides): none passed cleanly, 3 were decision tables, 1 was not an opposition (market vs people, removed), and 3 were weak at 0.5 to 0.7. The same reader wrote usable guidance for every axis once the passages were organized by situation.
+
+Classes of problem found:
+1. **Husk after deletion.** I removed the content (clashes, findings) and swept the wording, but not the purpose of the surfaces built for it.
+2. **Organized by my schema, not the reader's situation.** Axes and poles are my taxonomy; a reader arrives with a situation.
+3. **Opposition assumed, not shown.** Poles imply rivals; the sources mostly give a conditional policy or a procedure.
+4. **Status text about my own records** ("the text gives a rule; not yet tested") instead of insight.
+5. **Supply-driven surfaces.** The tab existed because the data model had fields for it, with no stated job and no test that it delivered one.
+
+Changes: the tab is now Situations (each question with when it applies, what to do and the author's words), the Tensions status noise is gone, tabs with nothing to show are hidden, the market-vs-people axis is removed, and AGENTS.md says every surface states a job and that a real tension needs the three-part test. Not yet audited for job: the Map.
+
 ## What still rests on one reader
 
 Every verdict above is one independent reader, and strict testing can over-reject. The lowest-confidence calls (several derivations at 0.5 to 0.65, three clashes at 0.70 or below) deserve the owner's own read. The re-grounded and re-parented tenet notes are transcribed from the readers' statements and are drafts.

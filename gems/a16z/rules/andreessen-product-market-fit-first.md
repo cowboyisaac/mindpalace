@@ -13,7 +13,7 @@ prescribes: subordinate everything else to reaching product/market fit first
 evidence: asserted-observation
 because: [a16z.tenets.market-first]
 uses: []
-axes: [market-vs-people:market]
+axes: []
 routes: []
 claims:
 falsifier:
