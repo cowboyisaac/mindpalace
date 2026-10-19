@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit tooling for mind gems: small, composable, dependency-explicit records.
 
-Commands: check, tensions, deps, roots, gaps, summary, context. Stdlib only.
+Commands: check, tensions, clashes, deps, roots, gaps, summary, context. Stdlib only.
 """
 from __future__ import annotations
 
@@ -10,15 +10,19 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import outline as OL  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-LIST_KEYS = {"because", "uses", "axes", "routes", "claims", "gems"}
+LIST_KEYS = {"because", "uses", "axes", "routes", "claims", "gems", "opposes", "readings"}
 STATUS = {"proposed", "accepted", "superseded"}
 KIND = {"invariant", "heuristic", "procedure", "empirical-claim", "definition", "value"}
 LEVEL = {"top", "mid", "sub"}
-EVIDENCE = {"none", "analogy", "anecdote", "asserted-observation", "data"}
+EVIDENCE = {"none", "analogy", "anecdote", "asserted-observation", "data", "proof"}
+LAYER = {"universal", "core", "rule"}
 FALSIFIER_REQUIRED = {"invariant", "heuristic", "empirical-claim"}
-REQUIRED = ["id", "title", "status", "kind", "provenance", "level", "ref", "page",
-            "quote", "applies_when", "prescribes", "evidence", "created"]
+REQUIRED = ["id", "title", "status", "kind", "provenance", "ref", "applies_when", "prescribes", "evidence", "created"]
+REQUIRED_RULE = ["level", "page", "quote"]
 MAX_QUOTE_WORDS = 25
 FINDING_CLASSES = {"contradiction", "unrouted-tension", "unfalsifiable", "circular",
                    "scope-mismatch", "unverified-claim", "routed"}
@@ -82,9 +86,58 @@ def load_axes(path: Path) -> dict:
         if not line or line.startswith("#"):
             continue
         name, _, rest = line.partition(":")
+        rest, _, _question = rest.partition("::")
         poles = [x.strip() for x in rest.split("|")]
         axes[name.strip()] = poles
     return axes
+
+
+def axes_files(root: Path) -> list:
+    return sorted((root / "gems").rglob("axes.txt"))
+
+
+def load_all_axes(root: Path) -> dict:
+    out = {}
+    for f in axes_files(root):
+        out.update(load_axes(f))
+    return out
+
+
+def load_all_questions(root: Path) -> dict:
+    out = {}
+    for f in axes_files(root):
+        out.update(load_axis_questions(f))
+    return out
+
+
+def school_of(gem_id: str) -> str:
+    return gem_id.split(".")[0]
+
+
+def load_schools(root: Path) -> dict:
+    """gems/schools.txt: id | name | one-line description. 'universal' is always present."""
+    out = {"universal": {"id": "universal", "name": "Universal roots", "about": "Principles every school rests on."}}
+    f = root / "gems" / "schools.txt"
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#"):
+                sid, name, about = ([x.strip() for x in line.split("|")] + ["", ""])[:3]
+                out[sid] = {"id": sid, "name": name, "about": about}
+    return out
+
+
+def load_axis_questions(path: Path) -> dict:
+    """Plain-language question per axis: the text after '::' on its line in axes.txt."""
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, _, rest = line.partition(":")
+        _, _, question = rest.partition("::")
+        out[name.strip()] = question.strip()
+    return out
 
 
 def load_gems(root: Path) -> tuple:
@@ -126,15 +179,92 @@ def dep_edges(gems: dict) -> dict:
             for i, g in gems.items()}
 
 
-def cmd_check(root: Path, source: Path = None) -> int:
+def load_findings(root: Path) -> tuple:
+    out, errors = [], []
+    for p in sorted((root / "audits").rglob("findings/*.md")):
+        try:
+            fm, body = parse_text(p.read_text(encoding="utf-8"))
+        except ValueError as e:
+            errors.append("%s: %s" % (p, e))
+            continue
+        fm["_path"], fm["_body"] = p, body
+        out.append(fm)
+    return out, errors
+
+
+def clash_pairs(gems: dict, axes: dict) -> tuple:
+    """Authored `opposes: [id: reason]` links. Each pair must sit on opposite poles of a shared axis."""
+    pairs, errors, seen = [], [], set()
+    for i, g in gems.items():
+        for item in g.get("opposes", []):
+            target, _, reason = item.partition(": ")
+            target, reason = target.strip(), reason.strip()
+            if target not in gems:
+                errors.append("%s: opposes unknown gem %s" % (i, target))
+                continue
+            if not reason:
+                errors.append("%s: opposes %s without a reason" % (i, target))
+                continue
+            key = frozenset((i, target))
+            if key in seen:
+                continue
+            seen.add(key)
+            shared = []
+            for name, poles in axes.items():
+                if len(poles) < 2:
+                    continue
+                mine = {t.partition(":")[2] for t in g.get("axes", []) if t.partition(":")[0] == name}
+                theirs = {t.partition(":")[2] for t in gems[target].get("axes", []) if t.partition(":")[0] == name}
+                if poles[0] in mine and poles[1] in theirs:
+                    shared.append({"name": name, "left": i, "right": target})
+                elif poles[1] in mine and poles[0] in theirs:
+                    shared.append({"name": name, "left": target, "right": i})
+            if not shared:
+                errors.append("%s: opposes %s but they sit on opposite poles of no shared axis" % (i, target))
+                continue
+            pairs.append({"a": i, "b": target, "reason": reason, "axes": shared})
+    return pairs, errors
+
+
+def axis_table(gems: dict, axes: dict, questions: dict = None) -> list:
+    rows = []
+    for name, poles in axes.items():
+        by_pole = {p: [] for p in poles}
+        for i, g in gems.items():
+            for t in g.get("axes", []):
+                n, _, pole = t.partition(":")
+                if n == name and pole in by_pole:
+                    by_pole[pole].append(i)
+        routers = [i for i, g in gems.items() if name in g.get("routes", [])]
+        present = [p for p in poles if by_pole[p]]
+        status = "one-sided" if len(present) < 2 else ("routed-by-text" if routers else "NO ROUTER")
+        rows.append({"name": name, "poles": poles, "by_pole": by_pole, "routers": routers, "status": status,
+                     "question": (questions or {}).get(name, "")})
+    return rows
+
+
+def check_problems(root: Path, source: Path = None) -> tuple:
     gems, errors = load_gems(root)
     warnings = []
-    axes = load_axes(root / "gems" / "axes.txt")
+    axes = load_all_axes(root)
+    schools = load_schools(root)
     for i, g in gems.items():
         p = g["_path"]
-        for f in REQUIRED:
+        layer = g.get("layer") or "rule"
+        if layer not in LAYER:
+            errors.append("%s: bad layer %r" % (i, layer))
+        for f in REQUIRED + (REQUIRED_RULE if layer == "rule" else []):
             if not g.get(f):
                 errors.append("%s: missing %s" % (i, f))
+        if school_of(i) not in schools:
+            errors.append("%s: school %r not listed in gems/schools.txt" % (i, school_of(i)))
+        if g.get("layer") == "universal" and school_of(i) != "universal":
+            errors.append("%s: universal layer must live under gems/universal" % i)
+        for d in g.get("because", []) + g.get("uses", []):
+            if school_of(i) == "universal" and d in gems and school_of(d) != "universal":
+                errors.append("%s: universal gem may not rely on school gem %s" % (i, d))
+            elif d in gems and school_of(d) not in ("universal", school_of(i)):
+                errors.append("%s: relies on %s from another school; route it through a universal gem" % (i, d))
         derived = ".".join(p.relative_to(root / "gems").with_suffix("").parts)
         if g.get("id") != derived:
             errors.append("%s: id does not match path (%s)" % (i, derived))
@@ -163,59 +293,65 @@ def cmd_check(root: Path, source: Path = None) -> int:
             warnings.append("%s: claims without falsifier" % i)
     for cyc in find_cycles(dep_edges(gems)):
         errors.append("dependency cycle: " + " -> ".join(cyc))
+    errors.extend(clash_pairs(gems, axes)[1])
+    for pf in sorted((root / "gems").rglob("placement.txt")):
+        school = pf.parent.name
+        index = {i["ref"]: i for i in OL.load_index(root / "outline" / (school + ".txt"))}
+        cores = {i for i, g in gems.items() if g.get("layer") == "core"}
+        for ref, pl in OL.load_placements(pf).items():
+            if ref not in index:
+                errors.append("%s: placement for unknown outline ref %s" % (pf.name, ref))
+            for c in (pl["primary"], pl["secondary"]):
+                if c and "%s.core.%s" % (school, c) not in cores:
+                    errors.append("%s: %s placed under unknown core %s" % (pf.name, ref, c))
 
-    for p in sorted((root / "audits").rglob("findings/*.md")):
-        try:
-            fm, _ = parse_text(p.read_text(encoding="utf-8"))
-        except ValueError as e:
-            errors.append("%s: %s" % (p, e))
-            continue
+    findings, ferrors = load_findings(root)
+    errors.extend(ferrors)
+    for fm in findings:
+        name = fm["_path"].name
         if fm.get("class") not in FINDING_CLASSES:
-            errors.append("%s: bad class %r" % (p.name, fm.get("class")))
+            errors.append("%s: bad class %r" % (name, fm.get("class")))
         for f in ("id", "class", "confidence", "status", "gems", "steelman", "routing_rule"):
             if not fm.get(f):
-                errors.append("%s: missing %s" % (p.name, f))
+                errors.append("%s: missing %s" % (name, f))
         for gid in fm.get("gems", []):
             if gid not in gems:
-                errors.append("%s: unknown gem %s" % (p.name, gid))
+                errors.append("%s: unknown gem %s" % (name, gid))
 
     if source is not None:
         pages = [norm(pg) for pg in source.read_text(encoding="utf-8").split("\f")]
         for i, g in gems.items():
             q = norm(g.get("quote", ""))
-            found = [n + 1 for n, pg in enumerate(pages) if q and q in pg]
+            if not q:
+                continue
+            found = [n + 1 for n, pg in enumerate(pages) if q in pg]
             if not found:
                 errors.append("%s: quote not found in source" % i)
             elif str(g.get("page")) not in [str(n) for n in found]:
                 errors.append("%s: page %s but quote is on page %s" % (i, g.get("page"), found[0]))
 
+    return errors, warnings, len(gems)
+
+
+def cmd_check(root: Path, source: Path = None) -> int:
+    errors, warnings, n = check_problems(root, source)
     for w in warnings:
         print("warn:  " + w)
     for e in errors:
         print("ERROR: " + e)
-    print("%d gems, %d errors, %d warnings%s" % (len(gems), len(errors), len(warnings),
+    print("%d gems, %d errors, %d warnings%s" % (n, len(errors), len(warnings),
           ", quotes verified against source" if source else ""))
     return 1 if errors else 0
 
 
 def cmd_tensions(root: Path) -> int:
     gems, _ = load_gems(root)
-    axes = load_axes(root / "gems" / "axes.txt")
-    for name, poles in axes.items():
-        by_pole = {p: [] for p in poles}
-        for i, g in gems.items():
-            for t in g.get("axes", []):
-                n, _, pole = t.partition(":")
-                if n == name:
-                    by_pole[pole].append(i)
-        present = [p for p in poles if by_pole[p]]
-        routers = [i for i, g in gems.items() if name in g.get("routes", [])]
-        status = "one-sided" if len(present) < 2 else ("routed-by-text" if routers else "NO ROUTER")
-        print("%s  [%s]" % (name, status))
-        for p in poles:
-            print("   %-12s %s" % (p, ", ".join(s.replace("dalio.work.", "") for s in by_pole[p]) or "-"))
-        if routers:
-            print("   routers      " + ", ".join(s.replace("dalio.work.", "") for s in routers))
+    for row in axis_table(gems, load_all_axes(root)):
+        print("%s  [%s]" % (row["name"], row["status"]))
+        for p in row["poles"]:
+            print("   %-12s %s" % (p, ", ".join(s.replace("dalio.work.", "") for s in row["by_pole"][p]) or "-"))
+        if row["routers"]:
+            print("   routers      " + ", ".join(s.replace("dalio.work.", "") for s in row["routers"]))
     return 0
 
 
@@ -279,6 +415,40 @@ def cmd_summary(root: Path) -> int:
     return 0
 
 
+def cmd_clashes(root: Path) -> int:
+    gems, _ = load_gems(root)
+    pairs, errors = clash_pairs(gems, load_all_axes(root))
+    for p in pairs:
+        print("%s  vs  %s   [%s]" % (p["a"].replace("dalio.work.", ""), p["b"].replace("dalio.work.", ""),
+                                     ", ".join(a["name"] for a in p["axes"])))
+        print("    " + p["reason"])
+    for e in errors:
+        print("ERROR: " + e)
+    print("%d clashes" % len(pairs))
+    return 1 if errors else 0
+
+
+def cmd_coverage(root: Path) -> int:
+    from collections import Counter
+    gems, _ = load_gems(root)
+    for pf in sorted((root / "gems").rglob("placement.txt")):
+        school = pf.parent.name
+        index = OL.load_index(root / "outline" / (school + ".txt"))
+        pls = OL.load_placements(pf)
+        want = [i for i in index if i["level"] in ("top", "mid")]
+        placed = [i for i in want if pls.get(i["ref"], {}).get("primary")]
+        print("%s: %d of %d top and mid-level principles placed under a core" % (school, len(placed), len(want)))
+        print("agreement among judges: " + ", ".join("%s=%d" % kv for kv in sorted(Counter(pls[i["ref"]]["agreement"] for i in want if i["ref"] in pls).items(), reverse=True)))
+        per = Counter(pls[i["ref"]]["primary"] for i in want if pls.get(i["ref"], {}).get("primary") and i["level"] == "mid")
+        for c, n in per.most_common():
+            print("  %3d mid-level  %s" % (n, c))
+        for i in want:
+            pl = pls.get(i["ref"])
+            if not pl or not pl["primary"]:
+                print("  unplaced: %s  (judges named: %s)" % (i["ref"], ", ".join(pl["candidates"]) if pl else "-"))
+    return 0
+
+
 def cmd_context(root: Path) -> int:
     """Gem-only rule set (no source notes, no findings) for divergence tests."""
     gems, _ = load_gems(root)
@@ -304,13 +474,15 @@ def main(argv=None) -> int:
     sub.add_parser("gaps")
     sub.add_parser("summary")
     sub.add_parser("context")
+    sub.add_parser("clashes")
+    sub.add_parser("coverage")
     a = ap.parse_args(argv)
     if a.cmd == "check":
         return cmd_check(a.root, a.source)
     if a.cmd == "deps":
         return cmd_deps(a.root, a.gem_id)
     return {"tensions": cmd_tensions, "roots": cmd_roots, "gaps": cmd_gaps,
-            "summary": cmd_summary, "context": cmd_context}[a.cmd](a.root)
+            "summary": cmd_summary, "context": cmd_context, "clashes": cmd_clashes, "coverage": cmd_coverage}[a.cmd](a.root)
 
 
 if __name__ == "__main__":

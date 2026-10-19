@@ -1,10 +1,11 @@
-# axis-name: pole | pole
+# axis-name: pole | pole :: the question a human is really asking
 # An axis is a variable that two gems can push in opposite directions.
 # A gem that states a rule for choosing between poles lists the axis under `routes`.
-credentials-vs-reasoning: credentials | reasoning
-deference-vs-independence: defer | independent
-authority-vs-aggregation: authority | aggregation
-debate-vs-decide: debate | decide
-inclusion-vs-efficiency: inclusive | efficient
-voice-vs-restraint: voice | restraint
-self-vs-system: self | system
+credentials-vs-reasoning: credentials | reasoning :: Whose view should win: the person with the track record, or the person with the better argument?
+deference-vs-independence: defer | independent :: When you disagree with someone more believable, do you defer or keep thinking for yourself?
+authority-vs-aggregation: authority | aggregation :: When people disagree, who decides: the person responsible, or the believability-weighted vote?
+debate-vs-decide: debate | decide :: When do you keep debating, and when do you stop and act?
+inclusion-vs-efficiency: inclusive | efficient :: Who belongs in the conversation: everyone affected, or only the people needed to get the answer?
+voice-vs-restraint: voice | restraint :: Should someone with little track record speak up, or hold back?
+self-vs-system: self | system :: Do you insist on being convinced, or accept the system's verdict when you did not get your way?
+stated-vs-measured: stated | measured :: Do you trust what people say about their own confidence, or only what their record shows?

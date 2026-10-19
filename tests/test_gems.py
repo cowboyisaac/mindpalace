@@ -23,7 +23,7 @@ because: [{because}]
 uses: []
 axes: [{axes}]
 routes: []
-claims:
+{opposes}claims:
 falsifier:
 created: 2026-10-18
 ---
@@ -36,13 +36,18 @@ def make_repo(specs, source=None):
     (d / "gems" / "t" / "a").mkdir(parents=True)
     (d / "audits").mkdir()
     (d / "gems" / "axes.txt").write_text("x-vs-y: x | y\n")
+    (d / "gems" / "schools.txt").write_text("t | Test school | for tests\n")
     for n, kw in specs.items():
-        args = dict(kind="procedure", page=1, quote="hello world", because="", axes="")
+        args = dict(kind="procedure", page=1, quote="hello world", because="", axes="", opposes="")
         args.update(kw)
         (d / "gems" / "t" / "a" / (n + ".md")).write_text(GEM.format(n=n, **args))
     if source is not None:
         (d / "src.txt").write_text(source)
     return d
+
+
+def _gems_and_axes(d):
+    return gems.load_gems(d)[0], gems.load_axes(d / "gems" / "axes.txt")
 
 
 class Tests(unittest.TestCase):
@@ -82,6 +87,39 @@ class Tests(unittest.TestCase):
 
     def test_long_quote_fails(self):
         d = make_repo({"1": {"quote": " ".join(["w"] * 30)}})
+        self.assertEqual(gems.cmd_check(d), 1)
+
+    def test_clash_on_shared_axis_is_valid_and_oriented(self):
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: they pull apart\n"}, "2": {"axes": "x-vs-y:y"}})
+        self.assertEqual(gems.cmd_check(d), 0)
+        pairs, errors = gems.clash_pairs(*_gems_and_axes(d))
+        self.assertEqual(errors, [])
+        self.assertEqual(pairs[0]["axes"], [{"name": "x-vs-y", "left": "t.a.1", "right": "t.a.2"}])
+
+    def test_clash_on_same_pole_fails(self):
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: nope\n"}, "2": {"axes": "x-vs-y:x"}})
+        self.assertEqual(gems.cmd_check(d), 1)
+
+    def test_clash_with_unknown_gem_fails(self):
+        d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.99: nope\n"}})
+        self.assertEqual(gems.cmd_check(d), 1)
+
+    def test_axis_question_is_read_after_double_colon(self):
+        d = make_repo({"1": {}})
+        (d / "gems" / "axes.txt").write_text("x-vs-y: x | y :: Which one: x or y?\n")
+        self.assertEqual(gems.load_axes(d / "gems" / "axes.txt"), {"x-vs-y": ["x", "y"]})
+        self.assertEqual(gems.load_axis_questions(d / "gems" / "axes.txt"), {"x-vs-y": "Which one: x or y?"})
+
+    def test_unlisted_school_fails(self):
+        d = make_repo({"1": {}})
+        (d / "gems" / "schools.txt").write_text("other | Other | x\n")
+        self.assertEqual(gems.cmd_check(d), 1)
+
+    def test_school_gem_may_not_rely_on_another_school(self):
+        d = make_repo({"1": {"because": "u.a.1"}})
+        (d / "gems" / "schools.txt").write_text("t | T | x\nu | U | x\n")
+        (d / "gems" / "u" / "a").mkdir(parents=True)
+        (d / "gems" / "u" / "a" / "1.md").write_text(GEM.format(n=1, kind="procedure", page=1, quote="hello world", because="", axes="", opposes="").replace("id: t.a.1", "id: u.a.1"))
         self.assertEqual(gems.cmd_check(d), 1)
 
     def test_pending_ref_is_warning_not_error(self):

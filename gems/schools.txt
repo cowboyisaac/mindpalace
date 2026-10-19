@@ -1,0 +1,2 @@
+# school id | name | what it is. Every school's gems live in gems/<id>/ and rest on gems/universal/.
+dalio | Ray Dalio, Principles | Radical truth, believability-weighted decisions, the 5-step loop. First school; treated as hypotheses to test.
