@@ -3,7 +3,7 @@ id: epi.P6
 class: incomplete
 confidence: 0.55
 status: applied
-gems: [epistemology.tenets.reflective-equilibrium]
+gems: [foundation.reflective-equilibrium]
 steelman: A formal revision log adds bureaucracy to something currently done by editing and git history.
 routing_rule: Add a `revises:` field for a superseding gem naming what it replaces and which was revised, principle or judgment, with a reason; add `gems.py history` to list supersessions. Git history is the audit trail, so the field only needs to point at it.
 ---

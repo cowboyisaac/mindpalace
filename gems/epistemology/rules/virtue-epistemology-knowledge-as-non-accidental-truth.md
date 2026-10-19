@@ -11,7 +11,7 @@ quote: "Many virtue epistemologists agree that, in very general terms, knowledge
 applies_when: asking what separates knowing from merely being right
 prescribes: require that the truth be non-accidental, a product of the believer's competence
 evidence: none
-because: [epistemology.tenets.knowledge-not-luck]
+because: [foundation.knowledge-not-luck]
 uses: []
 axes: []
 routes: []

@@ -25,6 +25,8 @@ description: Use when writing, reviewing or editing a gem, tenet, rule or founda
 
 ## The rubric
 
+Epistemology is the boundary on this rubric. Every criterion has a `rests_on` list naming the foundation principle that justifies it (for example Test by refutation justifies the falsifier rule, Pragmatic meaning justifies condition-and-action and plain wording). If a criterion seems wrong, argue from its principle or from reviewer evidence, never from taste, and propose the change as a draft. The mapping is the owner's to review.
+
 `tools/rubric.json` is the checklist: each criterion has a one-sentence why and a good and a bad example (real gems where possible). Read it rather than relying on this summary. Criteria marked `mechanical` are run by `gemlint.py`; those marked `judgment` need a reader, so check them yourself against the source before you finish.
 
 Three pairs to calibrate by:

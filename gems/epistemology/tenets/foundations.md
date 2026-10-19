@@ -8,7 +8,7 @@ grounding: native
 status: proposed
 kind: definition
 provenance: epistemology
-ref: Tenet 8
+ref: Tenet 3
 applies_when: you ask what a belief finally rests on
 prescribes: trace reasons down to basic beliefs that need no further belief to be justified, and allow no justification by inference from something unjustified
 evidence: none

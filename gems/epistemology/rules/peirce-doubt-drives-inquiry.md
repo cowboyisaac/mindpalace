@@ -11,7 +11,7 @@ quote: "The irritation of doubt causes a struggle to attain a state of belief. I
 applies_when: you wonder why or when to investigate at all
 prescribes: treat real doubt as the trigger for inquiry and inquire to settle it
 evidence: asserted-observation
-because: [epistemology.tenets.inquiry-method]
+because: [foundation.inquiry-method]
 uses: []
 axes: []
 routes: []

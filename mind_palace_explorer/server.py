@@ -156,10 +156,11 @@ def load_rubric(root: Path) -> dict:
     try:
         data = json.loads((root / "tools" / "rubric.json").read_text(encoding="utf-8"))
         if isinstance(data, dict) and isinstance(data.get("criteria"), list):
-            return {"version": int(data.get("version", 0)), "criteria": data["criteria"]}
+            mech = data.get("mechanisms")
+            return {"version": int(data.get("version", 0)), "criteria": data["criteria"], "mechanisms": mech if isinstance(mech, list) else []}
     except (OSError, ValueError, TypeError):
         pass
-    return {"version": 0, "criteria": []}
+    return {"version": 0, "criteria": [], "mechanisms": []}
 
 
 def lint_ids(gem: dict, gems: dict) -> list:

@@ -11,7 +11,7 @@ quote: "In short, the method of reflective equilibrium is the mutual adjustment 
 applies_when: your general principles and your judgments about particular cases conflict
 prescribes: revise whichever is less credible, going back and forth between them until they fit together
 evidence: none
-because: [epistemology.tenets.reflective-equilibrium]
+because: [foundation.reflective-equilibrium]
 uses: []
 axes: []
 routes: []

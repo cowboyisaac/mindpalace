@@ -11,7 +11,7 @@ quote: "there seem to be cases of justified true belief that still fall short of
 applies_when: someone has good reasons and a true belief but arrived there partly by accident
 prescribes: deny that justification plus truth guarantees knowledge and look for what else is required
 evidence: none
-because: [epistemology.tenets.knowledge-not-luck]
+because: [foundation.knowledge-not-luck]
 uses: []
 axes: []
 routes: []

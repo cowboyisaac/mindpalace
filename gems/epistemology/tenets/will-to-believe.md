@@ -8,7 +8,7 @@ grounding: native
 status: proposed
 kind: heuristic
 provenance: epistemology
-ref: Tenet 2
+ref: Tenet 1
 applies_when: you face a live, forced and momentous choice that evidence cannot settle
 prescribes: do not suspend belief indefinitely; let your needs decide, and do not accept a rule that would shut out a truth that was really there
 evidence: none

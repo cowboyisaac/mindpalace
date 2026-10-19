@@ -11,7 +11,7 @@ quote: "Consider what effects, that might conceivably have practical bearings, w
 applies_when: a concept or claim seems vague or disputed
 prescribes: ask what practical effects it would have; those effects are its whole meaning
 evidence: asserted-observation
-because: [epistemology.tenets.pragmatic-meaning]
+because: [foundation.pragmatic-meaning]
 uses: []
 axes: []
 routes: []

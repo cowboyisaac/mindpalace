@@ -24,7 +24,15 @@ readings:
   - SEP, Social Epistemology: study how its social structure helps or hinders reliable belief, not only individual reasoning
 claims:
 falsifier: Accepting testimony by default yields more false beliefs than requiring positive reasons, net of the cost of checking.
+assumes:
+  - Most testimony in the setting comes from sources that are mostly honest and competent
+  - Defeaters, when they exist, are noticeable to the person trusting
+  - The cost of checking is real and counts
+undercutters:
+  - Evidence that the source's incentives or the domain make false reports common
 created: 2026-10-19
 ---
 
 Credence in a report depends on the reliability of its source, which the foundation principle already says to weigh. The presumptive-right view sets the default; the reductionist view asks for positive reasons first. Draft: my derivation, not yet reviewed.
+
+Draft (2026-10-19): the assumptions and undercutters were drafted by claude as my reading; not yet checked by anyone else.

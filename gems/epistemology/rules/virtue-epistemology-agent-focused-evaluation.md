@@ -11,7 +11,7 @@ quote: "they view intellectual agents and communities as the primary focus of ep
 applies_when: assessing the quality of someone's thinking
 prescribes: evaluate the thinker and their intellectual character, not only the individual belief
 evidence: none
-because: [epistemology.tenets.knowledge-not-luck]
+because: [foundation.knowledge-not-luck]
 uses: []
 axes: []
 routes: []

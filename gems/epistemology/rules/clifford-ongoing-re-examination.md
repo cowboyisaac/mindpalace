@@ -11,7 +11,7 @@ quote: "Inquiry into the evidence of a doctrine is not to be made once for all, 
 applies_when: you consider an old belief already checked
 prescribes: reopen the question of evidence rather than treating it as closed forever
 evidence: asserted-observation
-because: [epistemology.tenets.evidence-duty]
+because: [foundation.evidence-duty]
 uses: []
 axes: [evidence-vs-will:evidence, protect-core-vs-reexamine:reexamine]
 routes: []

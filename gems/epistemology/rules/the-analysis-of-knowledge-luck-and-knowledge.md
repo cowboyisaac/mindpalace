@@ -11,7 +11,7 @@ quote: "even true beliefs that are justified can nevertheless be epistemically l
 applies_when: judging whether a well-supported true belief really counts as knowing
 prescribes: ask whether its truth is down to luck, since knowledge excludes that kind of luck
 evidence: none
-because: [epistemology.tenets.knowledge-not-luck]
+because: [foundation.knowledge-not-luck]
 uses: []
 axes: []
 routes: []

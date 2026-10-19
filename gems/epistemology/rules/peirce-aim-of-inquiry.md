@@ -11,7 +11,7 @@ quote: "the sole object of inquiry is the settlement of opinion"
 applies_when: you are clarifying what an investigation is for
 prescribes: aim at a settled, stable belief, and test whether that goal alone is what you want
 evidence: asserted-observation
-because: [epistemology.tenets.inquiry-method]
+because: [foundation.inquiry-method]
 uses: []
 axes: []
 routes: []

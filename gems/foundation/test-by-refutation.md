@@ -21,7 +21,15 @@ readings:
   - SEP, Karl Popper: demand that a theory forbid some observable outcome rather than seeking confirming instances
 claims:
 falsifier: Theories chosen by seeking refutation do no better in later tests than theories chosen by accumulated confirmation.
+assumes:
+  - A universal claim can be stated sharply enough that a counter-instance is recognisable
+  - An observation can be trusted enough to count against the claim
+  - Counter-instances are not routinely explained away by auxiliary assumptions
+undercutters:
+  - Evidence that most useful claims in the domain are statistical, so a single counter-instance does not refute them
 created: 2026-10-19
 ---
 
 A universal claim forbids some observation, so one genuine counter-instance sets its likelihood to zero and drives its probability to zero whatever the prior. That is the Bayesian reading of Popper's asymmetry. Popper's rejection of induction goes further than the foundation does; see the clash with the Bayesian tenet. Draft: my derivation, not yet reviewed.
+
+Draft (2026-10-19): the assumptions and undercutters were drafted by claude as my reading; not yet checked by anyone else.

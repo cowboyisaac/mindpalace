@@ -280,6 +280,11 @@ class WriteApiTests(unittest.TestCase):
         self.assertEqual(self.log(), [])
 
     # ----- ledger -----
+    def test_rubric_endpoint_data_keeps_mechanisms_and_rests_on(self):
+        r = server.load_rubric(Path(__file__).resolve().parent.parent)
+        self.assertTrue(r["mechanisms"])
+        self.assertTrue(all(c.get("rests_on") for c in r["criteria"]))
+
     def test_ledger_add_then_resolve_once(self):
         st, out, _ = self.call("POST", "/api/ledger/add", self.prediction(p="70%"))
         self.assertEqual(st, 200, out)

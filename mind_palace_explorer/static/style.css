@@ -371,3 +371,9 @@ label.pick small { color: var(--muted); }
 .gb small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
 @media (max-width: 700px) { .gb { grid-template-columns: 1fr; } }
 .gb small .chip { text-transform: none; letter-spacing: 0; font-size: 12px; text-align: left; }
+
+.eprows { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.eprow { display: grid; grid-template-columns: 190px 1fr; gap: 2px 14px; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.eprow .chip { justify-self: start; }
+.epgov { grid-column: 2; font-size: 13px; }
+@media (max-width: 700px) { .eprow { grid-template-columns: 1fr; } .epgov { grid-column: 1; } }

@@ -11,7 +11,7 @@ quote: "Initial judgments anchor reflective equilibrium to something outside its
 applies_when: worried that coherence-seeking floats free of reality
 prescribes: start from considered judgments about cases so the process has fixed points to answer to
 evidence: none
-because: [epistemology.tenets.reflective-equilibrium]
+because: [foundation.reflective-equilibrium]
 uses: []
 axes: []
 routes: []

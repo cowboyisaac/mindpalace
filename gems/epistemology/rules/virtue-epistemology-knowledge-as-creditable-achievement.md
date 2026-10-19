@@ -11,7 +11,7 @@ quote: "a very popular thesis in VE is that knowledge is a credit-worthy state o
 applies_when: crediting someone with knowledge
 prescribes: ask whether their own intellectual skill or virtue is what got them to the truth
 evidence: none
-because: [epistemology.tenets.knowledge-not-luck]
+because: [foundation.knowledge-not-luck]
 uses: []
 axes: []
 routes: []

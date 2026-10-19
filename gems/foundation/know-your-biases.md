@@ -23,7 +23,14 @@ readings:
   - Hume, An Enquiry Concerning Human Understanding: treat the thrill of the marvelous as a bias toward belief and discount it
 claims:
 falsifier: Knowing the named biases does not reduce your own error in the situations that trigger them.
+assumes:
+  - The named biases are real and show up in the situations where the principle is applied
+  - A bias can be noticed at work in yourself, not only in others
+undercutters:
+  - Evidence that awareness of biases gives no protection and only outside checks such as checklists or other people work
 created: 2026-10-19
 ---
 
 Each of Bacon's idols is a systematic distortion in how evidence is weighed, the opposite of calibrated updating. Naming them is a way to correct the weights. Draft: my derivation, not yet reviewed.
+
+Draft (2026-10-19): the assumptions and undercutters were drafted by claude as my reading; not yet checked by anyone else.

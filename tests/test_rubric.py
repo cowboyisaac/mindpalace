@@ -106,6 +106,13 @@ class Tests(unittest.TestCase):
                 src = c[side]["source"]
                 self.assertTrue(src == "constructed" or src in REAL, "%s %s: %s" % (c["id"], side, src))
 
+    def test_every_criterion_and_mechanism_rests_on_a_real_foundation_principle(self):
+        for item in RUBRIC["criteria"] + RUBRIC["mechanisms"]:
+            ids = item.get("rests_on") or []
+            self.assertTrue(ids, item.get("id") or item.get("what"))
+            for i in ids:
+                self.assertTrue(i.startswith("foundation.") and i in REAL, "%s -> %s" % (item.get("id") or item.get("what"), i))
+
     def test_every_mechanical_criterion_has_a_check_and_vice_versa(self):
         mech = {c["id"] for c in RUBRIC["criteria"] if c["check"] == "mechanical"}
         self.assertEqual(mech, set(gemlint.CHECKS))

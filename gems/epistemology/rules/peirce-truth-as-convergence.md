@@ -11,7 +11,7 @@ quote: "The opinion which is fated to be ultimately agreed to by all who investi
 applies_when: you ask what makes a belief true
 prescribes: treat truth as what sustained, shared investigation would finally converge on
 evidence: asserted-observation
-because: [epistemology.tenets.inquiry-method]
+because: [foundation.inquiry-method]
 uses: []
 axes: []
 routes: []

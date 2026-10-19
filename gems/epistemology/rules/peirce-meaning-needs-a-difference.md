@@ -11,7 +11,7 @@ quote: "there is no distinction of meaning so fine as to consist in anything but
 applies_when: two statements seem to differ only in words
 prescribes: ask whether they imply any difference in practice; if not, they mean the same
 evidence: asserted-observation
-because: [epistemology.tenets.pragmatic-meaning]
+because: [foundation.pragmatic-meaning]
 uses: []
 axes: []
 routes: []

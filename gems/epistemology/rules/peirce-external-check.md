@@ -11,7 +11,7 @@ quote: "a method should be found by which our beliefs may be determined by nothi
 applies_when: you need a way of fixing belief that is not just your own preference
 prescribes: choose a method whose result depends on something outside your own thinking
 evidence: asserted-observation
-because: [epistemology.tenets.inquiry-method]
+because: [foundation.inquiry-method]
 uses: []
 axes: []
 routes: []

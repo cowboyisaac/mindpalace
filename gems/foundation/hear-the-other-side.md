@@ -22,7 +22,15 @@ readings:
   - Mill, On Liberty: keep testing it in discussion, or it becomes a rote prejudice you cannot defend
 claims:
 falsifier: People who study the strongest opposing case hold no more accurate beliefs than those who do not.
+assumes:
+  - The strongest opposing case can be found and stated by someone who holds it
+  - There is time and attention to engage it fairly
+  - The opposing side argues in good faith about the same question
+undercutters:
+  - Evidence that the question is already settled, so hearing the other side only adds noise (false balance)
 created: 2026-10-19
 ---
 
 A disagreement is evidence about your own estimate (Bayesian), and the best counter-case is information whose value usually exceeds the cost of hearing it (decision). Draft: my derivation, not yet reviewed.
+
+Draft (2026-10-19): the assumptions and undercutters were drafted by claude as my reading; not yet checked by anyone else.

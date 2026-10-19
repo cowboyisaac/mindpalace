@@ -11,7 +11,7 @@ quote: "Equilibrium is reached where principles and judgments have been revised 
 applies_when: you are testing whether a moral or practical view hangs together
 prescribes: keep adjusting until principles and case judgments agree, and treat that agreement as the working standard of justification
 evidence: none
-because: [epistemology.tenets.reflective-equilibrium]
+because: [foundation.reflective-equilibrium]
 uses: []
 axes: []
 routes: []

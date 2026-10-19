@@ -3,7 +3,7 @@ id: epi.P4
 class: incomplete
 confidence: 0.6
 status: applied
-gems: [epistemology.tenets.knowledge-not-luck]
+gems: [foundation.knowledge-not-luck]
 steelman: A second reader costs time (or tokens); many gems may not merit it, and the draft label already warns the reader.
 routing_rule: Add `checked_by:` and `checked_on:` to tenets and findings, and require at least one independent check (a second model run or the owner) before `status: accepted`. Report unchecked tenets with a deterministic script.
 ---

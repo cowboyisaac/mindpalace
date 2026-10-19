@@ -11,7 +11,7 @@ quote: "No simplicity of mind, no obscurity of station, can escape the universal
 applies_when: you feel your belief is too ordinary or unimportant to examine
 prescribes: question your beliefs whatever your standing or how minor they seem
 evidence: asserted-observation
-because: [epistemology.tenets.evidence-duty]
+because: [foundation.evidence-duty]
 uses: []
 axes: [evidence-vs-will:evidence, trust-vs-verify:verify]
 routes: []

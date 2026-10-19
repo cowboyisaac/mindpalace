@@ -21,7 +21,14 @@ readings:
   - SEP, Underdetermination of Scientific Theory: admit that evidence alone may not settle the choice and look for what else is doing the work
 claims:
 falsifier: When a prediction fails, the faulty part can usually be isolated by the test itself.
+assumes:
+  - A test really does rest on several assumptions at once, not one
+  - Alternative theories that fit the evidence can be built at reasonable cost
+undercutters:
+  - Evidence that in the domain failed predictions are usually traced to one part by controlled follow-up experiments
 created: 2026-10-19
 ---
 
 Several hypotheses can fit the same evidence, so the posterior stays spread; a failed prediction lowers the whole bundle of assumptions, not just the one you named. Draft: my derivation, not yet reviewed.
+
+Draft (2026-10-19): the assumptions and undercutters were drafted by claude as my reading; not yet checked by anyone else.

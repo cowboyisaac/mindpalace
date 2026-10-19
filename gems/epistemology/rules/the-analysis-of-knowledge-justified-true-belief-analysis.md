@@ -11,7 +11,7 @@ quote: "According to this analysis, justified true belief is necessary and suffi
 applies_when: defining what it takes to know something
 prescribes: note this traditional three-part account as the baseline that counterexamples target
 evidence: none
-because: [epistemology.tenets.knowledge-not-luck]
+because: [foundation.knowledge-not-luck]
 uses: []
 axes: []
 routes: []

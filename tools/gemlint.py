@@ -159,7 +159,8 @@ def main(argv=None) -> int:
         if not flags:
             print("%s: no mechanical flags (judgment criteria still need a reader: see tools/rubric.json)" % a.gem)
         for f in flags:
-            print("%s: %s\n    %s" % (a.gem, crit[f]["title"], crit[f]["why"]))
+            rest = ", ".join(gs[i].get("name") or i for i in crit[f].get("rests_on", []) if i in gs)
+            print("%s: %s\n    %s%s" % (a.gem, crit[f]["title"], crit[f]["why"], ("\n    rests on: " + rest) if rest else ""))
         return 0
     flagged = lint_all(a.root)
     if a.summary:

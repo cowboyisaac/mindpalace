@@ -11,7 +11,7 @@ quote: "it is wrong always, everywhere, and for anyone, to believe anything upon
 applies_when: you are about to accept a claim on thin evidence
 prescribes: withhold belief until the evidence is sufficient, whoever you are
 evidence: asserted-observation
-because: [epistemology.tenets.evidence-duty]
+because: [foundation.evidence-duty]
 uses: []
 axes: [evidence-vs-will:evidence]
 routes: []

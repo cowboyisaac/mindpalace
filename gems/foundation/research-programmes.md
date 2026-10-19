@@ -21,7 +21,15 @@ readings:
   - SEP, Imre Lakatos: give up a stalling framework only when a progressive rival is available to replace it
 claims:
 falsifier: Degenerating research programmes recover and overtake progressive ones as often as not.
+assumes:
+  - A protected core can be told apart from the assumptions around it
+  - Novel predictions can be recognised as novel and counted
+  - There is time to wait and see whether a programme is progressing
+undercutters:
+  - Evidence that core and surrounding assumptions cannot be separated in the domain, so protecting the core is just refusing to update
 created: 2026-10-19
 ---
 
 A programme whose novel predictions come true gains likelihood in its favor; one that only absorbs failures with ad hoc fixes gains none. Lakatos's progressive versus degenerating is that bookkeeping. Draft: my derivation, not yet reviewed.
+
+Draft (2026-10-19): the assumptions and undercutters were drafted by claude as my reading; not yet checked by anyone else.

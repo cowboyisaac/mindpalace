@@ -11,7 +11,7 @@ quote: "The credulous man is father to the liar and the cheat"
 applies_when: you are tempted to believe loosely because it harms no one
 prescribes: remember that careless belief spreads and breeds deception, so guard it
 evidence: asserted-observation
-because: [epistemology.tenets.evidence-duty]
+because: [foundation.evidence-duty]
 uses: []
 axes: [evidence-vs-will:evidence, trust-vs-verify:verify]
 routes: []

@@ -4,7 +4,11 @@
     {
       "id": "one-claim",
       "title": "One claim per gem",
-      "applies": ["rule", "tenet", "foundation"],
+      "applies": [
+        "rule",
+        "tenet",
+        "foundation"
+      ],
       "why": "A gem that bundles several claims cannot be checked, cited or clashed with cleanly, because you cannot tell which part a reviewer or a clash is about.",
       "check": "judgment",
       "good": {
@@ -15,12 +19,19 @@
         "text": "Hire slowly, fire fast, keep a cash reserve and read every contract yourself.",
         "why": "Four unrelated prescriptions in one gem; a reviewer who agrees with two of them has no way to say so.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.underdetermination"
+      ]
     },
     {
       "id": "condition-and-action",
       "title": "Condition and action",
-      "applies": ["rule", "tenet", "foundation"],
+      "applies": [
+        "rule",
+        "tenet",
+        "foundation"
+      ],
       "why": "A principle is only usable if it says when it applies and what to do, and those two must not be the same sentence.",
       "check": "mechanical",
       "good": {
@@ -31,12 +42,19 @@
         "text": "applies_when: always. prescribes: be careful.",
         "why": "The condition is empty and the action is too short to act on.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.pragmatic-meaning"
+      ]
     },
     {
       "id": "concrete-action",
       "title": "Concrete action",
-      "applies": ["rule", "tenet", "foundation"],
+      "applies": [
+        "rule",
+        "tenet",
+        "foundation"
+      ],
       "why": "An action you cannot observe someone doing or not doing cannot be tested, so a vague prescription can never be shown wrong.",
       "check": "judgment",
       "good": {
@@ -47,12 +65,19 @@
         "text": "prescribes: think carefully about risk and stay balanced.",
         "why": "Nothing here could be seen to be done or skipped; it passes any behavior.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.pragmatic-meaning"
+      ]
     },
     {
       "id": "has-falsifier",
       "title": "Falsifier stated",
-      "applies": ["rule", "tenet", "foundation"],
+      "applies": [
+        "rule",
+        "tenet",
+        "foundation"
+      ],
       "why": "A claim that says what would prove it wrong can be tested; one that does not can only be believed or ignored.",
       "check": "mechanical",
       "good": {
@@ -63,12 +88,18 @@
         "text": "falsifier: Time will tell.",
         "why": "Names no observation that would count against the claim, so it is the same as having none.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.test-by-refutation",
+        "foundation.underdetermination"
+      ]
     },
     {
       "id": "paraphrase-not-copy",
       "title": "Paraphrase, not copy",
-      "applies": ["rule"],
+      "applies": [
+        "rule"
+      ],
       "why": "Gems hold the idea in my words and the author's words only in the quote, so the two can be told apart and the source's text is never reproduced.",
       "check": "mechanical",
       "good": {
@@ -79,12 +110,17 @@
         "text": "title: History tells us that leverage all too often produces zeroes, even when it is employed by very smart people.",
         "why": "The title is the quote with its quotation marks removed, so the author's words are presented as mine.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.testimony-trust"
+      ]
     },
     {
       "id": "short-verbatim-quote",
       "title": "Short checked quote",
-      "applies": ["rule"],
+      "applies": [
+        "rule"
+      ],
       "why": "A short quote with a page is something the author can be held to; a long one reproduces the source and an unplaced one cannot be checked.",
       "check": "mechanical",
       "good": {
@@ -95,12 +131,18 @@
         "text": "A 60-word block pasted from the letter, with no page and no pointer to where it came from.",
         "why": "Over the 25-word limit and impossible to locate; the checker could not confirm it is verbatim.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.testimony-trust",
+        "foundation.inquiry-method"
+      ]
     },
     {
       "id": "quote-supports-claim",
       "title": "Quote fits the claim",
-      "applies": ["rule"],
+      "applies": [
+        "rule"
+      ],
       "why": "If the quote does not say what the gem says, the gem is attributing to the author something they never wrote.",
       "check": "judgment",
       "good": {
@@ -111,12 +153,19 @@
         "text": "Quote: leverage all too often produces zeroes. Claim: buy stocks aggressively after a crash.",
         "why": "The quote says nothing about crashes or buying; it is a real quote attached to a claim the author did not make.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.knowledge-not-luck"
+      ]
     },
     {
       "id": "voice-kept-apart",
       "title": "Voices kept apart",
-      "applies": ["rule", "tenet", "foundation"],
+      "applies": [
+        "rule",
+        "tenet",
+        "foundation"
+      ],
       "why": "Anything shown as the author's must be their words; my reading and my own principles must be labelled as mine, or I cannot honestly write to the author.",
       "check": "judgment",
       "good": {
@@ -127,12 +176,19 @@
         "text": "plain: Buffett says you should never use debt. (tenet, no quote, no page)",
         "why": "My reading is stated as the author's position without a checked quotation.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.testimony-trust",
+        "foundation.know-your-biases"
+      ]
     },
     {
       "id": "crisp-name",
       "title": "Crisp name",
-      "applies": ["tenet", "foundation"],
+      "applies": [
+        "tenet",
+        "foundation"
+      ],
       "why": "A short name is what people will actually say and remember, so principles lead with it and keep the long statement behind the fold.",
       "check": "mechanical",
       "good": {
@@ -143,12 +199,18 @@
         "text": "name: Buy only when the price leaves room for being wrong",
         "why": "That is the full statement, not a name; nobody can repeat or refer to it in passing.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.pragmatic-meaning"
+      ]
     },
     {
       "id": "plain-one-liner",
       "title": "Plain one-liner",
-      "applies": ["tenet", "foundation"],
+      "applies": [
+        "tenet",
+        "foundation"
+      ],
       "why": "A non-expert should be able to repeat the idea after one reading, which is the test of whether it is understood.",
       "check": "mechanical",
       "good": {
@@ -159,12 +221,17 @@
         "text": "plain: Operationalize epistemic humility through sequential posterior updating under model uncertainty.",
         "why": "Longer words, not simpler ones; a non-expert cannot repeat it.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.pragmatic-meaning"
+      ]
     },
     {
       "id": "grounding-explained",
       "title": "Grounding explained",
-      "applies": ["tenet"],
+      "applies": [
+        "tenet"
+      ],
       "why": "A derived tenet must say which foundation principle it rests on and why, and a native one must say why it is not derivable, or the derivation is only a label.",
       "check": "mechanical",
       "good": {
@@ -175,12 +242,17 @@
         "text": "grounding: derived. because: [foundation.bayes]. Notes: Follows from Bayes.",
         "why": "It cites a principle but gives no reasoning a reviewer could check.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.evidence-duty"
+      ]
     },
     {
       "id": "right-tenet",
       "title": "Right tenet",
-      "applies": ["rule"],
+      "applies": [
+        "rule"
+      ],
       "why": "A rule placed under the wrong tenet makes the tenet look better supported than it is and hides the rule from the idea it actually follows from.",
       "check": "judgment",
       "good": {
@@ -191,12 +263,19 @@
         "text": "The same leverage quote filed under Circle of competence.",
         "why": "The quote is about the cost of ruin, not about staying within what you understand.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.reflective-equilibrium"
+      ]
     },
     {
       "id": "evidence-backed",
       "title": "Evidence backed",
-      "applies": ["rule", "tenet", "foundation"],
+      "applies": [
+        "rule",
+        "tenet",
+        "foundation"
+      ],
       "why": "An evidence level of data or proof should have something behind it on the page, or the level overstates what is known.",
       "check": "mechanical",
       "good": {
@@ -207,12 +286,20 @@
         "text": "evidence: data, with no support, readings or claims listed.",
         "why": "It asserts measured data without saying which; a reader cannot tell it from evidence: none.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.evidence-duty",
+        "foundation.bayes"
+      ]
     },
     {
       "id": "no-ids-in-text",
       "title": "No IDs in text",
-      "applies": ["rule", "tenet", "foundation"],
+      "applies": [
+        "rule",
+        "tenet",
+        "foundation"
+      ],
       "why": "People read meaning, not identifiers, so titles and one-liners must not lean on gem ids or numbering such as Tenet 4.",
       "check": "mechanical",
       "good": {
@@ -223,7 +310,49 @@
         "text": "plain: Applies foundation.survival as in Tenet 6; see berkshire.rules.buffett-avoid-leverage-and-ruin.",
         "why": "Names ids and a number instead of saying what the idea is.",
         "source": "constructed"
-      }
+      },
+      "rests_on": [
+        "foundation.pragmatic-meaning"
+      ]
+    }
+  ],
+  "rests_on_note": "Draft mapping (my reading, for the owner to review): each criterion applies the epistemic principle(s) it rests on. A criterion changes when its principle's justification or the evidence changes, not by taste.",
+  "mechanisms": [
+    {
+      "what": "A second reader checks a draft before it can be accepted",
+      "rests_on": [
+        "foundation.hear-the-other-side"
+      ]
+    },
+    {
+      "what": "My own drafts are reviewed, and a rising lint pass rate is not read as quality (the Goodhart guard)",
+      "rests_on": [
+        "foundation.know-your-biases"
+      ]
+    },
+    {
+      "what": "Credence moves only on evidence, and only with a stated basis",
+      "rests_on": [
+        "foundation.bayes"
+      ]
+    },
+    {
+      "what": "Quotes and pages are re-checked against the source by script, and tests run before every commit",
+      "rests_on": [
+        "foundation.inquiry-method"
+      ]
+    },
+    {
+      "what": "Revisions are logged with what kind of thing changed (a principle or a judgment)",
+      "rests_on": [
+        "foundation.reflective-equilibrium"
+      ]
+    },
+    {
+      "what": "The rubric is tested against reviewer verdicts, and predictions are scored in the ledger, so changes must show progress",
+      "rests_on": [
+        "foundation.research-programmes"
+      ]
     }
   ]
 }

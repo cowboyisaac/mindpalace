@@ -808,6 +808,21 @@ const ABOUT_TOOLS = [
 ];
 const ABOUT_CHAIN = ['foundation.survival', 'berkshire.tenets.avoid-ruin', 'berkshire.rules.buffett-avoid-leverage-and-ruin'];
 
+function epistemologyHtml() {
+  const R = S.rubric;
+  if (!R || !R.criteria || !R.criteria.length) return '';
+  const by = new Map();
+  const add = (id, text) => { if (!by.has(id)) by.set(id, []); by.get(id).push(text); };
+  for (const c of R.criteria) for (const id of c.rests_on || []) add(id, c.title);
+  for (const m of R.mechanisms || []) for (const id of m.rests_on || []) add(id, m.what);
+  const rows = [...by.entries()].map(([id, items]) => [S.fullById.get(id), items]).filter(([g]) => g).sort((x, y) => y[1].length - x[1].length);
+  if (!rows.length) return '';
+  return `<h3>Epistemology is the method</h3>
+    <p class="sub">Epistemology asks what counts as knowing and how to earn it. The palace holds its own gems to those standards, so a good gem is not a matter of taste: every criterion below rests on a principle in my foundation. This mapping is my reading, a draft for review.</p>
+    <div class="eprows">${rows.map(([g, items]) => `<div class="eprow"><button class="chip" data-go="${esc(g.id)}"><b>${esc(nm(g))}</b></button><span class="sub">${esc(g.plain || '')}</span><span class="epgov">${items.map(esc).join(' · ')}</span></div>`).join('')}</div>
+    <p class="sub">In Lakatos\u2019s terms the foundation is the fixed core and the rubric, lint and skills are the revisable belt around it. The review loop and the ledger decide whether a change is progress. Two limits: epistemology does not tell us facts about the world, only how to earn belief about them, so the empirical part is the outcomes the ledger records; and the layering (foundation, tenets, rules) quietly takes the foundationalist side of a live dispute, with the contact-with-the-world check as its answer to coherentism.</p>`;
+}
+
 function rubricHtml() {
   const R = S.rubric;
   if (!R || !R.criteria || !R.criteria.length) return '';
@@ -816,6 +831,7 @@ function rubricHtml() {
     <p class="sub">What a good gem looks like, one criterion at a time (rubric version ${esc(R.version)}). A script flags the ones it can check; the rest need a person. Reviewers send drafts back against these criteria, and that log is how the rubric gets better. Examples marked illustrative are made up to show the mistake.</p>
     <div class="rubric">${R.criteria.map(c => `<div class="rcrit"><div class="rhead"><b>${esc(c.title)}</b><span class="sub">for ${esc((c.applies || []).map(a => a === 'foundation' ? 'my principles' : a + 's').join(', '))}</span>${pill(c.check === 'mechanical' ? 'a script checks it' : 'needs a person', '')}</div>
       <p>${esc(c.why)}</p>
+      ${(c.rests_on || []).length ? `<p class="sub">Rests on: ${c.rests_on.map(id => { const g = S.fullById.get(id); return g ? `<button class="chip" data-go="${esc(id)}">${esc(nm(g))}</button>` : ''; }).join(' ')}</p>` : ''}
       <div class="gb"><div class="good"><small>Good · ${src(c.good)}</small><p>${esc(c.good.text)}</p></div>
       <div class="bad"><small>Bad · ${src(c.bad)}</small><p>${esc(c.bad.text)}</p><p class="sub">${esc(c.bad.why)}</p></div></div></div>`).join('')}</div>`;
 }
@@ -839,6 +855,8 @@ function renderAbout() {
   root.innerHTML = `<div class="about">
     <h2 class="pageh">How the Mind Palace works</h2>
     <p class="lede">It turns other people’s principles into small claims you can check, compares them on common ground (my own foundation), and keeps the author’s words apart from my interpretation of them.</p>
+
+    ${epistemologyHtml()}
 
     <h3>The shape: three layers</h3>
     <p class="sub">Every gem lives in exactly one layer. Each layer rests on the one below it, never on the one above.</p>
@@ -907,7 +925,7 @@ function renderTenets() {
       </div></details>`;
   };
   root.innerHTML = `<h2 class="pageh">${esc(s.name || S.ctx)}: tenets</h2>
-    <p class="sub"><b>Tenets are my reading</b> of the ideas that explain this school's rules; the author did not state them this way. Each rule below them is the author's own words. The ${countsLine(tenets.length, 'idea')} that explain this school's ${rules.length ? countsLine(rules.length, 'rule') + ' written so far' : 'rules'}. ${derived.length} derived from my principles${native.length ? ', ' + native.length + ' native to the school' : ''}. Rules that rest directly on one of my principles are listed under that principle in the Rules tab.
+    <p class="sub"><b>Tenets are my reading</b> of the ideas that explain this school's rules; the author did not state them this way. Each rule below them is the author's own words. The ${countsLine(tenets.length, 'idea')} that explain this school's ${rules.length ? countsLine(rules.length - rules.filter(r => r.because.some(b => b.startsWith('foundation.'))).length, 'rule') + ' written so far' : 'rules'}${rules.some(r => r.because.some(b => b.startsWith('foundation.'))) ? ' (' + rules.filter(r => r.because.some(b => b.startsWith('foundation.'))).length + ' more rest directly on my principles)' : ''}. ${derived.length} derived from my principles${native.length ? ', ' + native.length + ' native to the school' : ''}. Rules that rest directly on one of my principles are listed under that principle in the Rules tab.
       Source: ${s.verified ? 'quotes checked against the local source text' : 'no local source text found: quotes unchecked'}.</p>
     ${usageLine ? `<p class="sub">Rest on my principles: ${usageLine}</p>` : ''}
     ${tenets.map(row).join('')}`;

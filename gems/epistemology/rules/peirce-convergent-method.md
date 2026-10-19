@@ -11,7 +11,7 @@ quote: "the method must be such that the ultimate conclusion of every man shall 
 applies_when: you are choosing among ways of settling a belief
 prescribes: prefer the method that leads every inquirer to the same conclusion
 evidence: asserted-observation
-because: [epistemology.tenets.inquiry-method]
+because: [foundation.inquiry-method]
 uses: []
 axes: []
 routes: []
