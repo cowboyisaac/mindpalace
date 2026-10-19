@@ -119,15 +119,17 @@ const worldColor = id => {
 const schoolName = id => { const s = S.full && S.full.schools.find(s => s.id === id); return s ? s.name : id; };
 const schoolList = () => (S.full ? S.full.schools.filter(s => s.id !== 'foundation') : []);
 
+const PSEUDO = ['me', 'add', 'search', 'about'];
+
 function scopeData(full, ctx) {
   const gems = full.gems;
   let keep;
-  if (ctx === 'me' || ctx === 'add' || ctx === 'search') keep = new Set(gems.filter(g => g.layer === 'foundation' || g.layer === 'tenet').map(g => g.id));
+  if (PSEUDO.includes(ctx)) keep = new Set(gems.filter(g => g.layer === 'foundation' || g.layer === 'tenet').map(g => g.id));
   else {
     keep = new Set(gems.filter(g => g.school === ctx).map(g => g.id));
     for (const g of gems) if (g.school === ctx) for (const b of [...g.because, ...g.uses]) { const x = full.gems.find(y => y.id === b); if (x && x.layer === 'foundation') keep.add(b); }
   }
-  const school = ctx === 'me' || ctx === 'add' || ctx === 'search' ? null : ctx;
+  const school = PSEUDO.includes(ctx) ? null : ctx;
   const scoped = Object.assign({}, full);
   scoped.gems = gems.filter(g => keep.has(g.id));
   scoped.edges = full.edges.filter(e => keep.has(e.source) && (keep.has(e.target) || !full.gems.some(g => g.id === e.target)));
@@ -146,7 +148,7 @@ function setFull(full) {
   S.fullRev = new Map();
   for (const e of full.edges) if (e.type !== 'part_of') { if (!S.fullRev.has(e.target)) S.fullRev.set(e.target, new Set()); S.fullRev.get(e.target).add(e.source); }
   if (!S.fullById.size) { applyData(scopeData(full, S.ctx)); return; }
-  if (!['me', 'add', 'search'].includes(S.ctx) && !schoolList().some(s => s.id === S.ctx)) S.ctx = 'me';
+  if (!PSEUDO.includes(S.ctx) && !schoolList().some(s => s.id === S.ctx)) S.ctx = 'me';
   applyData(scopeData(full, S.ctx));
   renderChrome();
 }
@@ -175,7 +177,7 @@ function applyData(data) {
       id, g, ghost, vx: 0, vy: 0,
       x: old ? old.x : Math.cos(ang) * R + (rnd() - .5) * 90, y: old ? old.y : Math.sin(ang) * R + (rnd() - .5) * 90,
       fx: old ? old.fx : null, fy: old ? old.fy : null, findings: [], nDep: 0, r: 7, slot: null, labelKey: '',
-      label: ghost ? id.split('.').slice(2).join('.') || id : (prefixes.size === 1 ? (g.ref || id).replace(/^\S+\s/, '') : (g.ref || id)),
+      label: ghost ? id.split('.').slice(2).join('.') || id : g.name && g.layer !== 'rule' ? g.name : (prefixes.size === 1 ? (g.ref || id).replace(/^\S+\s/, '') : (g.ref || id)),
       search: ghost ? id.toLowerCase() : [id, g.title, g.quote, g.applies_when, g.prescribes, (g.claims || []).join(' '), (g.axes || []).join(' ')].join(' ').toLowerCase(),
     };
     nodes.push(n); byId.set(id, n);
@@ -548,7 +550,7 @@ function markLists() {
 const pill = (text, cls) => `<span class="pill ${cls || ''}">${esc(text)}</span>`;
 const gemRow = id => {
   const n = S.byId.get(id), g = n && n.g;
-  return `<li><button data-gem="${esc(id)}" title="${esc(g ? (g.quote || g.prescribes) : 'not written yet')}"><b>${esc(n ? n.label : id)}</b> ${esc(g ? nm(g) : 'not written yet')}</button></li>`;
+  return `<li><button data-gem="${esc(id)}" title="${esc(g ? (g.quote || g.prescribes) : 'not written yet')}">${g ? lt(n ? n.label : id, g) : `<b>${esc(n ? n.label : id)}</b> not written yet`}</button></li>`;
 };
 const gemList = ids => ids.length ? `<ul class="list">${ids.map(gemRow).join('')}</ul>` : '';
 const axisName = r => r.name.replace(/-vs-/, ' vs ');
@@ -563,7 +565,7 @@ function plainStatus(row) {
 }
 function sideCard(n, cls) {
   const g = n.g;
-  return `<button class="side ${cls}" data-gem="${esc(n.id)}"><b>${esc(n.label)}</b> ${esc(nm(g))}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.ref)}${g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + esc(g.where) : ''}</small></button>`;
+  return `<button class="side ${cls}" data-gem="${esc(n.id)}">${lt(n.label, g)}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.ref)}${g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + esc(g.where) : ''}</small></button>`;
 }
 function clashHtml(pi, axName) {
   const p = S.pairs[pi], ax = p.axes.find(a => a.name === axName) || p.axes[0];
@@ -573,7 +575,7 @@ function clashHtml(pi, axName) {
 }
 function routerCard(id) {
   const n = S.byId.get(id), g = n.g;
-  return `<button class="card" data-gem="${esc(id)}"><b>${esc(n.label)}</b> ${esc(nm(g))}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.prescribes)}</small></button>`;
+  return `<button class="card" data-gem="${esc(id)}">${lt(n.label, g)}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.prescribes)}</small></button>`;
 }
 function findingLine(f) {
   return `<li><button data-finding="${esc(f.id)}"><b>${esc(fnum(f))}</b> ${esc(short(claimOf(f), 120))} <small>${esc(CLASS_LABEL[f.class] || f.class)}</small></button></li>`;
@@ -603,13 +605,13 @@ function axisBlock(row, opts) {
 
 /* ---------- views ---------- */
 const VIEWS_FOR = ctx => ctx === 'me' ? [['me', 'My principles'], ['graph', 'Map']]
-  : ctx === 'add' || ctx === 'search' ? []
+  : ctx === 'add' || ctx === 'search' || ctx === 'about' ? []
   : [['tenets', 'Tenets'], ['outline', 'Rules'], ['tensions', 'Tensions'], ['findings', 'Findings'], ['graph', 'Map']];
-const ALL_VIEWS = ['graph', 'me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search'];
-const defaultView = ctx => ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : ctx === 'search' ? 'search' : 'tenets';
+const ALL_VIEWS = ['graph', 'me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search', 'about'];
+const defaultView = ctx => ctx === 'about' ? 'about' : ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : ctx === 'search' ? 'search' : 'tenets';
 
 function setCtx(ctx, view, keepSel) {
-  if (!['me', 'add', 'search'].includes(ctx) && !schoolList().some(s => s.id === ctx)) ctx = 'me';
+  if (!PSEUDO.includes(ctx) && !schoolList().some(s => s.id === ctx)) ctx = 'me';
   const changed = ctx !== S.ctx;
   S.ctx = ctx;
   S.view = view || (changed || !VIEWS_FOR(ctx).some(v => v[0] === S.view) ? defaultView(ctx) : S.view);
@@ -622,7 +624,8 @@ function setCtx(ctx, view, keepSel) {
 function renderChrome() {
   if (!S.full) return;
   const schools = schoolList();
-  $('#worlds').innerHTML = `<button class="world ${S.ctx === 'me' ? 'on' : ''}" data-ctx="me" style="--wc:${worldColor('me')}"><i class="wdot"></i><b>Me</b><small>my foundation</small></button>` +
+  $('#worlds').innerHTML = `<button class="world about ${S.ctx === 'about' ? 'on' : ''}" data-ctx="about"><b>How it works</b></button>` +
+    `<button class="world ${S.ctx === 'me' ? 'on' : ''}" data-ctx="me" style="--wc:${worldColor('me')}"><i class="wdot"></i><b>Me</b><small>my foundation</small></button>` +
     schools.map(s => `<button class="world ${S.ctx === s.id ? 'on' : ''}" data-ctx="${esc(s.id)}" style="--wc:${worldColor(s.id)}"><i class="wdot"></i><b>${esc(s.name.split(',')[0].split(' (')[0])}</b><small>school · ${s.n_gems} gems</small></button>`).join('') +
     `<button class="world srch ${S.ctx === 'search' ? 'on' : ''}" data-ctx="search"><b>Search texts</b></button>` +
     `<button class="world add ${S.ctx === 'add' ? 'on' : ''}" data-ctx="add"><b>+ Add a school</b></button>`;
@@ -631,6 +634,8 @@ function renderChrome() {
   if (S.ctx === 'me') {
     const nF = S.full.gems.filter(g => g.layer === 'foundation').length, nT = S.full.gems.filter(g => g.layer === 'tenet' && g.grounding !== 'native').length;
     bar.innerHTML = `<div class="ctxmain"><b>You are in: your own foundation.</b> <span class="sub">${nF} principles that hold for any reasoner. ${nT} school tenets from ${schools.length} school${schools.length === 1 ? '' : 's'} rest on them.</span></div>`;
+  } else if (S.ctx === 'about') {
+    bar.innerHTML = `<div class="ctxmain"><b>How the Mind Palace works.</b> <span class="sub">Why it exists, how the three layers fit together, and what each word means. The numbers are live.</span></div>`;
   } else if (S.ctx === 'search') {
     bar.innerHTML = `<div class="ctxmain"><b>Search every text and principle.</b> <span class="sub">Ranked passages from the source texts and the gems, or exact quotes of up to 25 words you can copy into a rule.</span></div>`;
   } else if (S.ctx === 'add') {
@@ -661,7 +666,8 @@ function setView(v) {
 }
 function renderView() {
   if (!S.data) return;
-  if (S.view === 'me') renderMe();
+  if (S.view === 'about') renderAbout();
+  else if (S.view === 'me') renderMe();
   else if (S.view === 'tenets') renderTenets();
   else if (S.view === 'add') renderAdd();
   else if (S.view === 'search') renderSearch();
@@ -712,13 +718,14 @@ const reviewPill = g => {
   return who.length ? pill('checked by ' + who.join(', '), 'good') : pill('unchecked draft', 'warn');
 };
 const nm = g => g.name || g.title;
+const lt = (label, g) => label === nm(g) ? `<b>${esc(label)}</b>` : `<b>${esc(label)}</b> ${esc(nm(g))}`;
 const plainLine = g => g.plain ? `<span class="plainline">${esc(g.plain)}</span>` : '';
 
 const countsLine = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
 
 function renderMe() {
   const root = $('#view-me'), f = S.full;
-  const foundation = f.gems.filter(g => g.layer === 'foundation').sort((a, b) => byNat(a.id, b.id));
+  const foundation = f.gems.filter(g => g.layer === 'foundation').sort((a, b) => closureFull(b.id).size - closureFull(a.id).size || byNat(a.id, b.id));
   if (!foundation.length) { root.innerHTML = '<div class="empty">No foundation principles yet. Add gems under gems/foundation/.</div>'; return; }
   const tenets = f.gems.filter(g => g.layer === 'tenet');
   const schools = schoolList();
@@ -754,6 +761,84 @@ function renderMe() {
     <p class="sub">The few principles that hold whichever school you follow. Each school's tenets rest on them. Click a principle to see why it holds and which tenets rest on it; click a school to go there.</p>
     ${foundation.map(block).join('')}
     ${native.length ? `<details class="fold"><summary><span class="ftitle">Not derived from my principles</span><span class="fsum"><span class="sub">${countsLine(native.length, 'native tenet')}: school commitments I have not derived</span></span></summary><div class="fbody"><ul class="list">${native.map(g => `<li><button data-go="${esc(g.id)}"><b>${esc(g.title)}</b> <small>${esc(schoolName(g.school))}</small></button></li>`).join('')}</ul></div></details>` : ''}`;
+}
+
+const ABOUT_WHY = [
+  ['Too many principles to hold in your head', 'Tenets: the dozen or so ideas that explain a school’s many rules. Learn a school from ten sentences and drill down only when you need to.'],
+  ['Authors cannot be compared directly', 'A foundation of my own. Every school is read against it, and schools meet only through it, so “Dalio vs Buffett” becomes “how does each relate to the same ground”.'],
+  ['Contradictions are invisible in prose', 'Each claim is a small structured record: a condition, a prescription and a direction on a named tension. A script can find a clash that memory would miss.'],
+  ['Claims that can never be wrong', 'Every empirical claim says what would prove it wrong, and what that test assumes. A claim with no falsifier is flagged, not hidden.'],
+  ['Blurring the author with my interpretation', 'Three voices, badged everywhere: the author’s words (a checked quote and a page), my reading, and my own. Anything shown as the author’s is a verified quotation.'],
+  ['Principles that feel right but do not help me decide', 'A ledger of my own predictions with probabilities, written before the outcome and scored after, so I learn which principles earn their keep.'],
+];
+const ABOUT_WORDS = [
+  ['Gem', 'One claim in one markdown file. Everything in the palace is a gem.'],
+  ['Foundation principle', 'One of my own meta principles, true for any reasoner. It has a short name, a plain one-liner, a formal statement and a falsifier.'],
+  ['Tenet', 'A school’s meta principle, in my reading. Derived means it rests on my foundation and says why; native means it is the school’s own commitment and says why it is not derivable.'],
+  ['Rule', 'The school’s own concrete principle: a paraphrase, a quote of 25 words or fewer, and a page.'],
+  ['School', 'A mind being studied, with its own tenets and rules. It relies only on itself and the foundation.'],
+  ['Tension', 'A named variable where two gems pull opposite ways, shown as the plain question a reader would ask.'],
+  ['Clash', 'Two gems on opposite sides of a shared tension, with the reason. A clash cannot be asserted without saying which tension it concerns.'],
+  ['Falsifier', 'What would show a claim wrong. Beside it: what that test assumes, and the evidence that would defeat the test itself.'],
+  ['Status', 'Proposed, accepted or superseded. Accepted needs a credence, a reopen condition and a check by someone other than the drafter. Today everything is a draft.'],
+  ['Credence', 'A dated, reasoned probability for a gem, only ever recorded with its basis.'],
+  ['Finding', 'An audit result about a school: a contradiction, an unrouted tension, an unfalsifiable or circular claim. It carries the author’s strongest reply and a suggested improvement.'],
+  ['Ledger', 'My real predictions with a probability, scored after the outcome. It gives no verdict until 10 are resolved.'],
+  ['Voice', 'Whose words a text is: the author’s, my reading, or my own.'],
+];
+const ABOUT_TOOLS = [
+  ['Find a text', 'ingest.py', 'Fetches a page, PDF or text into the gitignored sources folder and indexes it. A new school starts here.'],
+  ['Search everything', 'search.py', 'A local keyword index (SQLite full-text search, ranked by BM25, with word stemming) over every source passage and every gem. Each passage keeps its page. It answers \u201cdo we already have this?\u201d in a fraction of a second and refreshes itself when a file changes.'],
+  ['Find an exact quote', 'search.py --quote', 'Returns word-for-word spans of 25 words or fewer, each checked against the source file. A quote typed by hand can be wrong; one the index returned is verbatim by construction.'],
+  ['Write a rule from a quote', 'addrule.py', 'Turns a found quote into a rule under a tenet, so the author\u2019s words are never retyped.'],
+  ['Check everything', 'gems.py check, verify.sh', 'Verifies structure, layers, every quote and every page against its source, then runs the tests. Run before every commit.'],
+  ['Score my own calls', 'ledger.py', 'Logs predictions before the outcome, resolves them once, and scores them with Brier and calibration.'],
+];
+const ABOUT_CHAIN = ['foundation.survival', 'berkshire.tenets.avoid-ruin', 'berkshire.rules.buffett-avoid-leverage-and-ruin'];
+
+function renderAbout() {
+  const root = $('#view-about'), f = S.full;
+  const by = l => f.gems.filter(g => g.layer === l);
+  const found = by('foundation'), tenets = by('tenet'), rules = by('rule');
+  const nNative = tenets.filter(g => g.grounding === 'native').length;
+  const schools = schoolList();
+  const directRules = rules.filter(r => r.because.some(b => b.startsWith('foundation.'))).length;
+  const layerRow = (cls, name, count, text, voice, open) => `<div class="alayer l-${cls}">
+      <div class="ahead"><b>${name}</b><span class="acount">${count}</span>${voicePill({ voice })}</div>
+      <p>${text}</p>${open || ''}</div>`;
+  const chain = ABOUT_CHAIN.map(id => f.gems.find(g => g.id === id)).filter(Boolean);
+  const chainLabel = ['Foundation', 'Tenet (my reading)', 'Rule (the author’s words)'];
+  const chainHtml = chain.length === ABOUT_CHAIN.length ? `<h3>One chain, end to end</h3>
+    <p class="sub">A real path from the bottom layer to an author’s words. Click any step to open it.</p>
+    <div class="achain">${chain.map((g, i) => `<button class="astep" data-go="${esc(g.id)}"><small>${chainLabel[i]}</small><b>${esc(nm(g))}</b><span>${g.layer === 'rule' ? '“' + esc(g.quote) + '”' : esc(g.plain || g.title)}</span></button>${i < chain.length - 1 ? '<span class="aarrow" aria-hidden="true">→</span>' : ''}`).join('')}</div>
+    <p class="sub">The foundation principle sits at the bottom. If it were wrong, everything above it would be shaky.</p>` : '';
+  root.innerHTML = `<div class="about">
+    <h2 class="pageh">How the Mind Palace works</h2>
+    <p class="lede">It turns other people’s principles into small claims you can check, compares them on common ground (my own foundation), and keeps the author’s words apart from my interpretation of them.</p>
+
+    <h3>The shape: three layers</h3>
+    <p class="sub">Every gem lives in exactly one layer. Each layer rests on the one below it, never on the one above.</p>
+    ${layerRow('rule', 'Rules', countsLine(rules.length, 'rule'), 'The author’s own principles: a paraphrase, a short quote and a page, checked word for word against the source.' + (directRules ? ' ' + countsLine(directRules, 'rule') + ' rest directly on a foundation principle, where the author’s words state it.' : ''), 'author')}
+    <div class="arests">rest on ↓</div>
+    ${layerRow('tenet', 'Tenets', countsLine(tenets.length, 'tenet') + ' in ' + countsLine(schools.length, 'school'), `The dozen or so ideas that explain a school’s rules. My reading, so every one is a draft for review. ${tenets.length - nNative} derived from my foundation, ${nNative} native to their school.`, 'reading')}
+    <div class="arests">rest on ↓</div>
+    ${layerRow('foundation', 'Foundation', countsLine(found.length, 'principle'), 'My own principles, true for any reasoner. Every school rests on them, and schools meet only through them. A contested position stays inside a school, because the foundation should not pretend a live dispute is settled.', 'mine', '<p><button class="chip" data-ctx="me">Open my principles →</button></p>')}
+
+    ${chainHtml}
+
+    <h3>Why it is built this way</h3>
+    <div class="agrid">${ABOUT_WHY.map(([p, a]) => `<div class="acard"><small>The problem</small><b>${esc(p)}</b><small>What the palace does</small><p>${esc(a)}</p></div>`).join('')}</div>
+
+    <h3>The tools behind it</h3>
+    <p class="sub">Scripts decide anything a script can decide: structure, search, quotes, scores. No model is used for these. Model effort is spent only on judgments a script cannot make, such as what a principle means or whether two passages really clash, and those are marked as drafts. Search is keyword retrieval, not an AI that writes answers: a quote has to be word for word, so retrieval that cannot invent text is the right tool.</p>
+    <div class="agrid">${ABOUT_TOOLS.map(([t, cmd, d]) => `<div class="acard"><b>${esc(t)}</b><code>${esc(cmd)}</code><p>${esc(d)}</p></div>`).join('')}</div>
+
+    <h3>The words used here</h3>
+    <dl class="awords">${ABOUT_WORDS.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+
+    <h3>Where to go next</h3>
+    <p><button class="chip" data-ctx="me">My principles</button> ${schools.map(s => `<button class="chip schoolgo" style="--wc:${worldColor(s.id)}" data-ctx="${esc(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])}</button>`).join(' ')} <button class="chip" data-ctx="search">Search the texts</button></p>
+  </div>`;
 }
 
 function renderTenets() {
@@ -935,11 +1020,12 @@ function renderFindings() {
 
 function overviewHtml() {
   const d = S.data;
+  if (S.ctx === 'about') return `<h2>Overview</h2><p class="sub">Click a step in the chain to read that gem here, or use the buttons at the bottom of the page to go straight to your principles or a school.</p>`;
   if (S.ctx === 'me') return `<h2>Overview</h2><p class="sub">These are your own principles. Open one on the left to see why it holds and which school tenets rest on it. Click a school's name there to work inside that school.</p>`;
   const found = S.nodes.filter(n => !n.ghost && !S.fwd.get(n.id).size && n.nDep > 0).sort((a, b) => b.nDep - a.nDep).slice(0, 6);
   const ghosts = S.nodes.filter(n => n.ghost).sort((a, b) => b.nDep - a.nDep).slice(0, 6);
   const noFals = d.gems.filter(g => falsClass(g) === 'missing').length, noEv = d.gems.filter(g => g.evidence === 'none').length;
-  const item = n => `<li><button data-gem="${esc(n.id)}"><b>${esc(n.label)}</b> ${esc(n.g ? nm(n.g) : 'not written yet')} <small>${n.nDep} rely on it</small></button></li>`;
+  const item = n => `<li><button data-gem="${esc(n.id)}">${n.g ? lt(n.label, n.g) : `<b>${esc(n.label)}</b> not written yet`} <small>${n.nDep} rely on it</small></button></li>`;
   return `<h2>Overview</h2><p class="sub">Click a gem on the map, or pick something below.</p>
     <h4>Check these first</h4><p class="sub">Foundations other gems rest on. If one is wrong, everything that relies on it is shaky.</p>
     <ul class="list">${found.map(item).join('') || '<li class="sub">No dependencies recorded yet.</li>'}</ul>
@@ -1168,6 +1254,7 @@ async function poll() {
 
 async function init() {
   const h = readHash();
+  if (!location.hash) { try { if (!localStorage.getItem('mp_seen_about')) { S.ctx = 'about'; S.view = 'about'; localStorage.setItem('mp_seen_about', '1'); } } catch (_) { /* storage unavailable */ } }
   wireControls(); wireGraph();
   try { await load(false); } catch (e) { console.error(e); setLive(false); $('#detail').innerHTML = '<div class="empty">' + (e instanceof TypeError ? 'The page hit an error: ' + esc(e.message) : 'Could not reach the server.') + '</div>'; return; }
   if (!VIEWS_FOR(S.ctx).some(v => v[0] === S.view) && S.view !== defaultView(S.ctx)) S.view = defaultView(S.ctx);

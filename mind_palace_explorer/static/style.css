@@ -296,3 +296,30 @@ blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--line
 .qtext { font-style: italic; margin: 4px 0 6px; }
 mark { background: color-mix(in srgb, var(--gold) 40%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 .world.srch { border-style: dashed; }
+
+.world.about { border-style: dashed; }
+.about { max-width: 860px; }
+.about h3 { margin: 26px 0 8px; }
+.lede { font-size: 16px; line-height: 1.5; margin: 0 0 4px; }
+.alayer { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--lc, var(--edge)); border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); }
+.alayer.l-rule { --lc: #8a95a5; } .alayer.l-tenet { --lc: #d4568c; } .alayer.l-foundation { --lc: #2f61d5; }
+.alayer p { margin: 6px 0 0; }
+.ahead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ahead b { font-size: 16px; }
+.acount { color: var(--muted); font-size: 12px; flex: 1; }
+.arests { text-align: center; color: var(--muted); font-size: 12px; padding: 4px 0; }
+.achain { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.astep { flex: 1 1 200px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.astep:hover { border-color: var(--accent); }
+.astep small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.astep span { color: var(--muted); font-size: 13px; }
+.aarrow { align-self: center; color: var(--muted); font-size: 18px; }
+.agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.acard { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.acard small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin-top: 6px; }
+.acard small:first-child { margin-top: 0; }
+.acard p { margin: 0; }
+.awords { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px 22px; margin: 0; }
+.awords dt { font-weight: 600; }
+.awords dd { margin: 0 0 6px; color: var(--muted); }
+.acard code { align-self: flex-start; margin: 2px 0 4px; }
