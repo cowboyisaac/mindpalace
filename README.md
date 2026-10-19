@@ -1,22 +1,111 @@
 # mindpalace
 
-A workbench for turning principles into small, composable records ("mind gems"), auditing them for coherence, and eventually keeping a calibrated record of my own decisions.
+A workbench for turning other people's principles into small, checkable records ("gems"), auditing them against each other and against a foundation of my own, and keeping a calibrated record of my own decisions.
 
-First corpus: Ray Dalio's *Principles*, treated as hypotheses to test, not rules to adopt.
+First corpus: Ray Dalio's *Principles*, treated as hypotheses to test, not rules to adopt. It now also holds Berkshire Hathaway (Buffett and Munger), epistemology, and a16z (Andreessen and Horowitz).
 
-## The fast loop (no model calls)
+**Contents:** [Why](#why-this-exists) · [The structure at a glance](#the-structure-at-a-glance) · [One chain, end to end](#one-chain-end-to-end) · [Concepts](#the-concepts-in-one-table) · [How the pieces fit](#how-the-pieces-fit) · [Try it](#try-it) · [Reference](#three-voices-kept-apart)
 
-Everything that used to need an agent or a long read is a script over a local full-text index (SQLite FTS5, in the gitignored `.cache/`; it refreshes itself when a text or gem changes).
+## Why this exists
+
+Books of principles are collections of confident claims. Taken whole they overwhelm (Dalio's outline alone has 160 placed principles), they quietly contradict each other (one Berkshire principle says bet big when you have an edge, another says never risk ruin), two authors cannot be compared because they share no vocabulary, and it is easy to blur what the author said with what I think they meant. Each problem has a matching piece of the design:
+
+| Problem | What the palace does about it |
+|---|---|
+| Too many principles to hold in your head | **Tenets**: the dozen or so ideas that explain a school's many rules, so you can learn a school from ten sentences and drill down only when needed. |
+| Authors cannot be compared directly | A **foundation** of my own meta principles. Every school is read against it and schools meet only through it, so "Dalio vs Buffett" becomes "how does each relate to the same ground". |
+| Contradictions are invisible in prose | Each claim is a small structured record (a condition, a prescription, a direction on a named tension), so a clash can be found by a script, not by memory. |
+| Claims that can never be wrong | Every empirical claim says what would prove it wrong (`falsifier:`) and what that test assumes. Claims with no falsifier are flagged, not hidden. |
+| Mixing the author's words with my interpretation | **Three voices**, kept apart and badged everywhere: the author's words (a checked quote and a page), my reading, and my own. Anything stated as the author's is a verified quotation, so I can write to the authors with confidence. |
+| Principles that feel right but do not help me decide | A **ledger** of my own predictions with probabilities, written before the outcome and scored afterwards, so I learn which principles actually earn their keep. |
+
+The aim is not to crown a winner. It is to make each school's claims small enough to test, honest about whose they are, and comparable on common ground. Everything in the palace is a draft until a second person has checked it.
+
+## The structure at a glance
+
+Every gem lives in exactly one of three layers, and its folder says which. Each layer rests on the one below it and never on the one above.
 
 ```
-python3 tools/ingest.py URL_OR_FILE --school ID --name SLUG   # fetch/convert a page, PDF or text into sources/ID/ and index it
-python3 tools/search.py "words"            [--school ID] [--kind source|gem]   # ranked passages and gems ("do we already have this?")
-python3 tools/search.py --quote "loose paraphrase" --school ID                 # exact verbatim spans (25 words or fewer), verified
-python3 tools/addrule.py --school ID --tenet SLUG --find "words" --ref ... --where ... --title ... --when ... --do ...   # write a rule from a found quote
-sh tools/verify.sh                         # structure, quotes and every test in one go
+  RULES       gems/<school>/rules/     The author's own principles: a paraphrase,
+  (many)                               a short quote, a page.
+              voice: author's words, checked against the source
+                 |  rest on
+  TENETS      gems/<school>/tenets/    The dozen or so ideas that explain a school's
+  (~10 each)                           rules. Derived from the foundation, or native.
+              voice: my reading (drafts for review)
+                 |  rest on
+  FOUNDATION  gems/foundation/         My own meta principles, true for any reasoner:
+  (9 today)                            Bayesian, Expected value, Survival first, ...
+              voice: my own
 ```
 
-A new school then takes minutes: `new_school.py`, a few `ingest.py` calls, tenets by hand, rules with `addrule.py`, `verify.sh`. The explorer's **Search texts** tab does the same searches in the browser.
+- **Schools** (`dalio`, `berkshire`, `epistemology`, `a16z`) are the minds being studied. Each has its own tenets and rules and relies only on itself and the foundation. Two schools never reference each other directly; they connect only through a foundation principle both rest on.
+- **The foundation is the owner's.** It is where I state what I hold independent of any author. A principle belongs there when it holds for any reasoner. A contested position (say, foundationalism against coherentism in epistemology) stays inside a school, because the foundation should not pretend a live dispute is settled.
+- **A tenet is either derived or native.** Derived means it rests on a foundation principle and says why. Native means it is the school's own commitment, not derivable from mine, and it says why not. The count of native tenets is a map of where a school genuinely differs from my foundation.
+- **Rules usually rest on a tenet, but may rest directly on the foundation.** Where an author's words state a principle that is itself in the foundation (30 epistemology rules do, under Bayesian, Test by refutation and the other principles drafted from that school), the rule sits straight under it with no tenet in between.
+
+## One chain, end to end
+
+A real path from the bottom layer to an author's words:
+
+| Layer | Name | What it says |
+|---|---|---|
+| Foundation | **Survival first** | Never bet more than you can afford to lose, however good the odds look. Formally: fix the worst loss you can survive, then choose the best expected value within it. |
+| Berkshire tenet (derived, my reading) | **Avoid ruin** | Never use debt or take risks that could wipe you out, because one zero erases every win before it. |
+| Berkshire rule (author's words) | Buffett, 2010 letter | "History tells us that leverage all too often produces zeroes, even when it is employed by very smart people." |
+
+Open "Survival first" in the explorer and you see which tenets from which schools rest on it and how many rules rest on those. Open the quote and you see the tenet and the principle above it. If the foundation principle were wrong, everything under it would be shaky, which is why `gems.py roots` ranks principles by how much rests on them.
+
+Tensions work across the same structure. A school's own disagreements are named as an **axis** (for example `bet-big-vs-stay-safe`), a clash between two gems must say which axis it concerns, and a gem can say it states a rule for choosing between the poles. `gems.py tensions` and the explorer's Tensions tab show each as the plain question a reader would ask, with both quotes side by side.
+
+## The concepts in one table
+
+| Concept | What it is | Where it lives |
+|---|---|---|
+| **Gem** | One claim in one markdown file with front matter. Nothing is a database; every view is a scan. | `gems/**` |
+| **Foundation principle** | One of my own meta principles. Has a crisp `name:` ("Bayesian"), a one-line `plain:` statement, a formal title, a falsifier, and sources for its supporting facts. | `gems/foundation/` |
+| **Tenet** | A school's meta principle, in my reading. `grounding: derived` or `native`. | `gems/<school>/tenets/` |
+| **Rule** | The school's own concrete principle: paraphrase, quote of 25 words or fewer, page or pointer, and a `source_kind` (primary, transcript or secondary). | `gems/<school>/rules/` |
+| **School** | A mind being studied, with its source text (gitignored) and a line in `gems/schools.txt`. | `gems/<school>/` |
+| **Axis and tension** | A named variable where two gems pull opposite ways, written as `name: pole \| pole :: the plain question`. | `gems/<school>/axes.txt` |
+| **Clash** | A pair of gems on opposite poles of a shared axis, with the reason. Authored once with `opposes:`. | the gem's front matter |
+| **Falsifier, assumes, undercutters** | What would show a claim wrong; what that test takes for granted; evidence that would defeat the test itself. | the gem's front matter |
+| **Evidence level** | none, analogy, anecdote, asserted-observation, data (or proof for the foundation). | `evidence:` |
+| **Status and review** | `proposed`, `accepted`, `superseded`. Accepted needs a credence, a reopen condition and a check by someone other than the drafter. Today everything is still a draft. | `status:`, `checked_by:` |
+| **Credence log** | A dated, reasoned probability for a gem, only ever with a stated basis. | `credence_log:` |
+| **Finding** | An audit result about a school: class (contradiction, unrouted tension, unfalsifiable, circular, scope mismatch, unverified claim, routed), the author's strongest reply, and a suggested improvement. | `audits/<scope>/findings/` |
+| **Ledger** | My real predictions: probability, how judged, principles used. Scored with Brier and calibration; no verdict below 10 resolved entries. Currently empty. | `tools/ledger.py` |
+| **Voice** | Whose words a piece of text is: author's, my reading, or my own. Shown as a badge. | derived from the layer |
+
+## How the pieces fit
+
+**Studying a school**
+
+1. `ingest.py` brings a text into the gitignored `sources/<school>/` and into a local full-text index.
+2. `search.py` finds passages and exact quotes. A quote the index returns is verbatim by construction, so it is never typed by hand.
+3. I draft the school's tenets from its primary texts and mark them as drafts. Each is derived from the foundation or marked native.
+4. `addrule.py` writes rules from found quotes under their tenet.
+5. `gems.py check` verifies structure, layers and every quote and page against the source. `verify.sh` runs it with the tests.
+6. Audits look for contradictions, unrouted tensions, unfalsifiable and circular claims, and write findings. `letter.py` assembles a draft note to the author from the files, in separate blocks for their words, our reading, our questions and our suggestions.
+
+**Using it to decide**
+
+When I make or consider a real prediction, I log it in the ledger with a probability and the principles I leaned on, before the outcome is known. When it resolves, the entry is scored and never edited. Over time `ledger.py progress` shows which school's principles were right more often than the findings against them were patched, and refuses to say anything until there is enough data.
+
+**What is judged by a person and what by a script**
+
+Scripts answer structure: dependencies, cycles, layers, coverage, usage, gaps, clashes. A person (or a model, labelled as a draft) answers meaning: what a principle means, whether a clash is real, which tenet a rule follows from. The palace marks every such judgment as a draft until someone other than the drafter has checked it.
+
+## Try it
+
+```
+sh tools/verify.sh                                  # structure, every quote against its source, all tests
+python3 mind_palace_explorer/server.py --open       # the browser at http://127.0.0.1:8765
+```
+
+In the explorer, start on **Me / My principles** to see the foundation and which schools rest on each principle. Pick a school and walk **1 My principles, 2 tenets, 3 rules**: each step is clickable and points back to what it rests on. The **Map** shows the same structure as a graph, and **Search texts** searches the source texts.
+
+The sections below are reference: the three voices, the layers and their enforced rules, the shape of a gem, the rigor built in, the tools, the explorer, and the audit method.
 
 ## Three voices, kept apart
 
@@ -30,27 +119,9 @@ Every piece of text in the palace is in exactly one voice, shown by a badge in t
 
 A finding separates its parts: the evidence (the author's words with pages and what I checked), the author's likely reply (my steelman, to be confirmed with them), and the suggested improvement. `python3 tools/letter.py <school>` assembles these from the files into a draft letter to the author, with the author's words, our reading, our questions and our suggestions in separate labelled blocks. It writes no prose of its own and is a draft to check before sending.
 
-## Rigor built in
+## The three layers in detail
 
-The palace holds itself to the standards it records. All of this is checked by `gems.py check`, not by convention.
-
-| Idea | What is built |
-|---|---|
-| Progress, not just patches (Lakatos) | `tools/ledger.py`: predictions with a probability and the principles used, written before the outcome, resolved once, then scored (Brier, calibration). `ledger.py progress` compares each school's right calls with the findings patched, and gives no verdict below 10 resolved predictions. |
-| What a test assumes (Duhem-Quine, defeaters) | `assumes:` and `undercutters:` beside `falsifier:`. |
-| Credence moves only on evidence (Bayes) | `credence_log:` entries `date | p | basis`, added with `tools/annotate.py credence`. |
-| Accepted means reviewed (Gettier) | `status: accepted` needs a credence entry, a `reopen_if:` (the evidence that would reopen it) and a `checked_by:` entry from someone other than the drafter (`annotate.py check`). `gems.py unchecked` lists what is still a draft. |
-| Contact with the world (coherentism's isolation problem) | A tenet with no rule or quote under it is flagged. |
-| How principles improve (reflective equilibrium) | `revises:` on the replacing gem (`gem :: principle|judgment :: reason`); a gem marked superseded must be revised by another. `gems.py history` lists them. |
-| Whose words (testimony) | Every rule declares `source_kind`: primary, transcript or secondary. |
-
-## Relatable and academic
-
-Each foundation principle and tenet has a one-line plain statement (`plain:`) a non-expert can repeat ("Never bet more than you can afford to lose"), and a collapsible list of facts and quotes behind it (`support:` items written `claim :: source`; a tenet also shows the quotes of the rules under it). Facts are only added with a source, and the source line says how far it was checked.
-
-## The three layers
-
-Every gem lives in exactly one layer, and its folder says which. Dependencies only point downward.
+Every gem lives in exactly one layer, and its folder says which. Dependencies only point downward: rules rest on tenets, tenets rest on the foundation.
 
 | Layer | Name | Folder | What it is |
 |---|---|---|---|
@@ -85,7 +156,7 @@ because: []                   # reasons the source states
 uses: []                      # terms or rules this gem relies on
 applies_when: ...             # the condition
 prescribes: ...               # the action
-axes: [credentials-vs-reasoning:credentials, credentials-vs-reasoning:reasoning]   # variable and direction, from gems/axes.txt
+axes: [credentials-vs-reasoning:credentials, credentials-vs-reasoning:reasoning]   # variable and direction, from the school's axes.txt
 routes: [credentials-vs-reasoning]             # states an explicit rule for choosing between poles
 evidence: none                # none | analogy | anecdote | asserted-observation | data
 claims:                       # empirical claims hidden in the prescription
@@ -93,9 +164,41 @@ claims:                       # empirical claims hidden in the prescription
 falsifier:                    # what would show it wrong; empty is flagged
 ```
 
-A clash is authored once, on either gem, as `opposes:` followed by `- <gem id>: <why they clash>`. The checker requires the two gems to sit on opposite poles of a shared axis, so a clash cannot be asserted without saying which tension it concerns. Axes live in `gems/axes.txt` as `name: pole | pole :: the plain question a reader is asking`.
+A clash is authored once, on either gem, as `opposes:` followed by `- <gem id>: <why they clash>`. The checker requires the two gems to sit on opposite poles of a shared axis, so a clash cannot be asserted without saying which tension it concerns. Axes live in each school's `gems/<school>/axes.txt` as `name: pole | pole :: the plain question a reader is asking`.
 
 Why this shape: a contradiction can only be detected mechanically between structured claims (a condition, a prescription, a direction on an axis), so the schema is the audit tool. `part_of` (the author's outline) is kept apart from `because` and `uses` (logic), since whether a sub-principle follows from its parent is itself an audit question.
+
+## Rigor built in
+
+The palace holds itself to the standards it records. All of this is checked by `gems.py check`, not by convention.
+
+| Idea | What is built |
+|---|---|
+| Progress, not just patches (Lakatos) | `tools/ledger.py`: predictions with a probability and the principles used, written before the outcome, resolved once, then scored (Brier, calibration). `ledger.py progress` compares each school's right calls with the findings patched, and gives no verdict below 10 resolved predictions. |
+| What a test assumes (Duhem-Quine, defeaters) | `assumes:` and `undercutters:` beside `falsifier:`. |
+| Credence moves only on evidence (Bayes) | `credence_log:` entries `date | p | basis`, added with `tools/annotate.py credence`. |
+| Accepted means reviewed (Gettier) | `status: accepted` needs a credence entry, a `reopen_if:` (the evidence that would reopen it) and a `checked_by:` entry from someone other than the drafter (`annotate.py check`). `gems.py unchecked` lists what is still a draft. |
+| Contact with the world (coherentism's isolation problem) | A tenet with no rule or quote under it is flagged. |
+| How principles improve (reflective equilibrium) | `revises:` on the replacing gem (`gem :: principle|judgment :: reason`); a gem marked superseded must be revised by another. `gems.py history` lists them. |
+| Whose words (testimony) | Every rule declares `source_kind`: primary, transcript or secondary. |
+
+## Relatable and academic
+
+Each foundation principle and tenet has a one-line plain statement (`plain:`) a non-expert can repeat ("Never bet more than you can afford to lose"), and a collapsible list of facts and quotes behind it (`support:` items written `claim :: source`; a tenet also shows the quotes of the rules under it). Facts are only added with a source, and the source line says how far it was checked.
+
+## The fast loop (no model calls)
+
+Everything that used to need an agent or a long read is a script over a local full-text index (SQLite FTS5, in the gitignored `.cache/`; it refreshes itself when a text or gem changes).
+
+```
+python3 tools/ingest.py URL_OR_FILE --school ID --name SLUG   # fetch/convert a page, PDF or text into sources/ID/ and index it
+python3 tools/search.py "words"            [--school ID] [--kind source|gem]   # ranked passages and gems ("do we already have this?")
+python3 tools/search.py --quote "loose paraphrase" --school ID                 # exact verbatim spans (25 words or fewer), verified
+python3 tools/addrule.py --school ID --tenet SLUG --find "words" --ref ... --where ... --title ... --when ... --do ...   # write a rule from a found quote
+sh tools/verify.sh                         # structure, quotes and every test in one go
+```
+
+A new school then takes minutes: `new_school.py`, a few `ingest.py` calls, tenets by hand, rules with `addrule.py`, `verify.sh`. The explorer's **Search texts** tab does the same searches in the browser.
 
 ## Tools
 
@@ -151,4 +254,4 @@ Findings live in `audits/<scope>/findings/` and carry a class, a confidence, the
 
 ## Status
 
-Pilot: Dalio, Work Principles chapter 5 (29 gems, 12 authored clashes, 6 open findings, 6 divergence runs). See `audits/work-5/REPORT.md`.
+Four schools (Dalio, Berkshire Hathaway, epistemology, a16z) and nine foundation principles. Every tenet, derivation and foundation principle is a first draft; nothing has been accepted, and the ledger is empty. The original pilot, Dalio's Work Principles chapter 5 (29 gems, 12 authored clashes, 6 open findings, 6 divergence runs), is written up in `audits/work-5/REPORT.md`.
