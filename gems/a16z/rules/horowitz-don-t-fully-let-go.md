@@ -2,6 +2,7 @@
 id: a16z.rules.horowitz-don-t-fully-let-go
 title: "Step back from individual decisions but keep your essential product role"
 status: proposed
+doubt: 0.35 :: Filed under Peacetime, wartime. It limits delegation and may fit the founder tenet instead.
 kind: heuristic
 provenance: a16z
 ref: Horowitz, Why Founders Fail

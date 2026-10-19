@@ -6,6 +6,7 @@ plain: Set a goal, find what is blocking you, fix the root cause, repeat. Every 
 layer: tenet
 grounding: derived
 status: proposed
+doubt: 0.50 :: Kept as derived with a stated extra premise. It is a thin framing, and the goal step is a value.
 kind: heuristic
 provenance: dalio
 ref: Tenet 2

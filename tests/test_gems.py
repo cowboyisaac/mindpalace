@@ -104,6 +104,34 @@ class Tests(unittest.TestCase):
             _, errors = gems.relation_pairs(*_gems_and_axes(d))
             self.assertTrue(any("must start its reason with 'Case:'" in e for e in errors), errors)
 
+    def test_doubt_valid_form_passes_and_parses(self):
+        d = make_repo({"1": {"opposes": "doubt: 0.55 :: the extra premise is a guess\n"}})
+        self.assertEqual(gems.cmd_check(d), 0)
+        gs, _ = gems.load_gems(d)
+        self.assertEqual(gems.doubt_of(gs["t.a.1"]), (0.55, "the extra premise is a guess"))
+        self.assertIsNone(gems.doubt_of({}))
+        self.assertIsNone(gems.doubt_of({"doubt": "nonsense"}))
+
+    def test_doubt_invalid_forms_fail_check_with_a_plain_message(self):
+        for bad in ["0.55", "high :: why", "0.7 :: why", "0.9 :: why", "0 :: why", "-0.2 :: why", "0.5 :: ", "0.5 :: a :: b"]:
+            d = make_repo({"1": {"opposes": "doubt: %s\n" % bad}})
+            self.assertEqual(gems.cmd_check(d), 1, bad)
+            errors = gems.check_problems(d)[0]
+            self.assertTrue(any("bad doubt" in e for e in errors), (bad, errors))
+
+    def test_doubts_command_lists_least_sure_first(self):
+        import contextlib
+        import io
+        d = make_repo({"1": {"opposes": "doubt: 0.6 :: probably fine\n"}, "2": {"opposes": "doubt: 0.4 :: the filing is a guess\n"}, "3": {}})
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(gems.cmd_doubts(d), 0)
+        out = buf.getvalue()
+        self.assertLess(out.index("t.a.2"), out.index("t.a.1"))
+        self.assertNotIn("t.a.3", out)
+        self.assertIn("2 gems carry a doubt", out)
+        self.assertEqual([r[0] for r in gems.doubt_items(d)], ["t.a.2", "t.a.1"])
+
     def test_clash_on_same_pole_fails(self):
         d = make_repo({"1": {"axes": "x-vs-y:x", "opposes": "opposes:\n  - t.a.2: Case: one situation where both apply at once and one actor must choose. nope\n"}, "2": {"axes": "x-vs-y:x"}})
         self.assertEqual(gems.cmd_check(d), 1)

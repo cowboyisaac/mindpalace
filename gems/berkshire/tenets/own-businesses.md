@@ -6,6 +6,7 @@ plain: Judge a business by the cash it will hand its owners, not by its stock ch
 layer: tenet
 grounding: derived
 status: proposed
+doubt: 0.55 :: Kept as derived with a stated extra premise. Owner cash flow against resale price is a chosen framing.
 kind: heuristic
 provenance: berkshire
 ref: Tenet 4

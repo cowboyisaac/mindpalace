@@ -2,6 +2,7 @@
 id: a16z.rules.andreessen-local-knowledge
 title: "Push decisions to the people closest to the information"
 status: proposed
+doubt: 0.60 :: Tagged as taking the empower side. The quote it rests on is about economies, not about a leader and a team.
 kind: heuristic
 provenance: a16z
 ref: Andreessen, The Techno-Optimist Manifesto

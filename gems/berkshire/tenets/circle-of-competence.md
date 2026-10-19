@@ -6,6 +6,7 @@ plain: Play only the games you actually understand, and know where your knowledg
 layer: tenet
 grounding: derived
 status: proposed
+doubt: 0.55 :: Re-parented to Bayesian and Expected value after an independent read. Acting only inside the circle also needs the premise that acting without an edge has no positive expected value.
 kind: heuristic
 provenance: berkshire
 ref: Tenet 2

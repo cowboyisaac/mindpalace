@@ -107,6 +107,7 @@ def build_data(root: Path) -> dict:
         rec["body"] = g.get("_body", "")
         rec["path"] = str(g["_path"].relative_to(root))
         rec["warnings"] = by_gem_warn.get(i, [])
+        rec["doubt"] = _doubt(g)
         out_gems.append(rec)
 
     revised_by: dict = {}
@@ -216,8 +217,14 @@ def _brief(names: list, width: int = 48) -> str:
     return first + (" and %d more" % (len(names) - 1) if len(names) > 1 else "")
 
 
+def _doubt(g: dict):
+    """{'confidence': 0.55, 'reason': '...'} for a gem with a valid `doubt:`, else None."""
+    d = G.doubt_of(g)
+    return {"confidence": d[0], "reason": d[1]} if d else None
+
+
 def build_review(root: Path, reviewer: str = "") -> dict:
-    """The drafts nobody but the drafter has checked, biggest blast radius first; sent-back ones sink to the end."""
+    """The drafts nobody but the drafter has checked: the ones I am unsure about first (least sure first), then biggest blast radius first; sent-back ones sink to the end."""
     gems, _ = G.load_gems(root)
     findings, _ = G.load_findings(root)
     todo, _ = G.unchecked_items(root)
@@ -243,7 +250,7 @@ def build_review(root: Path, reviewer: str = "") -> dict:
                 "grounding": g.get("grounding", ""),
                 "rules_total": len(rules),
                 "rules": [{"id": r["id"], "ref": r.get("ref", ""), "title": r.get("title", ""), "quote": r.get("quote", "")} for r in rules[:12]],
-                "lint": lint_ids(g, gems),
+                "lint": lint_ids(g, gems), "doubt": _doubt(g),
             }
         else:
             f = fby[i]
@@ -254,13 +261,13 @@ def build_review(root: Path, reviewer: str = "") -> dict:
                 "id": i, "kind": "finding", "name": "%s: %s" % (cls.capitalize(), _brief([_name(gems[x]) for x in about]) or i),
                 "plain": f.get("steelman", ""), "title": f.get("routing_rule", ""),
                 "rests_on": [{"id": x, "name": _name(gems[x])} for x in about],
-                "blast": blast, "falsifier": "", "assumes": [], "grounding": "", "rules_total": 0, "rules": [], "lint": [],
+                "blast": blast, "falsifier": "", "assumes": [], "grounding": "", "rules_total": 0, "rules": [], "lint": [], "doubt": _doubt(f),
                 "finding_class": f.get("class", ""), "confidence": f.get("confidence", ""),
             }
         e = last.get(i)
         item["sent_back"] = {k: e.get(k, "") for k in ("ts", "reviewer", "reason", "note")} if e and e.get("verdict") == "sent_back" else None
         items.append(item)
-    items.sort(key=lambda x: (x["sent_back"] is not None, -x["blast"], x["id"]))
+    items.sort(key=lambda x: (x["sent_back"] is not None, x["doubt"] is None, x["doubt"]["confidence"] if x["doubt"] else 0, -x["blast"], x["id"]))
     return {"reviewer": reviewer, "items": items, "rubric_version": rubric["version"]}
 
 
@@ -354,7 +361,8 @@ def do_review(cache: "Cache", body: dict) -> dict:
             if not ok:
                 raise ApiError(422, msg)
         entry = {"ts": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "gem": gid, "reviewer": reviewer,
-                 "verdict": verdict, "reason": reason, "note": note, "rubric_version": rubric["version"], "lint": queue[gid]["lint"]}
+                 "verdict": verdict, "reason": reason, "note": note, "rubric_version": rubric["version"], "lint": queue[gid]["lint"],
+                 "my_confidence": queue[gid]["doubt"]["confidence"] if queue[gid]["doubt"] else None}
         try:
             append_review_log(root, entry)
         except OSError as e:

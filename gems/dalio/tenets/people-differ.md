@@ -6,6 +6,7 @@ plain: People are good at different things, so put each one in the job they are 
 layer: tenet
 grounding: derived
 status: proposed
+doubt: 0.60 :: Re-parented to Expected value after an independent read. Matching people to roles is a choice problem, and it assumes abilities differ by role.
 kind: heuristic
 provenance: dalio
 ref: Tenet 4

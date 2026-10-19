@@ -2,6 +2,7 @@
 id: a16z.rules.horowitz-internal-over-external
 title: "Favor internal candidates and accept the cost of the succession problem"
 status: proposed
+doubt: 0.50 :: Filed under Stage-fit hiring. It is about succession, not matching a hire to the stage.
 kind: empirical-claim
 provenance: a16z
 ref: Horowitz, Ones and Twos

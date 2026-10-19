@@ -96,6 +96,7 @@ Tensions work across the same structure. A school's own pulls in different direc
 | **Credence log** | A dated, reasoned probability for a gem, only ever with a stated basis. | `credence_log:` |
 | **Finding** | An audit result about a school: class (contradiction, unrouted tension, unfalsifiable, circular, scope mismatch, unverified claim, routed), the author's strongest reply, and a suggested improvement. | `audits/<scope>/findings/` |
 | **Rubric** | The checklist for a good gem (`tools/rubric.json`): 15 criteria, 9 checked by `gemlint.py` and 6 needing a reader, each with a real good example, an illustrative bad one and the foundation principle it rests on. It is tested against reviewer verdicts and changed only by the owner. | `tools/rubric.json`, `.claude/skills/gem-authoring/` |
+| **Doubt** | A line on a gem, `doubt: 0.55 :: why`, saying I am below 70% sure it is right (a derivation, a filing or a tag) and why. The gem stays, visibly marked, and my confidence is scored against your verdict when you review it. | the gem's front matter |
 | **Ledger** | My real predictions: probability, how judged, principles used. Scored with Brier and calibration; no verdict below 10 resolved entries. Currently empty. | `tools/ledger.py` |
 | **Voice** | Whose words a piece of text is: author's, my reading, or my own. Shown as a badge. | derived from the layer |
 

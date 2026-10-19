@@ -550,9 +550,11 @@ function markLists() {
 
 /* ---------- shared fragments ---------- */
 const pill = (text, cls) => `<span class="pill ${cls || ''}">${esc(text)}</span>`;
+const doubtPill = d => d ? `<span class="pill warn doubt-pill" title="${esc('Why I am unsure: ' + d.reason)}">unsure ${d.confidence.toFixed(2)}</span>` : '';
+const doubtLine = d => d ? `<p class="doubt"><b>I am unsure (${Math.round(d.confidence * 100)}%).</b> Why I am unsure: ${esc(d.reason)}</p>` : '';
 const gemRow = id => {
   const n = S.byId.get(id), g = n && n.g;
-  return `<li><button data-gem="${esc(id)}" title="${esc(g ? (g.quote || g.prescribes) : 'not written yet')}">${g ? lt(n ? n.label : id, g) : `<b>${esc(n ? n.label : id)}</b> not written yet`}</button></li>`;
+  return `<li><button data-gem="${esc(id)}" title="${esc(g ? (g.quote || g.prescribes) : 'not written yet')}">${g ? lt(n ? n.label : id, g) + (g.doubt ? ' ' + doubtPill(g.doubt) : '') : `<b>${esc(n ? n.label : id)}</b> not written yet`}</button></li>`;
 };
 const gemList = ids => ids.length ? `<ul class="list">${ids.map(gemRow).join('')}</ul>` : '';
 const axisName = r => r.name.replace(/-vs-/, ' vs ');
@@ -567,7 +569,7 @@ function plainStatus(row) {
 }
 function sideCard(n, cls) {
   const g = n.g;
-  return `<button class="side ${cls}" data-gem="${esc(n.id)}">${lt(n.label, g)}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.ref)}${g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + esc(g.where) : ''}</small></button>`;
+  return `<button class="side ${cls}" data-gem="${esc(n.id)}">${lt(n.label, g)}${g.doubt ? ' ' + doubtPill(g.doubt) : ''}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.ref)}${g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + esc(g.where) : ''}</small></button>`;
 }
 const isTension = p => p.kind === 'tension';
 const pairPills = id => {
@@ -588,7 +590,7 @@ function pairBlock(id) {
 }
 function routerCard(id) {
   const n = S.byId.get(id), g = n.g;
-  return `<button class="card" data-gem="${esc(id)}">${lt(n.label, g)}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.prescribes)}</small></button>`;
+  return `<button class="card" data-gem="${esc(id)}">${lt(n.label, g)}${g.doubt ? ' ' + doubtPill(g.doubt) : ''}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.prescribes)}</small></button>`;
 }
 function findingLine(f) {
   return `<li><button data-finding="${esc(f.id)}"><b>${esc(fnum(f))}</b> ${esc(short(claimOf(f), 120))} <small>${esc(CLASS_LABEL[f.class] || f.class)}</small></button></li>`;
@@ -754,7 +756,7 @@ function renderMe() {
   const schools = schoolList();
   const native = tenets.filter(g => g.grounding === 'native');
   const q = S.q;
-  const rowFor = g => `<li><button data-go="${esc(g.id)}"><b>${esc(nm(g))}</b> <small>${g.grounding === 'native' ? 'native' : 'derived'}</small></button></li>`;
+  const rowFor = g => `<li><button data-go="${esc(g.id)}"><b>${esc(nm(g))}</b> <small>${g.grounding === 'native' ? 'native' : 'derived'}</small>${g.doubt ? ' ' + doubtPill(g.doubt) : ''}</button></li>`;
   const block = p => {
     const kids = tenets.filter(g => g.because.includes(p.id));
     const by = schools.map(s => [s, kids.filter(k => k.school === s.id)]).filter(([, k]) => k.length);
@@ -765,7 +767,7 @@ function renderMe() {
     const chips = by.map(([s, k]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(k.length, 'tenet')}</span>`).join('') +
       directBy.map(([s, r]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(r.length, 'author rule')}</span>`).join('') || '<span class="sub">no school uses it yet</span>';
     return `<details class="fold ${hit ? '' : 'dim'}">
-      <summary><span class="ftitle fname">${esc(nm(p))}${plainLine(p)}</span><span class="fsum">${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
+      <summary><span class="ftitle fname">${esc(nm(p))}${plainLine(p)}</span><span class="fsum">${doubtPill(p.doubt)}${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
       <div class="fbody">
         <p><b>Formal statement:</b> ${esc(p.title)}</p>
         <p><b>In practice:</b> ${esc(p.prescribes)}</p>
@@ -817,7 +819,7 @@ const ABOUT_TOOLS = [
   ['Write a rule from a quote', 'addrule.py', 'Turns a found quote into a rule under a tenet, so the author\u2019s words are never retyped.'],
   ['Check everything', 'gems.py check, verify.sh', 'Verifies structure, layers, every quote and every page against its source, then runs the tests. Run before every commit.'],
   ['Score my own calls', 'ledger.py', 'Logs predictions before the outcome, resolves them once, and scores them with Brier and calibration.'],
-  ['Review my drafts', 'Review tab', 'Shows each unchecked draft with its evidence next to it, biggest first. A verdict records a second-reader check or sends the draft back with a reason, and is logged with what the rubric flagged at the time. It never accepts a gem.'],
+  ['Review my drafts', 'Review tab', 'Shows each unchecked draft with its evidence next to it: the ones I am unsure about first, then the ones the most other gems rest on. A verdict records a second-reader check or sends the draft back with a reason, and is logged with what the rubric flagged and how sure I said I was. It never accepts a gem.'],
   ['Log a decision', 'Decisions tab', 'Writes a prediction before the outcome is known and resolves it once. There is no edit and no delete.'],
 ];
 const ABOUT_CHAIN = ['foundation.survival', 'berkshire.tenets.avoid-ruin', 'berkshire.rules.buffett-avoid-leverage-and-ruin'];
@@ -927,7 +929,7 @@ function renderTenets() {
     const ruleCount = placedItems.length ? `${placedItems.length} book principles · ${rs.length} written` : countsLine(rs.length, 'rule');
     return `<details class="fold tenetrow ${hit ? '' : 'dim'} ${nat ? 'native' : ''}">
       <summary><span class="ftitle fname">${esc(nm(c.g))}${plainLine(c.g)}</span>
-        <span class="fsum">${nat ? pill('native', 'warn') : via.map(v => `<span class="schip" style="--wc:#2f61d5">${esc(v.g.ref)}</span>`).join('')}<span class="sub"> · ${ruleCount}</span></span></summary>
+        <span class="fsum">${doubtPill(c.g.doubt)}${nat ? pill('native', 'warn') : via.map(v => `<span class="schip" style="--wc:#2f61d5">${esc(v.g.ref)}</span>`).join('')}<span class="sub"> · ${ruleCount}</span></span></summary>
       <div class="fbody">
         <p><b>Formal statement:</b> ${esc(c.g.title)}</p>
         <p>${voicePill(c.g)}</p>
@@ -1029,8 +1031,9 @@ function reviewCard(it, first) {
   const reasonOpts = (S.rubric.criteria || []).map(c => `<option value="${esc(c.id)}" ${rd.reason === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('') + `<option value="other" ${rd.reason === 'other' ? 'selected' : ''}>Something else</option>`;
   return `<details class="fold rcard ${it.sent_back ? 'sentback' : ''}" data-card="${esc(it.id)}" ${open ? 'open' : ''}>
     <summary><span class="ftitle fname">${esc(it.name)}<span class="plainline">${esc(it.kind === 'finding' ? short(it.plain, 140) : it.plain)}</span></span>
-      <span class="fsum">${kindPill}${pill(it.blast + (it.blast === 1 ? ' gem rests' : ' gems rest') + ' on it', '')}${it.sent_back ? pill('sent back', 'bad') : ''}${flags}</span></summary>
+      <span class="fsum">${kindPill}${pill(it.blast + (it.blast === 1 ? ' gem rests' : ' gems rest') + ' on it', '')}${it.sent_back ? pill('sent back', 'bad') : ''}${doubtPill(it.doubt)}${flags}</span></summary>
     <div class="fbody">
+      ${doubtLine(it.doubt)}
       ${it.sent_back ? `<p class="sbnote"><b>Sent back${it.sent_back.reviewer ? ' by ' + esc(it.sent_back.reviewer) : ''}:</b> ${esc(it.sent_back.note)}${it.sent_back.reason && it.sent_back.reason !== 'other' ? ' <span class="sub">(' + esc((critOf(it.sent_back.reason) || { title: it.sent_back.reason }).title) + ')</span>' : ''}</p>` : ''}
       ${it.kind === 'finding' ? `<p><b>Strongest reply to it:</b> ${esc(it.plain)}</p><p><b>Suggested improvement (mine, not the author's):</b> ${esc(it.title)}</p>` : `<p><b>Formal statement:</b> ${esc(it.title)}</p>`}
       ${it.falsifier ? `<h4>What would prove it wrong</h4><p>${esc(it.falsifier)}</p>` : ''}
@@ -1059,7 +1062,7 @@ function renderReview() {
   const who = reviewerName();
   const nameBox = who ? `<p class="sub">Reviewing as <b>${esc(who)}</b>.</p>` : `<div class="sendform"><label>Your name (recorded with each verdict; the drafter, claude, cannot check its own work)<input type="text" id="rname" maxlength="60" value="${esc(S.reviewerName || '')}"></label><div><button class="primary" data-act="setname">Save name</button></div></div>`;
   root.innerHTML = `<h2 class="pageh">Review queue</h2>
-    <p class="sub">These are my drafts. Nothing counts as checked until someone other than the drafter has read it against the evidence. The ones the most other gems rest on come first. Every verdict is logged, with what the rubric flagged at the time, so the rubric can learn from your corrections.</p>
+    <p class="sub">These are my drafts. Nothing counts as checked until someone other than the drafter has read it against the evidence. The ones I am unsure about come first, least sure first, then the ones the most other gems rest on. Every verdict is logged, with what the rubric flagged and how sure I said I was, so the rubric and my own confidence can learn from your corrections.</p>
     ${nameBox}
     <p class="sub">${countsLine(fresh.length, 'draft')} waiting${back.length ? ', ' + back.length + ' sent back' : ''}${S.skipped.size ? ` · <button class="chip" data-act="unskip">${S.skipped.size} skipped, show them</button>` : ''}.</p>
     ${fresh.length ? fresh.map((it, i) => reviewCard(it, i === 0)).join('') : '<div class="empty">Nothing is waiting for a first check.</div>'}
@@ -1228,7 +1231,7 @@ function renderRulesByTenet() {
   const tenets = d.gems.filter(g => g.layer === 'tenet').map(g => S.byId.get(g.id)).sort((a, b) => refNum(a) - refNum(b));
   const rulesOf = id => [...S.rev.get(id)].map(i => S.byId.get(i)).filter(n => n && n.g && n.g.layer === 'rule').sort((a, b) => byNat(a.id, b.id));
   const rule = n => {
-    return `<li><button data-gem="${esc(n.id)}"><b>${esc(n.g.ref)}</b> ${esc(n.g.title)} ${pairPills(n.id)}<span class="q">“${esc(n.g.quote)}”</span></button></li>`;
+    return `<li><button data-gem="${esc(n.id)}"><b>${esc(n.g.ref)}</b> ${esc(n.g.title)} ${doubtPill(n.g.doubt)}${pairPills(n.id)}<span class="q">“${esc(n.g.quote)}”</span></button></li>`;
   };
   const folds = tenets.map(c => {
     let rs = rulesOf(c.id);
@@ -1360,7 +1363,8 @@ function renderDetail() {
     .map(([v, t]) => `<button data-trace="${v}" aria-pressed="${S.trace === v}">${t}</button>`).join('');
   el.innerHTML = `<p><button class="chip" data-clear="sel">← Overview</button></p>
     <div class="sub">${esc(lab('layer', g.layer))} · ${esc(g.layer === 'foundation' ? g.ref : g.ref + (g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + g.where : ''))} · <button data-copy="${esc(g.id)}">copy id</button></div>
-    <p style="margin:6px 0">${voicePill(g)}${reviewPill(g)}</p>
+    <p style="margin:6px 0">${voicePill(g)}${reviewPill(g)}${doubtPill(g.doubt)}</p>
+    ${doubtLine(g.doubt)}
     <h2>${esc(nm(g))}</h2>
     ${g.name ? `<p class="sub">${esc(g.title)}</p>` : ''}
     ${g.plain ? `<p class="plainbig">${esc(g.plain)}</p>` : ''}

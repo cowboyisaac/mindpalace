@@ -6,6 +6,7 @@ plain: The market's mood swings are an offer you can take or ignore, not an opin
 layer: tenet
 grounding: native
 status: proposed
+doubt: 0.65 :: Marked native after an independent read. Only the point that price is a cost and not evidence follows from the foundation; the rest denies market efficiency.
 kind: heuristic
 provenance: berkshire
 ref: Tenet 3

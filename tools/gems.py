@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit tooling for mind gems: small, composable, dependency-explicit records.
 
-Commands: check, tensions, clashes, weighs, deps, roots, gaps, usage, coverage, summary, context. Stdlib only.
+Commands: check, tensions, clashes, weighs, doubts, deps, roots, gaps, usage, coverage, summary, context. Stdlib only.
 """
 from __future__ import annotations
 
@@ -40,6 +40,35 @@ def _unquote(v: str) -> str:
     if len(v) >= 2 and v[0] == v[-1] == '"':
         return v[1:-1]
     return v
+
+
+DOUBT_BELOW = 0.7
+
+
+def parse_doubt(value) -> tuple:
+    """`0.55 :: one-line reason` -> (0.55, 'one-line reason'). Raises ValueError with a plain message."""
+    parts = [x.strip() for x in str(value).split("::")]
+    if len(parts) != 2:
+        raise ValueError("want '<confidence> :: <one-line reason>', with one '::'")
+    try:
+        conf = float(parts[0])
+    except ValueError:
+        raise ValueError("the confidence %r is not a number" % parts[0])
+    if not 0 < conf < DOUBT_BELOW:
+        raise ValueError("the confidence must be above 0 and below %s (at %s or more no marker is needed)" % (DOUBT_BELOW, DOUBT_BELOW))
+    if not parts[1]:
+        raise ValueError("the reason is empty: say why you are unsure")
+    return conf, parts[1]
+
+
+def doubt_of(g: dict):
+    """(confidence, reason) for a gem with a valid `doubt:`, else None. Never raises."""
+    if not g.get("doubt"):
+        return None
+    try:
+        return parse_doubt(g["doubt"])
+    except ValueError:
+        return None
 
 
 def parse_text(text: str) -> tuple:
@@ -408,6 +437,11 @@ def check_problems(root: Path, source: Path = None) -> tuple:
                 last_day = day
             except (ValueError, IndexError, AssertionError):
                 errors.append("%s: bad credence_log entry %r (want 'YYYY-MM-DD | 0.7 | basis', dates in order)" % (i, item))
+        if g.get("doubt"):
+            try:
+                parse_doubt(g["doubt"])
+            except ValueError as e:
+                errors.append("%s: bad doubt %r: %s" % (i, g["doubt"], e))
         checks = []
         for item in g.get("checked_by", []):
             parts = [x.strip() for x in item.split("::")]
@@ -607,6 +641,22 @@ def cmd_weighs(root: Path) -> int:
     return 1 if errors else 0
 
 
+def doubt_items(root: Path) -> list:
+    """[(gem id, confidence, reason)] for every gem with a valid `doubt:`, least sure first."""
+    gems, _ = load_gems(root)
+    rows = [(i, d[0], d[1]) for i, g in gems.items() for d in [doubt_of(g)] if d]
+    return sorted(rows, key=lambda r: (r[1], r[0]))
+
+
+def cmd_doubts(root: Path) -> int:
+    """Gems I am unsure about, least sure first, each with why."""
+    rows = doubt_items(root)
+    for i, conf, reason in rows:
+        print("%.2f  %s\n      %s" % (conf, i, reason))
+    print("%d gems carry a doubt" % len(rows))
+    return 0
+
+
 def cmd_coverage(root: Path) -> int:
     from collections import Counter
     gems, _ = load_gems(root)
@@ -716,6 +766,7 @@ def main(argv=None) -> int:
     sub.add_parser("context")
     sub.add_parser("clashes")
     sub.add_parser("weighs")
+    sub.add_parser("doubts")
     sub.add_parser("coverage")
     sub.add_parser("usage")
     sub.add_parser("unchecked")
@@ -726,7 +777,7 @@ def main(argv=None) -> int:
     if a.cmd == "deps":
         return cmd_deps(a.root, a.gem_id)
     return {"tensions": cmd_tensions, "roots": cmd_roots, "gaps": cmd_gaps,
-            "summary": cmd_summary, "context": cmd_context, "clashes": cmd_clashes, "weighs": cmd_weighs, "coverage": cmd_coverage, "usage": cmd_usage, "unchecked": cmd_unchecked, "history": cmd_history}[a.cmd](a.root)
+            "summary": cmd_summary, "context": cmd_context, "clashes": cmd_clashes, "weighs": cmd_weighs, "doubts": cmd_doubts, "coverage": cmd_coverage, "usage": cmd_usage, "unchecked": cmd_unchecked, "history": cmd_history}[a.cmd](a.root)
 
 
 if __name__ == "__main__":

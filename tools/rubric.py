@@ -6,7 +6,9 @@
 
 Reads audits/reviews/log.jsonl, one JSON object per line, appended by the explorer's review queue:
   {"ts", "gem", "reviewer", "verdict": "checked"|"sent_back", "reason": criterion id | "other" | "", "note",
-   "rubric_version", "lint": [criterion ids flagged at review time]}
+   "rubric_version", "lint": [criterion ids flagged at review time], "my_confidence": 0.55 | null}
+my_confidence is my own confidence in the gem as I had it (from its `doubt:`), recorded so it can be scored against the
+reviewer's verdict (see "My calibration" in the report). Older lines without it are ignored there.
 
 Like `ledger.py progress`, it gives no verdict below 10 reviews. Nothing here changes the rubric: the owner reads the
 proposals and bumps the version by hand. Known risk (Goodhart): a gem can be edited to pass the lint without getting
@@ -29,6 +31,7 @@ import gems as G  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 MIN_REVIEWS = 10
 MIN_FLAGGED = 3
+CAL_BINS = ((0.0, 0.3, "under 0.3"), (0.3, 0.5, "0.3 to 0.5"), (0.5, 0.7, "0.5 to 0.7"), (0.7, 1.01, "0.7 or more"))
 LOG_REL = Path("audits") / "reviews" / "log.jsonl"
 VERDICTS = ("checked", "sent_back")
 
@@ -66,6 +69,27 @@ def _note_key(note: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", (note or "").lower())).strip()
 
 
+def calibration(log: list) -> dict:
+    """My stated confidence against the reviewer's verdict. Outcome 1 = checked (they agreed with the gem as I had it),
+    0 = sent back. Entries without a numeric my_confidence are ignored. Gives no verdict below MIN_REVIEWS."""
+    rows = []
+    for e in log:
+        c = e.get("my_confidence")
+        if isinstance(c, (int, float)) and not isinstance(c, bool) and 0 < c < 1:
+            rows.append((float(c), 1 if e["verdict"] == "checked" else 0))
+    n = len(rows)
+    out = {"n": n, "enough": n >= MIN_REVIEWS, "mean_conf": None, "agreed": None, "brier": None, "bins": []}
+    if n:
+        out["mean_conf"] = sum(c for c, _ in rows) / n
+        out["agreed"] = sum(o for _, o in rows) / n
+        out["brier"] = sum((c - o) ** 2 for c, o in rows) / n
+    for lo, hi, label in CAL_BINS:
+        b = [(c, o) for c, o in rows if lo <= c < hi]
+        if b:
+            out["bins"].append({"label": label, "n": len(b), "mean_conf": sum(c for c, _ in b) / len(b), "agreed": sum(o for _, o in b) / len(b)})
+    return out
+
+
 def analyse(root: Path) -> dict:
     root = Path(root)
     log, bad = load_log(root)
@@ -75,7 +99,8 @@ def analyse(root: Path) -> dict:
     n = len(log)
     sent = [e for e in log if e["verdict"] == "sent_back"]
     res = {"n": n, "bad_lines": bad, "checked": n - len(sent), "sent_back": len(sent), "rubric_version": rubric["version"],
-           "enough": n >= MIN_REVIEWS, "base_rate": _rate(len(sent), n), "criteria": {}, "uncovered": [], "halves": None, "current": None}
+           "enough": n >= MIN_REVIEWS, "base_rate": _rate(len(sent), n), "criteria": {}, "uncovered": [], "halves": None, "current": None,
+           "calibration": calibration(log)}
     for cid in mech:
         flagged = [e for e in log if cid in (e.get("lint") or [])]
         tp = sum(1 for e in flagged if e["verdict"] == "sent_back")
@@ -131,8 +156,21 @@ def cmd_report(root: Path) -> int:
     if res["current"]:
         c = res["current"]
         print("palace now: %d of %d gems pass every mechanical check (%s)" % (c["gems"] - c["flagged"], c["gems"], _pct(c["pass_rate"])))
+    cal = res["calibration"]
+    print("\nMy calibration (how sure I said I was, against what you decided)")
+    if not cal["enough"]:
+        print("  insufficient data (needs %d reviews with a stated confidence); %d so far" % (MIN_REVIEWS, cal["n"]))
+    else:
+        print("  %d reviews with a stated confidence: I averaged %s sure, you agreed with the gem as I had it %s of the time, Brier %.3f (always saying 50%% scores 0.250; lower is better)"
+              % (cal["n"], _pct(cal["mean_conf"]), _pct(cal["agreed"]), cal["brier"]))
+        gap = cal["mean_conf"] - cal["agreed"]
+        print("  reading: " + ("I am overconfident: I claim more certainty than you confirm." if gap > 0.1 else
+                              "I am underconfident: you confirm more than I claim." if gap < -0.1 else "my stated confidence is about right so far."))
+        print("  %-14s %4s %12s %16s" % ("confidence", "n", "I said", "you agreed"))
+        for b in cal["bins"]:
+            print("  %-14s %4d %12s %16s" % (b["label"], b["n"], _pct(b["mean_conf"]), _pct(b["agreed"])))
     if not res["enough"]:
-        print("verdict: insufficient data (needs %d reviews)" % MIN_REVIEWS)
+        print("\nverdict: insufficient data (needs %d reviews)" % MIN_REVIEWS)
         return 0
     print("\nDo the mechanical flags predict being sent back? (base rate of sent back: %s)" % _pct(res["base_rate"]))
     print("%-22s %7s %9s %10s %8s %8s   reading" % ("criterion", "flagged", "sent back", "precision", "caught", "recall"))

@@ -6,6 +6,7 @@ plain: Build in a cushion: buy only when being somewhat wrong still leaves you f
 layer: tenet
 grounding: derived
 status: proposed
+doubt: 0.65 :: Kept as derived with a stated extra premise. The reader was only moderately sure the premise is plain.
 kind: heuristic
 provenance: berkshire
 ref: Tenet 1

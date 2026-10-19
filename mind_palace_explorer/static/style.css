@@ -385,3 +385,6 @@ label.pick small { color: var(--muted); }
 .clash.tension .bolt { background: var(--warn); }
 .clash.tension .why { border-left: 3px solid var(--warn); padding-left: 8px; }
 .kindrow { margin: 0 0 4px; }
+
+.doubt { margin: 6px 0 8px; padding: 6px 10px; border-left: 4px solid var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); border-radius: 6px; font-size: 13px; }
+.doubt-pill { cursor: help; }

@@ -6,6 +6,7 @@ plain: Use ideas from many fields, so you are not the person with a hammer who s
 layer: tenet
 grounding: derived
 status: proposed
+doubt: 0.55 :: Re-parented to Keep alternatives alive after an independent read. A bet remains that models from other fields beat a specialist's.
 kind: heuristic
 provenance: berkshire
 ref: Tenet 8

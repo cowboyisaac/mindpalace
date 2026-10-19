@@ -2,6 +2,7 @@
 id: berkshire.rules.buffett-defining-risk
 title: "Judge risk as the chance of permanent loss from the business, not as price volatility"
 status: proposed
+doubt: 0.45 :: Filed under Avoid ruin. Its main act, separating price swings from risk, may belong under Mr. Market.
 kind: definition
 provenance: berkshire
 ref: Buffett, 1993 letter

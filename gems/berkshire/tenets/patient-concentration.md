@@ -6,6 +6,7 @@ plain: When you truly have an edge, bet big on a few things and be patient.
 layer: tenet
 grounding: native
 status: proposed
+doubt: 0.65 :: Marked native after an independent read. Sizing a bet to your edge follows from the foundation, but holding few positions does not.
 kind: heuristic
 provenance: berkshire
 ref: Tenet 7

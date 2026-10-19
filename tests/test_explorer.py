@@ -60,6 +60,13 @@ class ExplorerTests(unittest.TestCase):
         data = server.build_data(d)
         self.assertEqual([p["kind"] for p in data["pairs"]], ["tension"])
 
+    def test_payload_carries_parsed_doubt_and_null_without(self):
+        d = make_repo({"1": {"opposes": "doubt: 0.55 :: the extra premise is a guess\n"}, "2": {}})
+        by_id = {g["id"]: g for g in server.build_data(d)["gems"]}
+        self.assertEqual(by_id["t.a.1"]["doubt"], {"confidence": 0.55, "reason": "the extra premise is a guess"})
+        self.assertIsNone(by_id["t.a.2"]["doubt"])
+        json.dumps(by_id["t.a.1"])
+
     def test_version_changes_when_a_gem_is_edited(self):
         d = make_repo({"1": {}})
         before = server.tree_version(d)
@@ -227,6 +234,30 @@ class WriteApiTests(unittest.TestCase):
         self.assertEqual(ids, ["foundation.p1", "t.tenets.ten"])
         item = self.call("GET", "/api/review", token=False)[1]["items"][0]
         self.assertEqual((item["name"], item["kind"], item["blast"]), ("Bayesian", "foundation", 1))
+
+    def set_doubt(self, rel, conf, reason="the derivation is a guess"):
+        p = self.d / "gems" / rel
+        text = p.read_text()
+        key = "falsifier:"
+        p.write_text(text.replace(key, "doubt: %s :: %s\n%s" % (conf, reason, key), 1))
+
+    def test_queue_puts_unsure_gems_first_least_sure_first(self):
+        self.assertEqual(self.queue_ids(), ["foundation.p1", "t.tenets.ten"])
+        self.set_doubt("t/tenets/ten.md", 0.55)
+        self.assertEqual(self.queue_ids(), ["t.tenets.ten", "foundation.p1"])
+        items = {i["id"]: i for i in self.call("GET", "/api/review", token=False)[1]["items"]}
+        self.assertEqual(items["t.tenets.ten"]["doubt"], {"confidence": 0.55, "reason": "the derivation is a guess"})
+        self.assertIsNone(items["foundation.p1"]["doubt"])
+        self.set_doubt("foundation/p1.md", 0.4)
+        self.assertEqual(self.queue_ids(), ["foundation.p1", "t.tenets.ten"])
+
+    def test_verdicts_log_my_confidence_from_the_doubt_or_null(self):
+        self.set_doubt("t/tenets/ten.md", 0.55)
+        self.assertEqual(self.call("POST", "/api/review", {"gem": "t.tenets.ten", "verdict": "checked"})[0], 200)
+        self.assertEqual(self.call("POST", "/api/review", {"gem": "foundation.p1", "verdict": "sent_back", "reason": "other", "note": "too broad"})[0], 200)
+        first, second = self.log()
+        self.assertEqual((first["gem"], first["my_confidence"]), ("t.tenets.ten", 0.55))
+        self.assertEqual((second["gem"], second["my_confidence"]), ("foundation.p1", None))
 
     def test_checked_verdict_records_the_check_and_logs_it_but_never_accepts(self):
         before = (self.d / "gems" / "foundation" / "p1.md").read_text()

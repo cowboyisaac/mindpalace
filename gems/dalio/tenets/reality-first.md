@@ -6,6 +6,7 @@ plain: Deal with the world as it is, not as you wish it were.
 layer: tenet
 grounding: derived
 status: proposed
+doubt: 0.55 :: Re-parented to Checkable method, Suspect your favorites and Expected value after an independent read, because the single parent did not carry it.
 kind: heuristic
 provenance: dalio
 ref: Tenet 1

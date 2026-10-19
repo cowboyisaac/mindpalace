@@ -6,6 +6,7 @@ plain: Argue it out to find the truth, then once it is decided, everyone pulls t
 layer: tenet
 grounding: derived
 status: proposed
+doubt: 0.55 :: Kept as derived with a stated extra premise. The commit norm does not follow from the foundation.
 kind: heuristic
 provenance: dalio
 ref: Tenet 8

@@ -2,6 +2,7 @@
 id: a16z.rules.andreessen-delegate-with-latitude
 title: "Let her run it with clear expected results and do not micromanage"
 status: proposed
+doubt: 0.50 :: Filed under Stage-fit hiring. Its act, not micromanaging a delegated function, may belong under Peacetime, wartime.
 kind: heuristic
 provenance: a16z
 ref: Andreessen, The Pmarca Guide to Startups, Part 8

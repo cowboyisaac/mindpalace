@@ -155,6 +155,52 @@ class Tests(unittest.TestCase):
         self.assertTrue(all(fl for fl in flagged.values()))
         self.assertIn("flagged", run(gemlint.main, ["--summary"]))
 
+    def test_calibration_computed_on_a_synthetic_log(self):
+        log = []
+        def add(conf, verdict, n):
+            for _ in range(n):
+                e = entry(len(log), verdict)
+                e["my_confidence"] = conf
+                log.append(e)
+        add(0.6, "checked", 3); add(0.6, "sent_back", 3)
+        add(0.4, "checked", 1); add(0.4, "sent_back", 3)
+        add(0.2, "sent_back", 2)
+        log += [entry(20, "checked"), dict(entry(21, "sent_back"), my_confidence=None)]
+        d = make_root(log)
+        c = rubric.analyse(d)["calibration"]
+        self.assertTrue(c["enough"])
+        self.assertEqual(c["n"], 12)
+        self.assertAlmostEqual(c["mean_conf"], 5.6 / 12)
+        self.assertAlmostEqual(c["agreed"], 4 / 12)
+        self.assertAlmostEqual(c["brier"], 2.48 / 12)
+        self.assertEqual([(b["label"], b["n"]) for b in c["bins"]], [("under 0.3", 2), ("0.3 to 0.5", 4), ("0.5 to 0.7", 6)])
+        self.assertAlmostEqual(c["bins"][2]["agreed"], 0.5)
+        out = run(rubric.cmd_report, d)
+        self.assertIn("My calibration", out)
+        self.assertIn("overconfident", out)
+        self.assertIn("0.207", out)
+
+    def test_calibration_refuses_below_ten_reviews_with_a_stated_confidence(self):
+        log = [dict(entry(i, "checked" if i % 2 else "sent_back"), my_confidence=0.5) for i in range(9)] + [entry(30 + i, "checked") for i in range(5)]
+        d = make_root(log)
+        c = rubric.analyse(d)["calibration"]
+        self.assertEqual((c["n"], c["enough"]), (9, False))
+        out = run(rubric.cmd_report, d)
+        self.assertIn("insufficient data (needs 10 reviews with a stated confidence); 9 so far", out)
+        self.assertNotIn("Brier", out)
+
+    def test_calibration_ignores_old_lines_and_bad_values(self):
+        log = [entry(1, "checked"), dict(entry(2, "checked"), my_confidence="0.5"), dict(entry(3, "checked"), my_confidence=True),
+               dict(entry(4, "checked"), my_confidence=1.5), dict(entry(5, "checked"), my_confidence=0), dict(entry(6, "checked"), my_confidence=0.5)]
+        self.assertEqual(rubric.calibration(log)["n"], 1)
+        self.assertEqual(rubric.calibration([])["n"], 0)
+
+    def test_missing_log_has_no_calibration(self):
+        d = Path(tempfile.mkdtemp())
+        c = rubric.analyse(d)["calibration"]
+        self.assertEqual((c["n"], c["enough"], c["brier"]), (0, False, None))
+        self.assertIn("insufficient data (needs 10 reviews with a stated confidence); 0 so far", run(rubric.cmd_report, d))
+
     def test_missing_log_is_zero_reviews(self):
         d = Path(tempfile.mkdtemp())
         self.assertEqual(rubric.analyse(d)["n"], 0)

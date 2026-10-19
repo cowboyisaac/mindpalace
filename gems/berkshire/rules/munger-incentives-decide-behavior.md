@@ -2,6 +2,7 @@
 id: berkshire.rules.munger-incentives-decide-behavior
 title: "Look first at the incentives facing whoever decides"
 status: proposed
+doubt: 0.50 :: Filed under Know your biases. It is a lens on other people's behaviour, so Many models may fit better.
 kind: empirical-claim
 provenance: berkshire
 ref: Munger, Worldly Wisdom (1994)
