@@ -728,11 +728,12 @@ function renderMe() {
     const kids = tenets.filter(g => g.because.includes(p.id));
     const by = schools.map(s => [s, kids.filter(k => k.school === s.id)]).filter(([, k]) => k.length);
     const total = closureFull(p.id).size;
-    const hit = !q || (p.title + ' ' + p.prescribes).toLowerCase().includes(q);
+    const hit = !q || (p.ref + ' ' + p.title + ' ' + p.prescribes).toLowerCase().includes(q);
     const chips = by.map(([s, k]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(k.length, 'tenet')}</span>`).join('') || '<span class="sub">no school uses it yet</span>';
     return `<details class="fold ${hit ? '' : 'dim'}">
-      <summary><span class="ftitle">${esc(p.title)}${plainLine(p)}</span><span class="fsum">${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
+      <summary><span class="ftitle fname">${esc(p.ref)}${plainLine(p)}</span><span class="fsum">${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
       <div class="fbody">
+        <p><b>Formal statement:</b> ${esc(p.title)}</p>
         <p><b>In practice:</b> ${esc(p.prescribes)}</p>
         <p>${voicePill(p)}${pill(lab('evidence', p.evidence), 'good')}${p.falsifier ? pill('says what would prove it wrong', 'good') : ''}</p>
         <h4>Why it holds (extended readings)</h4><ul>${(p.readings || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>

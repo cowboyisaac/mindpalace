@@ -54,7 +54,7 @@ Every gem lives in exactly one layer, and its folder says which. Dependencies on
 
 | Layer | Name | Folder | What it is |
 |---|---|---|---|
-| 1 | **Foundation** | `gems/foundation/` | **My own** meta principles. They hold for any reasoner, so every school may rest on them. Today: Bayesian updating, decision under uncertainty, and a survival constraint (fix the worst loss you can survive, then maximize expected value inside it). Each carries a falsifier and extended readings (Cox, Dutch book, von Neumann-Morgenstern, value of information). |
+| 1 | **Foundation** | `gems/foundation/` | **My own** meta principles. They hold for any reasoner, so every school may rest on them. Today: Bayesian, Expected value, and Survival first (fix the worst loss you can survive, then maximize expected value inside it). Each carries a falsifier and extended readings (Cox, Dutch book, von Neumann-Morgenstern, value of information). |
 | 2 | **Tenets** | `gems/<school>/tenets/` | A school's own meta principles: the dozen or so ideas that explain its many rules (Dalio has ten). A tenet is either `grounding: derived` (it rests on my foundation, and says why) or `grounding: native` (the school's own commitment, not derivable from mine, and it says why not). |
 | 3 | **Rules** | `gems/<school>/rules/` | The school's concrete principles, as written in its source: paraphrase, a short quote, a page. Each rests on a tenet. |
 

@@ -6,7 +6,7 @@ layer: foundation
 status: proposed
 kind: invariant
 provenance: mine
-ref: Bayesian updating
+ref: Bayesian
 applies_when: you must form or revise a belief under uncertainty
 prescribes: keep a calibrated degree of confidence in each claim; when evidence arrives, shift it in proportion to how much more likely that evidence is if the claim is true than if it is false; weigh a report by the reliability of its source
 evidence: proof

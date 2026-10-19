@@ -6,7 +6,7 @@ layer: foundation
 status: proposed
 kind: invariant
 provenance: mine
-ref: Decision under uncertainty
+ref: Expected value
 applies_when: you must choose between actions whose outcomes are uncertain
 prescribes: weigh each option by the probability and value of its outcomes, including later effects; keep investigating only while the expected gain from knowing more exceeds the cost of waiting
 evidence: proof

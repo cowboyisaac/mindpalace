@@ -259,6 +259,7 @@ blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--line
 .fold[open] > summary::before { content: "▾"; }
 .fold > summary:hover { background: var(--chip); border-radius: 10px; }
 .ftitle { font-weight: 600; }
+.fname { font-size: 18px; }
 .fsum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; justify-content: flex-end; text-align: right; }
 .fbody { padding: 2px 16px 14px; border-top: 1px solid var(--line); }
 .fbody h4 { margin: 14px 0 6px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
