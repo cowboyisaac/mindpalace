@@ -23,19 +23,17 @@ sys.path.insert(0, str(ROOT / "tools"))
 import gems as G  # noqa: E402
 import outline as OL  # noqa: E402
 
-OUTLINE_SOURCES = {"dalio": "sources/principles.txt"}
 
-GEM_FIELDS = ["id", "title", "layer", "status", "kind", "provenance", "level", "ref", "page", "quote", "part_of",
+GEM_FIELDS = ["id", "title", "plain", "layer", "grounding", "where", "status", "kind", "provenance", "level", "ref", "page", "quote", "part_of",
               "applies_when", "prescribes", "evidence", "falsifier", "created"]
-GEM_LISTS = ["because", "uses", "axes", "routes", "claims", "opposes", "readings"]
+GEM_LISTS = ["because", "uses", "axes", "routes", "claims", "opposes", "readings", "support"]
 FINDING_FIELDS = ["id", "class", "confidence", "status", "steelman", "routing_rule"]
 
 
 def tree_version(root: Path) -> str:
     h = hashlib.sha1()
     paths = list((root / "gems").rglob("*")) + list((root / "audits").rglob("*.md")) + list((root / "outline").rglob("*"))
-    src = root / "sources" / "principles.txt"
-    paths.append(src)
+    paths += list((root / "sources").rglob("*.txt"))
     for p in sorted(paths):
         try:
             st = p.stat()
@@ -50,8 +48,9 @@ def outline_payload(root: Path) -> dict:
     out = {}
     for pf in sorted((root / "gems").rglob("placement.txt")):
         school = pf.parent.name
-        src = root / OUTLINE_SOURCES.get(school, "-")
-        titles = OL.load_titles(src) if school in OUTLINE_SOURCES and src.is_file() else {}
+        src_rel = G.load_schools(root).get(school, {}).get("source", "")
+        src = root / src_rel if src_rel else None
+        titles = OL.load_titles(src) if src is not None and src.is_file() else {}
         pls = OL.load_placements(pf)
         items = [{"ref": i["ref"], "level": i["level"], "parent": i["parent"], "title": titles.get(i["ref"], ""),
                   "placement": pls.get(i["ref"])} for i in OL.load_index(root / "outline" / (school + ".txt"))]
@@ -59,32 +58,19 @@ def outline_payload(root: Path) -> dict:
     return out
 
 
-def placed_edges(gems: dict, outline: dict) -> list:
-    """A rule gem relies on the core its nearest placed outline ancestor sits under (derived, never authored)."""
-    edges = []
-    for school, o in outline.items():
-        idx = {i["ref"]: i for i in o["items"]}
-        for gid, g in gems.items():
-            parts = gid.split(".")
-            if (g.get("layer") or "rule") != "rule" or parts[0] != school or len(parts) < 3:
-                continue
-            cur = idx.get("%s:%s" % (parts[1], ".".join(parts[2:])))
-            while cur and not (cur["placement"] and cur["placement"]["primary"]):
-                cur = idx.get(cur["parent"]) if cur["parent"] else None
-            if cur:
-                edges.append({"source": gid, "target": "%s.core.%s" % (school, cur["placement"]["primary"]), "type": "placed"})
-    return edges
-
-
 def build_data(root: Path) -> dict:
     gems, load_errors = G.load_gems(root)
     axes = G.load_all_axes(root)
     questions = G.load_all_questions(root)
     schools = G.load_schools(root)
+    verified = G.verified_schools(root)
+    for s in schools.values():
+        s["verified"] = s["id"] in verified
+        s["n_gems"] = sum(1 for i in gems if G.school_of(i) == s["id"])
     pairs, _ = G.clash_pairs(gems, axes)
+    a_school = G.axes_school(root)
     findings, _ = G.load_findings(root)
-    source = root / "sources" / "principles.txt"
-    errors, warnings, _ = G.check_problems(root, source if source.exists() else None)
+    errors, warnings, _ = G.check_problems(root)
 
     by_gem_warn = {}
     for w in warnings:
@@ -95,6 +81,7 @@ def build_data(root: Path) -> dict:
     for i, g in gems.items():
         rec = {k: g.get(k, "") for k in GEM_FIELDS}
         rec["layer"] = g.get("layer") or "rule"
+        rec["voice"] = G.voice_of(rec["layer"])
         rec["school"] = G.school_of(i)
         for k in GEM_LISTS:
             rec[k] = list(g.get(k, []))
@@ -117,12 +104,13 @@ def build_data(root: Path) -> dict:
             edges.append({"source": i, "target": t, "type": "uses"})
 
     outline = outline_payload(root)
-    edges.extend(placed_edges(gems, outline))
+    edges.extend({"source": s_, "target": t_, "type": "placed"} for s_, t_ in G.placed_edges(root, gems))
 
     out_findings = []
     for f in findings:
         rec = {k: f.get(k, "") for k in FINDING_FIELDS}
         rec["gems"] = list(f.get("gems", []))
+        rec["school"] = G.school_of(rec["gems"][0]) if rec["gems"] else ""
         rec["body"] = f.get("_body", "")
         rec["path"] = str(f["_path"].relative_to(root))
         out_findings.append(rec)
@@ -131,13 +119,13 @@ def build_data(root: Path) -> dict:
         "version": tree_version(root),
         "gems": out_gems,
         "edges": edges,
-        "axes": G.axis_table(gems, axes, questions),
-        "pairs": pairs,
+        "axes": [dict(r, school=a_school.get(r["name"], "")) for r in G.axis_table(gems, axes, questions)],
+        "pairs": [dict(p, school=G.school_of(p["a"])) for p in pairs],
         "schools": list(schools.values()),
         "outline": outline,
         "findings": out_findings,
         "problems": {"errors": errors + load_errors, "warnings": warnings},
-        "quotes_verified": source.exists(),
+        "quotes_verified": bool(verified),
     }
 
 

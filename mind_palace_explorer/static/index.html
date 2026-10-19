@@ -13,13 +13,9 @@
   <input id="search" type="search" placeholder="Search claims  ( / )" autocomplete="off" aria-label="Search claims">
   <div id="live" class="live" title="Refreshes automatically when gem files change">connecting</div>
 </header>
-<nav class="tabs" role="tablist" aria-label="Views">
-  <button role="tab" data-view="graph" aria-selected="true">Map</button>
-  <button role="tab" data-view="foundations" aria-selected="false">Foundations</button>
-  <button role="tab" data-view="tensions" aria-selected="false">Tensions</button>
-  <button role="tab" data-view="outline" aria-selected="false">Outline</button>
-  <button role="tab" data-view="findings" aria-selected="false">Findings</button>
-</nav>
+<nav id="worlds" class="worlds" aria-label="Where you are working"></nav>
+<div id="ctxbar" class="ctxbar"></div>
+<nav id="subtabs" class="tabs" role="tablist" aria-label="Views"></nav>
 <main class="layout" id="layout">
   <aside class="controls" id="controls" aria-label="Map controls">
     <section>
@@ -28,7 +24,8 @@
         <option value="kind">Kind of claim</option>
         <option value="evidence">Evidence cited</option>
         <option value="falsifier">Can it be proven wrong?</option>
-        <option value="layer">Layer (roots, cores, rules)</option>
+        <option value="layer">Layer (foundation, tenets, rules)</option>
+        <option value="school">School</option>
         <option value="status">Status</option>
       </select>
       <ul id="legend" class="legend"></ul>
@@ -50,7 +47,7 @@
       <label class="check"><input type="checkbox" data-edge="opposes" checked> <i class="sw opposes"></i> Clashes</label>
       <label class="check"><input type="checkbox" data-edge="uses" checked> <i class="sw uses"></i> Relies on (uses)</label>
       <label class="check"><input type="checkbox" data-edge="because" checked> <i class="sw because"></i> Relies on (because)</label>
-      <label class="check"><input type="checkbox" data-edge="placed" checked> <i class="sw because"></i> Explained by a core (derived)</label>
+      <label class="check"><input type="checkbox" data-edge="placed" checked> <i class="sw because"></i> Rests on a tenet (derived)</label>
       <label class="check"><input type="checkbox" data-edge="part_of" checked> <i class="sw part_of"></i> Book outline</label>
       <p class="hint">Arrows point to what a gem relies on.</p>
     </section>
@@ -81,7 +78,9 @@
       <div id="tooltip" class="tooltip" hidden></div>
       <div class="hintbar">Drag to pan · scroll to zoom · drag a gem to pin it · double-click to unpin · Esc to clear</div>
     </div>
-    <div id="view-foundations" class="view scroll" hidden></div>
+    <div id="view-me" class="view scroll" hidden></div>
+    <div id="view-tenets" class="view scroll" hidden></div>
+    <div id="view-add" class="view scroll" hidden></div>
     <div id="view-tensions" class="view scroll" hidden></div>
     <div id="view-outline" class="view scroll" hidden></div>
     <div id="view-findings" class="view scroll" hidden></div>
