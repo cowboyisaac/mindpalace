@@ -23,7 +23,7 @@ The aim is not to crown a winner. It is to make each school's claims small enoug
 
 ## Epistemology is the method
 
-The palace is applied epistemology. Epistemology asks what counts as knowing and how to earn it, and the palace holds its own gems to those standards. That is why twelve of the fourteen foundation principles are about how to know (the other two, Expected value and Survival first, are about how to act), and why every criterion in the gem rubric (`tools/rubric.json`) names the principle it rests on. A good gem is not a matter of taste: it is one that meets the standards of knowing.
+The palace is applied epistemology. Epistemology asks what counts as knowing and how to earn it, and the palace holds its own gems to those standards. That is why thirteen of the fifteen foundation principles are about how to know (the other two, Expected value and Survival first, are about how to act), and why each criterion in the gem rubric (`tools/rubric.json`) names the principle it rests on, or says it is only a convention. A good gem is not a matter of taste: it is one that meets the standards of knowing.
 
 | A good gem or a sound process... | ...applies this principle | Where it shows up |
 |---|---|---|
@@ -56,7 +56,7 @@ Every gem lives in exactly one of three layers, and its folder says which. Each 
               voice: my reading (drafts for review)
                  |  rest on
   FOUNDATION  gems/foundation/         My own meta principles, true for any reasoner:
-  (14 today)                           Bayesian, Expected value, Survival first, ...
+  (15 today)                           Bayesian, Expected value, Survival first, ...
               voice: my own
 ```
 
@@ -148,7 +148,7 @@ Every gem lives in exactly one layer, and its folder says which. Dependencies on
 
 | Layer | Name | Folder | What it is |
 |---|---|---|---|
-| 1 | **Foundation** | `gems/foundation/` | **My own** meta principles. They hold for any reasoner, so every school may rest on them. Today fourteen. Three to start: Bayesian, Expected value, and Survival first (fix the worst loss you can survive, then maximize expected value inside it). Eleven drafted from the epistemology literature (Bacon, Hume, Mill, Clifford, James, Peirce, Popper, Kuhn, Lakatos and encyclopedia entries), on how to know: Test by refutation, Suspect your favorites, Hear both sides, Trust testimony, Keep alternatives alive, Research programmes, Pragmatic meaning, Evidence duty, Checkable method, Reflective equilibrium, Knowledge not luck. Each carries a falsifier and what its test assumes; the first three carry extended readings (Cox, Dutch book, von Neumann-Morgenstern, value of information) and the eleven list the works they draw on. |
+| 1 | **Foundation** | `gems/foundation/` | **My own** meta principles. They hold for any reasoner, so every school may rest on them. Today fifteen. Three to start: Bayesian, Expected value, and Survival first (fix the worst loss you can survive, then maximize expected value inside it). Eleven drafted from the epistemology literature (Bacon, Hume, Mill, Clifford, James, Peirce, Popper, Kuhn, Lakatos and encyclopedia entries), on how to know: Test by refutation, Suspect your favorites, Hear both sides, Trust testimony, Keep alternatives alive, Research programmes, Pragmatic meaning, Evidence duty, Checkable method, Reflective equilibrium, Knowledge not luck. One more comes from the owner's own idea, Reality decides (the world's response, weighted by how clear it is, is the judge of a belief or a plan). Each carries a falsifier and what its test assumes; the first three carry extended readings (Cox, Dutch book, von Neumann-Morgenstern, value of information) and the eleven list the works they draw on. |
 | 2 | **Tenets** | `gems/<school>/tenets/` | A school's own meta principles: the dozen or so ideas that explain its many rules (Dalio has ten). A tenet is either `grounding: derived` (it rests on my foundation, and says why) or `grounding: native` (the school's own commitment, not derivable from mine, and it says why not). |
 | 3 | **Rules** | `gems/<school>/rules/` | The school's concrete principles, as written in its source: paraphrase, a short quote, a page. Each rests on a tenet. |
 
@@ -284,4 +284,4 @@ Findings live in `audits/<scope>/findings/` and carry a class, a confidence, the
 
 ## Status
 
-Three schools (Dalio, Berkshire Hathaway, a16z) and fourteen foundation principles. Every tenet, derivation and foundation principle is a first draft; nothing has been accepted, and the ledger is empty. The original pilot, Dalio's Work Principles chapter 5 (29 gems), is written up and partly retracted in `audits/work-5/REPORT.md`: an independent read found that its findings and 17 of its 19 clashes did not hold, and they were removed. Today there are no clashes, no tensions to weigh and no open findings; 21 tenet derivations were re-checked and 9 became native.
+Three schools (Dalio, Berkshire Hathaway, a16z) and fifteen foundation principles. Every tenet, derivation and foundation principle is a first draft; nothing has been accepted, and the ledger is empty. The original pilot, Dalio's Work Principles chapter 5 (29 gems), is written up and partly retracted in `audits/work-5/REPORT.md`: an independent read found that its findings and 17 of its 19 clashes did not hold, and they were removed. Today there are no clashes, no tensions to weigh and no open findings; 21 tenet derivations were re-checked and 9 became native.
