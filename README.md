@@ -40,7 +40,7 @@ The palace is applied epistemology. Epistemology asks what counts as knowing and
 
 In Lakatos's terms the foundation is the hard core, and the rubric, lint and authoring skill are the protective belt around it, which can change when evidence says so. Progress is judged by the review loop and the ledger. The mapping above is my reading and a draft for the owner to review.
 
-Two honest limits. Epistemology does not tell us facts about the universe; it tells us how to earn belief about them, and the empirical part is the outcomes the ledger records. And the palace takes a side on a live dispute without saying so: its layering (foundation, then tenets, then rules) is foundationalist, with the "contact with the world" check as the answer to coherentism's isolation objection. The `epistemology` school remains only as the source texts behind these principles and four contested positions (foundations vs coherence, the will to believe, paradigm crisis) that the foundation does not settle.
+Two honest limits. Epistemology does not tell us facts about the universe; it tells us how to earn belief about them, and the empirical part is the outcomes the ledger records. And the palace takes a side on a live dispute without saying so: its layering (foundation, then tenets, then rules) is foundationalist, with the "contact with the world" check as the answer to coherentism's isolation objection. Positions the foundation does not settle (foundations vs coherence, the will to believe, paradigm change) are not modelled.
 
 ## The structure at a glance
 
@@ -60,10 +60,9 @@ Every gem lives in exactly one of three layers, and its folder says which. Each 
               voice: my own
 ```
 
-- **Schools** (`dalio`, `berkshire`, `epistemology`, `a16z`) are the minds being studied. Each has its own tenets and rules and relies only on itself and the foundation. Two schools never reference each other directly; they connect only through a foundation principle both rest on.
-- **The foundation is the owner's.** It is where I state what I hold independent of any author. A principle belongs there when it holds for any reasoner. A contested position (say, foundationalism against coherentism in epistemology) stays inside a school, because the foundation should not pretend a live dispute is settled.
+- **Schools** (`dalio`, `berkshire`, `a16z`) are the minds being studied. Each has its own tenets and rules and relies only on itself and the foundation. Two schools never reference each other directly; they connect only through a foundation principle both rest on.
+- **The foundation is the owner's.** It is where I state what I hold independent of any author. A principle belongs there when it holds for any reasoner. A contested position stays inside the school that holds it, because the foundation should not pretend a live dispute is settled.
 - **A tenet is either derived or native.** Derived means it rests on a foundation principle and says why. Native means it is the school's own commitment, not derivable from mine, and it says why not. The count of native tenets is a map of where a school genuinely differs from my foundation.
-- **Rules usually rest on a tenet, but may rest directly on the foundation.** Where an author's words state a principle that is itself in the foundation (50 of the epistemology texts' 63 rules do, under Bayesian and the eleven principles drafted from them), the rule sits straight under it with no tenet in between.
 
 ## One chain, end to end
 
@@ -147,7 +146,7 @@ Every gem lives in exactly one layer, and its folder says which. Dependencies on
 
 | Layer | Name | Folder | What it is |
 |---|---|---|---|
-| 1 | **Foundation** | `gems/foundation/` | **My own** meta principles. They hold for any reasoner, so every school may rest on them. Today fourteen. Three to start: Bayesian, Expected value, and Survival first (fix the worst loss you can survive, then maximize expected value inside it). Eleven drafted from the epistemology texts, on how to know: Test by refutation, Suspect your favorites, Hear both sides, Trust testimony, Keep alternatives alive, Research programmes, Pragmatic meaning, Evidence duty, Checkable method, Reflective equilibrium, Knowledge not luck. Each carries a falsifier and what its test assumes; the first three carry extended readings (Cox, Dutch book, von Neumann-Morgenstern, value of information) and the eleven list the author rules that rest on them. |
+| 1 | **Foundation** | `gems/foundation/` | **My own** meta principles. They hold for any reasoner, so every school may rest on them. Today fourteen. Three to start: Bayesian, Expected value, and Survival first (fix the worst loss you can survive, then maximize expected value inside it). Eleven drafted from the epistemology literature (Bacon, Hume, Mill, Clifford, James, Peirce, Popper, Kuhn, Lakatos and encyclopedia entries), on how to know: Test by refutation, Suspect your favorites, Hear both sides, Trust testimony, Keep alternatives alive, Research programmes, Pragmatic meaning, Evidence duty, Checkable method, Reflective equilibrium, Knowledge not luck. Each carries a falsifier and what its test assumes; the first three carry extended readings (Cox, Dutch book, von Neumann-Morgenstern, value of information) and the eleven list the works they draw on. |
 | 2 | **Tenets** | `gems/<school>/tenets/` | A school's own meta principles: the dozen or so ideas that explain its many rules (Dalio has ten). A tenet is either `grounding: derived` (it rests on my foundation, and says why) or `grounding: native` (the school's own commitment, not derivable from mine, and it says why not). |
 | 3 | **Rules** | `gems/<school>/rules/` | The school's concrete principles, as written in its source: paraphrase, a short quote, a page. Each rests on a tenet. |
 
@@ -157,7 +156,7 @@ Each school also has its own `axes.txt` (the tensions inside it), an `outline/<s
 
 To add a mind (a school): `python3 tools/new_school.py <id> "<Name>" "<what it is>" [--source sources/<id>.txt]` scaffolds `gems/<id>/{tenets,rules}`, a tension list, and its line in `gems/schools.txt`. Then write its tenets (derived ones with `because: [foundation....]`, native ones with a note on why they are not derivable) and its rules (a short quote, a `where` pointer or page, `because: [<id>.tenets....]`). A school with a local source text gets every quote checked against it. The browser picks the new school up automatically.
 
-Schools so far (counts from `gems.py usage`): `dalio` (Ray Dalio, *Principles*; 10 tenets, 29 rules written, 160 book principles placed), `berkshire` (Buffett and Munger; 11 tenets, 49 rules from the Owner's Manual, letters and talks), `epistemology` (the source texts behind the foundation's epistemic principles: 63 rules from classic essays and Stanford Encyclopedia entries, 50 of which rest directly on the foundation, plus 4 contested tenets; not a peer of the practical schools), and `a16z` (Andreessen and Horowitz's public essays and a16z crypto researchers; 12 tenets, 41 rules; the two Horowitz books need your copies: `python3 tools/ingest.py book.pdf --school a16z --name hard-thing`). Every tenet and derivation is a first draft.
+Schools so far (counts from `gems.py usage`): `dalio` (Ray Dalio, *Principles*; 10 tenets, 29 rules written, 160 book principles placed), `berkshire` (Buffett and Munger; 11 tenets, 49 rules from the Owner's Manual, letters and talks), and `a16z` (Andreessen and Horowitz's public essays and a16z crypto researchers; 12 tenets, 41 rules; the two Horowitz books need your copies: `python3 tools/ingest.py book.pdf --school a16z --name hard-thing`). Every tenet and derivation is a first draft.
 
 ## A gem
 
@@ -283,4 +282,4 @@ Findings live in `audits/<scope>/findings/` and carry a class, a confidence, the
 
 ## Status
 
-Three practical schools (Dalio, Berkshire Hathaway, a16z), the epistemology texts, and fourteen foundation principles. Every tenet, derivation and foundation principle is a first draft; nothing has been accepted, and the ledger is empty. The original pilot, Dalio's Work Principles chapter 5 (29 gems, 12 authored clashes, 6 open findings, 6 divergence runs), is written up in `audits/work-5/REPORT.md`.
+Three schools (Dalio, Berkshire Hathaway, a16z) and fourteen foundation principles. Every tenet, derivation and foundation principle is a first draft; nothing has been accepted, and the ledger is empty. The original pilot, Dalio's Work Principles chapter 5 (29 gems, 12 authored clashes, 6 open findings, 6 divergence runs), is written up in `audits/work-5/REPORT.md`.

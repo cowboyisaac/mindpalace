@@ -3,7 +3,7 @@ id: epi.P5
 class: incomplete
 confidence: 0.5
 status: applied
-gems: [epistemology.tenets.coherence]
+gems: [foundation.inquiry-method]
 steelman: Anchors can be trivial (any quote will do); a count of quotes does not show a tenet is true.
 routing_rule: Add a deterministic check that every tenet has at least one rule with a verified quote, or a logged decision, and warn otherwise. Report anchors per tenet in `gems.py usage`.
 ---

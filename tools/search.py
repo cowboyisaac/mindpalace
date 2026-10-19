@@ -2,7 +2,7 @@
 """Local full-text index over source texts and gems. Stdlib only (sqlite3 FTS5); no model calls.
 
     python3 tools/search.py "margin of safety"                 # ranked passages from sources and gems
-    python3 tools/search.py "evidence insufficient" --kind source --school epistemology
+    python3 tools/search.py "margin of safety" --kind source --school berkshire
     python3 tools/search.py --quote "belief upon insufficient evidence"   # exact verbatim spans of <=25 words, verified
     python3 tools/search.py --reindex
 

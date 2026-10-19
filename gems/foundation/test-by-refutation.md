@@ -30,6 +30,6 @@ undercutters:
 created: 2026-10-19
 ---
 
-A universal claim forbids some observation, so one genuine counter-instance sets its likelihood to zero and drives its probability to zero whatever the prior. That is the Bayesian reading of Popper's asymmetry. Popper's rejection of induction goes further than the foundation does; see the clash with the Bayesian tenet. Draft: my derivation, not yet reviewed.
+A universal claim forbids some observation, so one genuine counter-instance sets its likelihood to zero and drives its probability to zero whatever the prior. That is the Bayesian reading of Popper's asymmetry. Popper's rejection of induction goes further than the foundation does: he denies that evidence can raise a theory's standing, while the Bayesian principle allows it. That is a live tension inside my own foundation, which is Bayesian. Draft: my derivation, not yet reviewed.
 
 Draft (2026-10-19): the assumptions and undercutters were drafted by claude as my reading; not yet checked by anyone else.
