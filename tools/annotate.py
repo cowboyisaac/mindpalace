@@ -35,6 +35,25 @@ def append_item(path: Path, key: str, item: str) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def record_check(root: Path, target: str, by: str, note: str = "") -> tuple:
+    """Append a second-reader check to a gem or an audit finding. Returns (ok, message). Undoes the write if it breaks the file."""
+    if "::" in note or "::" in by or "\n" in note or "\n" in by:
+        return False, "'::' and line breaks are reserved"
+    gems, _ = G.load_gems(root)
+    findings, _ = G.load_findings(root)
+    path = gems[target]["_path"] if target in gems else next((f["_path"] for f in findings if f.get("id") == target), None)
+    if path is None:
+        return False, "unknown gem or finding %s" % target
+    before = path.read_text(encoding="utf-8")
+    append_item(path, "checked_by", "%s :: %s :: %s" % (by, datetime.date.today().isoformat(), note))
+    errors, _, _ = G.check_problems(root)
+    mine = [e for e in errors if target in e]
+    if mine:
+        path.write_text(before, encoding="utf-8")
+        return False, "; ".join(mine)
+    return True, "recorded on %s" % target
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=ROOT)

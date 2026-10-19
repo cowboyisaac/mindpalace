@@ -106,7 +106,9 @@ const fnum = f => String(f.id).split('.').pop();
 /* ---------- data ---------- */
 async function load(flash) {
   const res = await fetch('/api/data', { cache: 'no-store' });
-  setFull(await res.json());
+  const data = await res.json();
+  await loadExtras();
+  setFull(data);
   setLive(true, flash ? 'updated' : '');
 }
 
@@ -119,7 +121,7 @@ const worldColor = id => {
 const schoolName = id => { const s = S.full && S.full.schools.find(s => s.id === id); return s ? s.name : id; };
 const schoolList = () => (S.full ? S.full.schools.filter(s => s.id !== 'foundation') : []);
 
-const PSEUDO = ['me', 'add', 'search', 'about'];
+const PSEUDO = ['me', 'add', 'search', 'about', 'review', 'decisions'];
 
 function scopeData(full, ctx) {
   const gems = full.gems;
@@ -605,10 +607,10 @@ function axisBlock(row, opts) {
 
 /* ---------- views ---------- */
 const VIEWS_FOR = ctx => ctx === 'me' ? [['me', 'My principles'], ['graph', 'Map']]
-  : ctx === 'add' || ctx === 'search' || ctx === 'about' ? []
+  : PSEUDO.includes(ctx) ? []
   : [['tenets', 'Tenets'], ['outline', 'Rules'], ['tensions', 'Tensions'], ['findings', 'Findings'], ['graph', 'Map']];
-const ALL_VIEWS = ['graph', 'me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search', 'about'];
-const defaultView = ctx => ctx === 'about' ? 'about' : ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : ctx === 'search' ? 'search' : 'tenets';
+const ALL_VIEWS = ['graph', 'me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search', 'about', 'review', 'decisions'];
+const defaultView = ctx => ctx === 'review' ? 'review' : ctx === 'decisions' ? 'decisions' : ctx === 'about' ? 'about' : ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : ctx === 'search' ? 'search' : 'tenets';
 
 function setCtx(ctx, view, keepSel) {
   if (!PSEUDO.includes(ctx) && !schoolList().some(s => s.id === ctx)) ctx = 'me';
@@ -627,6 +629,8 @@ function renderChrome() {
   $('#worlds').innerHTML = `<button class="world about ${S.ctx === 'about' ? 'on' : ''}" data-ctx="about"><b>How it works</b></button>` +
     `<button class="world ${S.ctx === 'me' ? 'on' : ''}" data-ctx="me" style="--wc:${worldColor('me')}"><i class="wdot"></i><b>Me</b><small>my foundation</small></button>` +
     schools.map(s => `<button class="world ${S.ctx === s.id ? 'on' : ''}" data-ctx="${esc(s.id)}" style="--wc:${worldColor(s.id)}"><i class="wdot"></i><b>${esc(s.name.split(',')[0].split(' (')[0])}</b><small>school · ${s.n_gems} gems</small></button>`).join('') +
+    `<button class="world rev ${S.ctx === 'review' ? 'on' : ''}" data-ctx="review"><b>Review${S.review ? ' (' + S.review.items.filter(i => !i.sent_back).length + ')' : ''}</b></button>` +
+    `<button class="world rev ${S.ctx === 'decisions' ? 'on' : ''}" data-ctx="decisions"><b>Decisions</b></button>` +
     `<button class="world srch ${S.ctx === 'search' ? 'on' : ''}" data-ctx="search"><b>Search texts</b></button>` +
     `<button class="world add ${S.ctx === 'add' ? 'on' : ''}" data-ctx="add"><b>+ Add a school</b></button>`;
   const bar = $('#ctxbar'), wc = worldColor(S.ctx);
@@ -636,6 +640,10 @@ function renderChrome() {
     bar.innerHTML = `<div class="ctxmain"><b>You are in: your own foundation.</b> <span class="sub">${nF} principles that hold for any reasoner. ${nT} school tenets from ${schools.length} school${schools.length === 1 ? '' : 's'} rest on them.</span></div>`;
   } else if (S.ctx === 'about') {
     bar.innerHTML = `<div class="ctxmain"><b>How the Mind Palace works.</b> <span class="sub">Why it exists, how the three layers fit together, and what each word means. The numbers are live.</span></div>`;
+  } else if (S.ctx === 'review') {
+    bar.innerHTML = `<div class="ctxmain"><b>Review my drafts.</b> <span class="sub">Read each against the evidence, then say it holds or send it back. Your check is logged; it never accepts a gem on its own.</span></div>`;
+  } else if (S.ctx === 'decisions') {
+    bar.innerHTML = `<div class="ctxmain"><b>My decisions.</b> <span class="sub">Predictions written before the outcome, resolved once, scored honestly.</span></div>`;
   } else if (S.ctx === 'search') {
     bar.innerHTML = `<div class="ctxmain"><b>Search every text and principle.</b> <span class="sub">Ranked passages from the source texts and the gems, or exact quotes of up to 25 words you can copy into a rule.</span></div>`;
   } else if (S.ctx === 'add') {
@@ -667,6 +675,8 @@ function setView(v) {
 function renderView() {
   if (!S.data) return;
   if (S.view === 'about') renderAbout();
+  else if (S.view === 'review') renderReview();
+  else if (S.view === 'decisions') renderDecisions();
   else if (S.view === 'me') renderMe();
   else if (S.view === 'tenets') renderTenets();
   else if (S.view === 'add') renderAdd();
@@ -793,8 +803,22 @@ const ABOUT_TOOLS = [
   ['Write a rule from a quote', 'addrule.py', 'Turns a found quote into a rule under a tenet, so the author\u2019s words are never retyped.'],
   ['Check everything', 'gems.py check, verify.sh', 'Verifies structure, layers, every quote and every page against its source, then runs the tests. Run before every commit.'],
   ['Score my own calls', 'ledger.py', 'Logs predictions before the outcome, resolves them once, and scores them with Brier and calibration.'],
+  ['Review my drafts', 'Review tab', 'Shows each unchecked draft with its evidence next to it, biggest first. A verdict records a second-reader check or sends the draft back with a reason, and is logged with what the rubric flagged at the time. It never accepts a gem.'],
+  ['Log a decision', 'Decisions tab', 'Writes a prediction before the outcome is known and resolves it once. There is no edit and no delete.'],
 ];
 const ABOUT_CHAIN = ['foundation.survival', 'berkshire.tenets.avoid-ruin', 'berkshire.rules.buffett-avoid-leverage-and-ruin'];
+
+function rubricHtml() {
+  const R = S.rubric;
+  if (!R || !R.criteria || !R.criteria.length) return '';
+  const src = x => { const g = S.fullById.get(x.source); return g ? `from <button class="chip" data-go="${esc(g.id)}">${esc(nm(g))}</button>` : x.source === 'constructed' ? 'illustrative' : esc(x.source); };
+  return `<h3>Good gem, bad gem</h3>
+    <p class="sub">What a good gem looks like, one criterion at a time (rubric version ${esc(R.version)}). A script flags the ones it can check; the rest need a person. Reviewers send drafts back against these criteria, and that log is how the rubric gets better. Examples marked illustrative are made up to show the mistake.</p>
+    <div class="rubric">${R.criteria.map(c => `<div class="rcrit"><div class="rhead"><b>${esc(c.title)}</b><span class="sub">for ${esc((c.applies || []).map(a => a === 'foundation' ? 'my principles' : a + 's').join(', '))}</span>${pill(c.check === 'mechanical' ? 'a script checks it' : 'needs a person', '')}</div>
+      <p>${esc(c.why)}</p>
+      <div class="gb"><div class="good"><small>Good · ${src(c.good)}</small><p>${esc(c.good.text)}</p></div>
+      <div class="bad"><small>Bad · ${src(c.bad)}</small><p>${esc(c.bad.text)}</p><p class="sub">${esc(c.bad.why)}</p></div></div></div>`).join('')}</div>`;
+}
 
 function renderAbout() {
   const root = $('#view-about'), f = S.full;
@@ -832,6 +856,8 @@ function renderAbout() {
     <h3>The tools behind it</h3>
     <p class="sub">Scripts decide anything a script can decide: structure, search, quotes, scores. No model is used for these. Model effort is spent only on judgments a script cannot make, such as what a principle means or whether two passages really clash, and those are marked as drafts. Search is keyword retrieval, not an AI that writes answers: a quote has to be word for word, so retrieval that cannot invent text is the right tool.</p>
     <div class="agrid">${ABOUT_TOOLS.map(([t, cmd, d]) => `<div class="acard"><b>${esc(t)}</b><code>${esc(cmd)}</code><p>${esc(d)}</p></div>`).join('')}</div>
+    <p class="sub">The explorer can write in exactly two ways: review verdicts and the decisions ledger. Both only append, both go through the same scripts as the command line, and both need a token that exists only while the server runs. Everything else here is read-only.</p>
+    ${rubricHtml()}
 
     <h3>The words used here</h3>
     <dl class="awords">${ABOUT_WORDS.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
@@ -918,6 +944,231 @@ function renderSearch() {
   $('#sq').onkeydown = e => { if (e.key === 'Enter') go(); };
   ['smode', 'sschool', 'skind'].forEach(id => { $('#' + id).onchange = () => { if ($('#sq').value.trim()) go(); }; });
   $$('[data-copyq]', root).forEach(b => { b.onclick = () => { try { navigator.clipboard.writeText(SS.res[Number(b.dataset.copyq)].quote); b.textContent = 'Copied'; } catch (_) { /* clipboard unavailable */ } }; });
+}
+
+/* ---------- write paths: review verdicts and the decision ledger (append-only, guarded by a per-run token) ---------- */
+S.skipped = new Set(); S.openCards = new Set(); S.rdraft = {}; S.draft = { principles: [] }; S.sendback = null; S.resolving = null; S.review = null; S.ledger = null; S.rubric = { version: 0, criteria: [] }; S.token = '';
+
+async function loadExtras() {
+  const get = async url => { try { const r = await fetch(url, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (_) { return null; } };
+  const [rv, lg, rb] = await Promise.all([get('/api/review'), get('/api/ledger'), get('/api/rubric')]);
+  if (rv) S.review = rv;
+  if (lg) S.ledger = lg;
+  if (rb) S.rubric = rb;
+}
+
+async function mpPost(path, body) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!S.token || attempt) S.token = (await (await fetch('/api/token', { cache: 'no-store' })).json()).token;
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-MP-Token': S.token }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({ error: 'The server sent something unreadable.' }));
+    if (r.status === 403 && attempt === 0 && /token/.test(j.error || '')) continue;
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    return j;
+  }
+  throw new Error('Could not get permission to write.');
+}
+
+function toast(msg, bad) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.className = 'toast ' + (bad ? 'bad' : 'good'); t.hidden = false;
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, bad ? 7000 : 3500);
+}
+const storedReviewer = () => { try { return localStorage.getItem('mp_reviewer') || ''; } catch (_) { return ''; } };
+const reviewerName = () => (S.review && S.review.reviewer) || S.reviewerName || storedReviewer();
+const critOf = id => (S.rubric.criteria || []).find(c => c.id === id);
+const todayLocal = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+/* ---------- Review queue ---------- */
+const KIND_LABEL = { foundation: 'My principle', tenet: 'Tenet', finding: 'Audit finding' };
+
+function reviewCard(it, first) {
+  const rd = S.rdraft[it.id] || (S.rdraft[it.id] = {});
+  const open = S.openCards.has(it.id) || (first && !S.openCards.has('closed:' + it.id));
+  const flags = (it.lint || []).map(id => { const c = critOf(id); return `<span class="pill warn" title="May fall short on: ${esc(c ? c.title + '. ' + c.why : id)}">⚠ ${esc(c ? c.title : id)}</span>`; }).join('');
+  const kindPill = pill(KIND_LABEL[it.kind] + (it.kind === 'tenet' && it.grounding ? ' · ' + it.grounding : ''), '');
+  const rules = it.rules.length ? `<h4>The author's words under it (${it.rules.length}${it.rules_total > it.rules.length ? ' of ' + it.rules_total : ''}) — does the tenet really follow from these?</h4>
+      <ul class="list">${it.rules.map(r => `<li><button data-go="${esc(r.id)}"><b>${esc(r.ref)}</b> ${esc(r.title)}<span class="q">“${esc(r.quote)}”</span></button></li>`).join('')}</ul>` : '';
+  const restsOn = it.rests_on.length ? `<h4>${it.kind === 'finding' ? 'About' : 'Rests on'}</h4><p>${it.rests_on.map(x => `<button class="chip" data-go="${esc(x.id)}">${esc(x.name)}</button>`).join(' ')}</p>` : '';
+  const who = reviewerName();
+  const dis = who ? '' : ' disabled';
+  const sb = S.sendback === it.id;
+  const reasonOpts = (S.rubric.criteria || []).map(c => `<option value="${esc(c.id)}" ${rd.reason === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('') + `<option value="other" ${rd.reason === 'other' ? 'selected' : ''}>Something else</option>`;
+  return `<details class="fold rcard ${it.sent_back ? 'sentback' : ''}" data-card="${esc(it.id)}" ${open ? 'open' : ''}>
+    <summary><span class="ftitle fname">${esc(it.name)}<span class="plainline">${esc(it.kind === 'finding' ? short(it.plain, 140) : it.plain)}</span></span>
+      <span class="fsum">${kindPill}${pill(it.blast + (it.blast === 1 ? ' gem rests' : ' gems rest') + ' on it', '')}${it.sent_back ? pill('sent back', 'bad') : ''}${flags}</span></summary>
+    <div class="fbody">
+      ${it.sent_back ? `<p class="sbnote"><b>Sent back${it.sent_back.reviewer ? ' by ' + esc(it.sent_back.reviewer) : ''}:</b> ${esc(it.sent_back.note)}${it.sent_back.reason && it.sent_back.reason !== 'other' ? ' <span class="sub">(' + esc((critOf(it.sent_back.reason) || { title: it.sent_back.reason }).title) + ')</span>' : ''}</p>` : ''}
+      ${it.kind === 'finding' ? `<p><b>Strongest reply to it:</b> ${esc(it.plain)}</p><p><b>Suggested improvement (mine, not the author's):</b> ${esc(it.title)}</p>` : `<p><b>Formal statement:</b> ${esc(it.title)}</p>`}
+      ${it.falsifier ? `<h4>What would prove it wrong</h4><p>${esc(it.falsifier)}</p>` : ''}
+      ${it.assumes.length ? `<h4>What that test assumes</h4><ul>${it.assumes.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      ${restsOn}${rules}
+      ${flags ? `<h4>The rubric thinks this may fall short on (a script's guess, not a verdict)</h4><p>${(it.lint || []).map(id => { const c = critOf(id); return `<span class="pill warn">⚠ ${esc(c ? c.title : id)}</span> <span class="sub">${esc(c ? c.why : '')}</span>`; }).join('<br>')}</p>` : ''}
+      <div class="ractions">
+        <input type="text" class="rnote" data-draft="rn:${esc(it.id)}" maxlength="300" placeholder="What did you check? (optional)" value="${esc(rd.note || '')}" aria-label="What did you check?">
+        <button class="primary" data-act="checked" data-id="${esc(it.id)}"${dis}>I have checked this</button>
+        <button data-act="sendback-open" data-id="${esc(it.id)}"${dis}>Send back…</button>
+        <button data-act="skip" data-id="${esc(it.id)}">Skip</button>
+      </div>
+      <p class="sub">“Checked” records you as the second reader. It does not accept the gem: accepting also needs a credence and a reopen condition, which are the owner's.</p>
+      ${sb ? `<div class="sendform"><label>What is wrong with it?<select data-draft="rr:${esc(it.id)}"><option value="">Choose…</option>${reasonOpts}</select></label>
+        <label>Tell the drafter what to fix<textarea data-draft="rb:${esc(it.id)}" rows="3" maxlength="1000" placeholder="Required">${esc(rd.bnote || '')}</textarea></label>
+        <div><button class="primary" data-act="sendback" data-id="${esc(it.id)}">Send back</button> <button data-act="sendback-cancel">Cancel</button></div></div>` : ''}
+    </div>
+  </details>`;
+}
+
+function renderReview() {
+  const root = $('#view-review'), R = S.review;
+  if (!R) { root.innerHTML = '<div class="empty">Could not load the review queue.</div>'; return; }
+  const items = R.items.filter(i => !S.skipped.has(i.id));
+  const fresh = items.filter(i => !i.sent_back), back = items.filter(i => i.sent_back);
+  const who = reviewerName();
+  const nameBox = who ? `<p class="sub">Reviewing as <b>${esc(who)}</b>.</p>` : `<div class="sendform"><label>Your name (recorded with each verdict; the drafter, claude, cannot check its own work)<input type="text" id="rname" maxlength="60" value="${esc(S.reviewerName || '')}"></label><div><button class="primary" data-act="setname">Save name</button></div></div>`;
+  root.innerHTML = `<h2 class="pageh">Review queue</h2>
+    <p class="sub">These are my drafts. Nothing counts as checked until someone other than the drafter has read it against the evidence. The ones the most other gems rest on come first. Every verdict is logged, with what the rubric flagged at the time, so the rubric can learn from your corrections.</p>
+    ${nameBox}
+    <p class="sub">${countsLine(fresh.length, 'draft')} waiting${back.length ? ', ' + back.length + ' sent back' : ''}${S.skipped.size ? ` · <button class="chip" data-act="unskip">${S.skipped.size} skipped, show them</button>` : ''}.</p>
+    ${fresh.length ? fresh.map((it, i) => reviewCard(it, i === 0)).join('') : '<div class="empty">Nothing is waiting for a first check.</div>'}
+    ${back.length ? `<h3 class="rsep">Sent back, waiting for the drafter</h3>${back.map(it => reviewCard(it, false)).join('')}` : ''}`;
+}
+
+async function reviewVerdict(id, verdict) {
+  const rd = S.rdraft[id] || {};
+  const body = { gem: id, verdict };
+  if (!(S.review && S.review.reviewer)) body.reviewer = reviewerName();
+  if (verdict === 'checked') body.note = rd.note || '';
+  else { body.reason = rd.reason || ''; body.note = rd.bnote || ''; }
+  if (verdict === 'sent_back' && (!body.reason || !body.note.trim())) { toast('Pick what is wrong and say what to fix.', true); return; }
+  try {
+    const j = await mpPost('/api/review', body);
+    S.review = j.review; delete S.rdraft[id]; S.sendback = null;
+    toast(verdict === 'checked' ? 'Recorded: you checked it. It is still a draft until accepted.' : 'Sent back, with your note.');
+    renderChrome(); renderReview();
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---------- Decisions (ledger) ---------- */
+const pctText = p => Math.round(p * 1000) / 10 + '%';
+const principleOptions = () => (S.full ? S.full.gems.filter(g => g.layer === 'foundation' || g.layer === 'tenet') : [])
+  .sort((a, b) => (a.layer === b.layer ? 0 : a.layer === 'foundation' ? -1 : 1) || a.school.localeCompare(b.school) || nm(a).localeCompare(nm(b)));
+const pName = id => { const g = S.fullById.get(id); return g ? nm(g) : id; };
+
+function ledgerEntry(e, open) {
+  const days = e.days_left;
+  const due = open && days != null ? (days < 0 ? pill('overdue by ' + (-days) + (days === -1 ? ' day' : ' days'), 'bad') : days <= 14 ? pill(days === 0 ? 'due today' : 'due in ' + days + (days === 1 ? ' day' : ' days'), 'warn') : '') : '';
+  const out = !open ? pill(e.outcome === 'yes' ? 'It happened' : 'It did not happen', e.outcome === 'yes' ? 'good' : 'bad') : '';
+  const right = !open ? ((e.p >= 0.5) === (e.outcome === 'yes') ? pill('right call', 'good') : pill('wrong call', 'bad')) : '';
+  const rs = S.resolving && S.resolving.id === e.id;
+  return `<div class="lentry">
+    <div class="lhead"><b>${esc(e.claim)}</b></div>
+    <div class="lmeta">${pill('I said ' + pctText(e.p), '')}${open ? pill('resolve by ' + e.resolve_by, '') : pill('resolved ' + e.resolved_on, '')}${due}${out}${right}${e.domain && e.domain !== 'general' ? pill(e.domain, '') : ''}</div>
+    <p class="sub"><b>Judged by:</b> ${esc(e.criteria)}</p>
+    <p>${e.principles.map(p => `<button class="chip" data-go="${esc(p)}">${esc(pName(p))}</button>`).join(' ')}</p>
+    ${e.why ? `<p class="sub">${esc(e.why)}</p>` : ''}
+    ${open ? (rs ? `<div class="sendform"><p><b>${S.resolving.outcome === 'yes' ? 'It happened' : 'It did not happen'}.</b> This is final: a resolution is written once and never edited.</p>
+        <input type="text" maxlength="500" data-draft="resnote" placeholder="Note (optional)" value="${esc(S.draft.resnote || '')}" aria-label="Note">
+        <div><button class="primary" data-act="resolve-confirm">Confirm</button> <button data-act="resolve-cancel">Cancel</button></div></div>`
+      : `<div class="ractions"><button data-act="resolve" data-id="${esc(e.id)}" data-outcome="yes">It happened</button> <button data-act="resolve" data-id="${esc(e.id)}" data-outcome="no">It did not happen</button></div>`) : ''}
+  </div>`;
+}
+
+function renderDecisions() {
+  const root = $('#view-decisions'), L = S.ledger;
+  if (!L) { root.innerHTML = '<div class="empty">Could not load the ledger.</div>'; return; }
+  const d = S.draft, opts = principleOptions();
+  const chosen = new Set(d.principles);
+  const groupsHtml = [['My principles', opts.filter(g => g.layer === 'foundation')]].concat(schoolList().map(s => [s.name.split(',')[0].split(' (')[0] + ' tenets', opts.filter(g => g.layer === 'tenet' && g.school === s.id)])).filter(([, a]) => a.length)
+    .map(([t, a]) => `<div class="pgroup"><h4>${esc(t)}</h4>${a.map(g => `<label class="pick" data-name="${esc(nm(g).toLowerCase())}"><input type="checkbox" data-pick="${esc(g.id)}" ${chosen.has(g.id) ? 'checked' : ''}> <b>${esc(nm(g))}</b> <small>${esc(g.plain || '')}</small></label>`).join('')}</div>`).join('');
+  const prog = L.progress.map(r => `<tr><td>${esc(schoolName(r.school))}</td><td>${r.resolved}</td><td>${r.right}</td><td>${r.brier == null ? '–' : r.brier.toFixed(3)}</td><td>${r.patches}</td><td>${esc(r.verdict)}</td></tr>`).join('');
+  root.innerHTML = `<h2 class="pageh">Decisions</h2>
+    <p class="sub">My own predictions, to find out which principles earn their keep. A prediction is written before the outcome is known with a probability and how it will be judged, resolved once, and never edited or deleted. The score is Brier (0 is perfect, 0.25 is always saying 50%).</p>
+    <p class="sub">${L.n_resolved ? `${L.n_resolved} resolved · ${L.right} right calls · Brier ${L.brier.toFixed(3)}` : 'Nothing resolved yet.'}${L.due_count ? ` · <b>${L.due_count} due within 14 days or overdue</b>` : ''}</p>
+    <details class="fold" open><summary><span class="ftitle">Log a prediction</span><span class="fsum"><span class="sub">before the outcome is known</span></span></summary>
+      <div class="fbody lform">
+        <label>What do I expect to happen?<input type="text" maxlength="280" data-draft="claim" value="${esc(d.claim || '')}" placeholder="One sentence a stranger could check"></label>
+        <div class="two"><label>How sure am I? (percent, between 1 and 99)<input type="text" inputmode="decimal" data-draft="p" value="${esc(d.p || '')}" placeholder="70"></label>
+        <label>Will be known by<input type="date" data-draft="resolve_by" min="${todayLocal()}" value="${esc(d.resolve_by || '')}"></label></div>
+        <label>How will it be judged?<input type="text" maxlength="400" data-draft="criteria" value="${esc(d.criteria || '')}" placeholder="The observation that settles it, decided now"></label>
+        <label>Why do I think so? (optional)<textarea rows="2" maxlength="2000" data-draft="why">${esc(d.why || '')}</textarea></label>
+        <label>Topic (optional, one word)<input type="text" maxlength="30" data-draft="domain" value="${esc(d.domain || '')}" placeholder="investing"></label>
+        <details class="pickbox" ${d.principles.length ? 'open' : ''}><summary>Which principles did I use? <b>${d.principles.length ? d.principles.map(pName).join(', ') : 'none chosen'}</b></summary>
+          <input type="search" id="pfilter" placeholder="Filter principles" aria-label="Filter principles"><div class="pickl">${groupsHtml}</div></details>
+        <div><button class="primary" data-act="ledger-add">Log it</button> <span class="sub">Written now, resolved later.</span></div>
+      </div></details>
+    <h3 class="rsep">Open (${L.open.length})</h3>${L.open.length ? L.open.map(e => ledgerEntry(e, true)).join('') : '<div class="empty">No open predictions. Log the next real one before you know how it goes.</div>'}
+    <h3 class="rsep">Resolved (${L.resolved.length})</h3>${L.resolved.length ? L.resolved.map(e => ledgerEntry(e, false)).join('') : '<div class="empty">None yet.</div>'}
+    <h3 class="rsep">Which school's principles are earning their keep</h3>
+    <table class="ptable"><thead><tr><th>School</th><th>Resolved</th><th>Right calls</th><th>Brier</th><th>Fixes that only patched</th><th>Verdict</th></tr></thead><tbody>${prog}</tbody></table>
+    <p class="sub">A school is progressive while its predictions come true more often than it needs patching. No verdict is given below ${L.min_resolved} resolved predictions.</p>`;
+}
+
+async function ledgerAdd() {
+  const d = S.draft;
+  let p = String(d.p || '').trim();
+  if (p.endsWith('%')) p = String(parseFloat(p) / 100);
+  else if (parseFloat(p) > 1) p = String(parseFloat(p) / 100);
+  const body = { claim: d.claim || '', p, resolve_by: d.resolve_by || '', criteria: d.criteria || '', principles: d.principles, domain: (d.domain || '').trim().toLowerCase(), why: d.why || '' };
+  if (!d.principles.length) { toast('Pick at least one principle you used, so the prediction can test it.', true); return; }
+  try {
+    const j = await mpPost('/api/ledger/add', body);
+    S.ledger = j.ledger; S.draft = { principles: [] };
+    toast('Logged. Come back and resolve it when you know.');
+    renderChrome(); renderDecisions();
+  } catch (e) { toast(e.message, true); }
+}
+async function ledgerResolve() {
+  const r = S.resolving; if (!r) return;
+  try {
+    const j = await mpPost('/api/ledger/resolve', { id: r.id, outcome: r.outcome, note: S.draft.resnote || '' });
+    S.ledger = j.ledger; S.resolving = null; delete S.draft.resnote;
+    toast('Resolved. It is final.');
+    renderChrome(); renderDecisions();
+  } catch (e) { toast(e.message, true); }
+}
+
+function wireWrite() {
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const a = b.dataset.act, id = b.dataset.id;
+    if (a === 'checked') reviewVerdict(id, 'checked');
+    else if (a === 'sendback-open') { S.sendback = id; S.openCards.add(id); renderReview(); }
+    else if (a === 'sendback-cancel') { S.sendback = null; renderReview(); }
+    else if (a === 'sendback') reviewVerdict(id, 'sent_back');
+    else if (a === 'skip') { S.skipped.add(id); renderReview(); }
+    else if (a === 'unskip') { S.skipped.clear(); renderReview(); }
+    else if (a === 'setname') { const v = ($('#rname').value || '').trim(); if (v.length < 2) { toast('Enter your name.', true); return; } S.reviewerName = v; try { localStorage.setItem('mp_reviewer', v); } catch (_) { /* storage unavailable */ } renderReview(); }
+    else if (a === 'ledger-add') ledgerAdd();
+    else if (a === 'resolve') { S.resolving = { id, outcome: b.dataset.outcome }; renderDecisions(); }
+    else if (a === 'resolve-cancel') { S.resolving = null; renderDecisions(); }
+    else if (a === 'resolve-confirm') ledgerResolve();
+  });
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'pfilter') { const q = t.value.toLowerCase(); $$('#view-decisions .pick').forEach(l => { l.hidden = q && !l.dataset.name.includes(q); }); return; }
+    const k = t.dataset && t.dataset.draft;
+    if (!k) return;
+    if (k.startsWith('rn:')) (S.rdraft[k.slice(3)] = S.rdraft[k.slice(3)] || {}).note = t.value;
+    else if (k.startsWith('rr:')) (S.rdraft[k.slice(3)] = S.rdraft[k.slice(3)] || {}).reason = t.value;
+    else if (k.startsWith('rb:')) (S.rdraft[k.slice(3)] = S.rdraft[k.slice(3)] || {}).bnote = t.value;
+    else S.draft[k] = t.value;
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.pick) {
+      const s = new Set(S.draft.principles);
+      if (t.checked) s.add(t.dataset.pick); else s.delete(t.dataset.pick);
+      S.draft.principles = [...s];
+      const sm = $('.pickbox summary b'); if (sm) sm.textContent = S.draft.principles.length ? S.draft.principles.map(pName).join(', ') : 'none chosen';
+    } else if (t.dataset && t.dataset.draft && t.tagName === 'SELECT' && t.dataset.draft.startsWith('rr:')) (S.rdraft[t.dataset.draft.slice(3)] = S.rdraft[t.dataset.draft.slice(3)] || {}).reason = t.value;
+  });
+  document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (!d.dataset || !d.dataset.card) return;
+    if (d.open) { S.openCards.add(d.dataset.card); S.openCards.delete('closed:' + d.dataset.card); } else { S.openCards.delete(d.dataset.card); S.openCards.add('closed:' + d.dataset.card); }
+  }, true);
 }
 
 function renderAdd() {
@@ -1020,6 +1271,8 @@ function renderFindings() {
 
 function overviewHtml() {
   const d = S.data;
+  if (S.ctx === 'review') return `<h2>Overview</h2><p class="sub">Open a draft on the left. Click a name inside it to read that gem here, or an author's quote to see it in its school.</p>`;
+  if (S.ctx === 'decisions') return `<h2>Overview</h2><p class="sub">Click a principle chip to read it here.</p>`;
   if (S.ctx === 'about') return `<h2>Overview</h2><p class="sub">Click a step in the chain to read that gem here, or use the buttons at the bottom of the page to go straight to your principles or a school.</p>`;
   if (S.ctx === 'me') return `<h2>Overview</h2><p class="sub">These are your own principles. Open one on the left to see why it holds and which school tenets rest on it. Click a school's name there to work inside that school.</p>`;
   const found = S.nodes.filter(n => !n.ghost && !S.fwd.get(n.id).size && n.nDep > 0).sort((a, b) => b.nDep - a.nDep).slice(0, 6);
@@ -1255,7 +1508,7 @@ async function poll() {
 async function init() {
   const h = readHash();
   if (!location.hash) { try { if (!localStorage.getItem('mp_seen_about')) { S.ctx = 'about'; S.view = 'about'; localStorage.setItem('mp_seen_about', '1'); } } catch (_) { /* storage unavailable */ } }
-  wireControls(); wireGraph();
+  wireControls(); wireGraph(); wireWrite();
   try { await load(false); } catch (e) { console.error(e); setLive(false); $('#detail').innerHTML = '<div class="empty">' + (e instanceof TypeError ? 'The page hit an error: ' + esc(e.message) : 'Could not reach the server.') + '</div>'; return; }
   if (!VIEWS_FOR(S.ctx).some(v => v[0] === S.view) && S.view !== defaultView(S.ctx)) S.view = defaultView(S.ctx);
   if (h.a) setLensState(h.a);

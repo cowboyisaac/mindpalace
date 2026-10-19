@@ -615,8 +615,8 @@ def cmd_usage(root: Path) -> int:
     return 0
 
 
-def cmd_unchecked(root: Path) -> int:
-    """Tenets and findings with no check by anyone but the drafter, and foundation principles likewise."""
+def unchecked_items(root: Path) -> tuple:
+    """(todo, rows): ids of tenets, foundation principles and findings with no check by anyone but the drafter, and every such record as (id, record)."""
     gems, _ = load_gems(root)
     findings, _ = load_findings(root)
     rows = [(i, g) for i, g in gems.items() if g.get("layer") in ("tenet", "foundation")] + [(f["id"], f) for f in findings]
@@ -625,6 +625,12 @@ def cmd_unchecked(root: Path) -> int:
         who = {x.split("::")[0].strip() for x in g.get("checked_by", [])} - {DRAFTER}
         if not who:
             todo.append(i)
+    return todo, rows
+
+
+def cmd_unchecked(root: Path) -> int:
+    """Tenets and findings with no check by anyone but the drafter, and foundation principles likewise."""
+    todo, rows = unchecked_items(root)
     per = {}
     for i in todo:
         per.setdefault(i.split(".")[0], []).append(i)

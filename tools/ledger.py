@@ -135,13 +135,11 @@ def cmd_due(root: Path) -> int:
     return 0
 
 
-def cmd_progress(root: Path) -> int:
+def progress_rows(root: Path) -> list:
     """A school is progressive while it makes predictions that come true; fixes that only patch findings do not count in its favour."""
-    gems, _ = G.load_gems(root)
     findings, _ = G.load_findings(root)
-    rows = resolved(load(root))
-    by = groups(rows)["school"]
-    print("%-14s %8s %9s %11s %8s   verdict" % ("school", "resolved", "right", "Brier", "patches"))
+    by = groups(resolved(load(root)))["school"]
+    out = []
     for sid in sorted(s for s in G.load_schools(root) if s != "foundation"):
         mine = by.get(sid, [])
         patches = sum(1 for f in findings if f.get("status") == "applied" and f.get("gems") and G.school_of(f["gems"][0]) == sid)
@@ -152,7 +150,14 @@ def cmd_progress(root: Path) -> int:
             verdict = "progressive (right calls outnumber patches)"
         else:
             verdict = "degenerating (patches outnumber right calls)"
-        print("%-14s %8d %9d %11s %8d   %s" % (sid, len(mine), right, ("%.3f" % brier(mine)) if mine else "-", patches, verdict))
+        out.append({"school": sid, "resolved": len(mine), "right": right, "brier": brier(mine) if mine else None, "patches": patches, "verdict": verdict})
+    return out
+
+
+def cmd_progress(root: Path) -> int:
+    print("%-14s %8s %9s %11s %8s   verdict" % ("school", "resolved", "right", "Brier", "patches"))
+    for r in progress_rows(root):
+        print("%-14s %8d %9d %11s %8d   %s" % (r["school"], r["resolved"], r["right"], ("%.3f" % r["brier"]) if r["brier"] is not None else "-", r["patches"], r["verdict"]))
     return 0
 
 
@@ -160,47 +165,55 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48]
 
 
-def cmd_add(a) -> int:
-    root = a.root
+def add_entry(root: Path, claim: str, p: float, resolve_by: str, criteria: str, principles: list, domain: str = "general", why: str = "") -> tuple:
+    """Write a new prediction. Returns (ok, lines, path); lines are the messages the CLI prints."""
+    for label, v in (("claim", claim), ("criteria", criteria), ("domain", domain)):
+        if "\n" in v or "\r" in v:
+            return False, ["ERROR: %s must be one line" % label], None
     gems, _ = G.load_gems(root)
-    pids = [x.strip() for x in a.principles.split(",") if x.strip()]
-    stem = "%s-%s" % (datetime.date.today().isoformat(), slug(a.claim))
+    pids = [x.strip() for x in principles if x.strip()]
+    stem = "%s-%s" % (datetime.date.today().isoformat(), slug(claim))
     path = root / "ledger" / (stem + ".md")
     if path.exists():
-        print("already exists: %s" % path)
-        return 1
+        return False, ["already exists: %s" % path], None
     text = "---\nid: ledger.%s\nclaim: \"%s\"\np: %s\nresolve_by: %s\ncriteria: \"%s\"\nprinciples: [%s]\ndomain: %s\ncreated: %s\noutcome:\nresolved_on:\n---\n\n%s\n" % (
-        stem, a.claim.replace('"', "'"), a.p, a.resolve_by, a.criteria.replace('"', "'"), ", ".join(pids), a.domain, datetime.date.today().isoformat(), a.why or "")
+        stem, claim.replace('"', "'"), p, resolve_by, criteria.replace('"', "'"), ", ".join(pids), domain, datetime.date.today().isoformat(), why or "")
     path.parent.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8")
     errs = [e for e in validate(root, gems) if path.name in e]
-    for e in errs:
-        print("ERROR: " + e)
     if errs:
         path.unlink()
-        print("not written")
-        return 1
-    print("wrote %s" % path.relative_to(root))
-    return 0
+        return False, ["ERROR: " + e for e in errs] + ["not written"], None
+    return True, ["wrote %s" % path.relative_to(root)], path
+
+
+def cmd_add(a) -> int:
+    ok, lines, _ = add_entry(a.root, a.claim, a.p, a.resolve_by, a.criteria, a.principles.split(","), a.domain, a.why)
+    print("\n".join(lines))
+    return 0 if ok else 1
+
+
+def resolve_entry(root: Path, entry_id: str, outcome: str, note: str = "") -> tuple:
+    """Resolve an open prediction, once. Returns (ok, message)."""
+    for r in load(root):
+        if r.get("id") == entry_id or r["_stem"] == entry_id:
+            if r.get("outcome"):
+                return False, "already resolved (%s); a resolution is written once" % r["outcome"]
+            p = r["_path"]
+            t = p.read_text(encoding="utf-8")
+            t = re.sub(r"^outcome:.*$", "outcome: " + outcome, t, count=1, flags=re.M)
+            t = re.sub(r"^resolved_on:.*$", "resolved_on: " + datetime.date.today().isoformat(), t, count=1, flags=re.M)
+            if note:
+                t = t.rstrip("\n") + "\n\nResolved %s: %s %s\n" % (datetime.date.today().isoformat(), outcome, note)
+            p.write_text(t, encoding="utf-8")
+            return True, "resolved %s: %s (said %s)" % (r["id"], outcome, r["p"])
+    return False, "no ledger entry %r" % entry_id
 
 
 def cmd_resolve(a) -> int:
-    for r in load(a.root):
-        if r.get("id") == a.id or r["_stem"] == a.id:
-            if r.get("outcome"):
-                print("already resolved (%s); a resolution is written once" % r["outcome"])
-                return 1
-            p = r["_path"]
-            t = p.read_text(encoding="utf-8")
-            t = re.sub(r"^outcome:.*$", "outcome: " + a.outcome, t, count=1, flags=re.M)
-            t = re.sub(r"^resolved_on:.*$", "resolved_on: " + datetime.date.today().isoformat(), t, count=1, flags=re.M)
-            if a.note:
-                t = t.rstrip("\n") + "\n\nResolved %s: %s %s\n" % (datetime.date.today().isoformat(), a.outcome, a.note)
-            p.write_text(t, encoding="utf-8")
-            print("resolved %s: %s (said %s)" % (r["id"], a.outcome, r["p"]))
-            return 0
-    print("no ledger entry %r" % a.id)
-    return 1
+    ok, msg = resolve_entry(a.root, a.id, a.outcome, a.note)
+    print(msg)
+    return 0 if ok else 1
 
 
 def main(argv=None) -> int:

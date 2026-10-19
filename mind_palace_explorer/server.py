@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
-"""mind_palace_explorer: local, read-only server for exploring gems in a browser.
+"""mind_palace_explorer: local server for exploring gems in a browser.
 
     python3 mind_palace_explorer/server.py [--port 8765] [--open]
 
 Serves static/ and a JSON API rebuilt from the markdown files whenever they change.
-Binds to 127.0.0.1 only and accepts GET/HEAD only.
+Binds to 127.0.0.1 only. Reading is open to the page; there are exactly three write paths, all append-only and all going
+through the repo's own scripts: a review verdict (/api/review: records a second-reader check or a send-back, and logs it),
+a new prediction and its one-time resolution (/api/ledger/add, /api/ledger/resolve). Every write needs a per-run token, a
+local Host and no foreign Origin.
 """
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
+import hmac
 import json
+import re
+import secrets
+import subprocess
 import sys
 import threading
 import webbrowser
@@ -20,12 +28,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import annotate as AN  # noqa: E402
 import gems as G  # noqa: E402
+import ledger as LG  # noqa: E402
 import outline as OL  # noqa: E402
 import search as SE  # noqa: E402
 
 SEARCH_LOCK = threading.Lock()
-
+WRITE_LOCK = threading.Lock()
+MAX_BODY = 64 * 1024
+REVIEW_LOG = ("audits", "reviews", "log.jsonl")
 
 GEM_FIELDS = ["id", "title", "name", "plain", "layer", "grounding", "source_kind", "reopen_if", "where", "status", "kind", "provenance", "level", "ref", "page", "quote", "part_of",
               "applies_when", "prescribes", "evidence", "falsifier", "created"]
@@ -36,7 +48,7 @@ FINDING_FIELDS = ["id", "class", "confidence", "status", "steelman", "routing_ru
 def tree_version(root: Path) -> str:
     h = hashlib.sha1()
     paths = list((root / "gems").rglob("*")) + list((root / "audits").rglob("*.md")) + list((root / "outline").rglob("*"))
-    paths += list((root / "sources").rglob("*.txt"))
+    paths += list((root / "sources").rglob("*.txt")) + list((root / "ledger").glob("*.md")) + [root.joinpath(*REVIEW_LOG)]
     for p in sorted(paths):
         try:
             st = p.stat()
@@ -138,9 +150,270 @@ def build_data(root: Path) -> dict:
     }
 
 
+# ---------- rubric and lint (the rubric fork supplies tools/rubric.json and tools/gemlint.py; both are optional) ----------
+
+def load_rubric(root: Path) -> dict:
+    try:
+        data = json.loads((root / "tools" / "rubric.json").read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("criteria"), list):
+            return {"version": int(data.get("version", 0)), "criteria": data["criteria"]}
+    except (OSError, ValueError, TypeError):
+        pass
+    return {"version": 0, "criteria": []}
+
+
+def lint_ids(gem: dict, gems: dict) -> list:
+    """Criterion ids a gem fails, or [] when the linter is not there."""
+    try:
+        import gemlint  # noqa: WPS433
+        return [str(x) for x in gemlint.lint_gem(gem, gems)]
+    except Exception:  # missing module or a linter bug must never break reviewing
+        return []
+
+
+# ---------- review queue ----------
+
+def reviewer_from_git(root: Path) -> str:
+    try:
+        out = subprocess.run(["git", "config", "user.name"], cwd=str(root), capture_output=True, text=True, timeout=3)
+        return out.stdout.strip() if out.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def read_review_log(root: Path) -> list:
+    p = root.joinpath(*REVIEW_LOG)
+    out = []
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(e, dict) and e.get("gem"):
+                out.append(e)
+    return out
+
+
+def append_review_log(root: Path, entry: dict) -> None:
+    p = root.joinpath(*REVIEW_LOG)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        f.flush()
+
+
+def _name(rec: dict) -> str:
+    return rec.get("name") or rec.get("title") or rec.get("id", "")
+
+
+def _brief(names: list, width: int = 48) -> str:
+    """The first name, shortened, and how many more: findings are about gems whose full titles are sentences."""
+    if not names:
+        return ""
+    first = names[0] if len(names[0]) <= width else names[0][:width].rsplit(" ", 1)[0] + "…"
+    return first + (" and %d more" % (len(names) - 1) if len(names) > 1 else "")
+
+
+def build_review(root: Path, reviewer: str = "") -> dict:
+    """The drafts nobody but the drafter has checked, biggest blast radius first; sent-back ones sink to the end."""
+    gems, _ = G.load_gems(root)
+    findings, _ = G.load_findings(root)
+    todo, _ = G.unchecked_items(root)
+    fby = {f["id"]: f for f in findings}
+    rev = G._dependents(gems, G.placed_edges(root, gems))
+    last = {}
+    for e in read_review_log(root):
+        last[e["gem"]] = e
+    rubric = load_rubric(root)
+    items = []
+    for i in todo:
+        if i in gems:
+            g = gems[i]
+            kind = g.get("layer")
+            blast = len(G._transitive(rev, i))
+            rules = []
+            if kind == "tenet":
+                rules = [gems[r] for r in sorted(rev.get(i, ())) if r in gems and (gems[r].get("layer") or "rule") == "rule"]
+            item = {
+                "id": i, "kind": kind, "name": _name(g), "plain": g.get("plain", ""), "title": g.get("title", ""),
+                "rests_on": [{"id": b, "name": _name(gems[b])} for b in g.get("because", []) if b in gems],
+                "blast": blast, "falsifier": g.get("falsifier", ""), "assumes": list(g.get("assumes", [])),
+                "grounding": g.get("grounding", ""),
+                "rules_total": len(rules),
+                "rules": [{"id": r["id"], "ref": r.get("ref", ""), "title": r.get("title", ""), "quote": r.get("quote", "")} for r in rules[:12]],
+                "lint": lint_ids(g, gems),
+            }
+        else:
+            f = fby[i]
+            about = [x for x in f.get("gems", []) if x in gems]
+            blast = len(set().union(*[G._transitive(rev, x) | {x} for x in about])) if about else 0
+            cls = str(f.get("class", "finding")).replace("-", " ")
+            item = {
+                "id": i, "kind": "finding", "name": "%s: %s" % (cls.capitalize(), _brief([_name(gems[x]) for x in about]) or i),
+                "plain": f.get("steelman", ""), "title": f.get("routing_rule", ""),
+                "rests_on": [{"id": x, "name": _name(gems[x])} for x in about],
+                "blast": blast, "falsifier": "", "assumes": [], "grounding": "", "rules_total": 0, "rules": [], "lint": [],
+                "finding_class": f.get("class", ""), "confidence": f.get("confidence", ""),
+            }
+        e = last.get(i)
+        item["sent_back"] = {k: e.get(k, "") for k in ("ts", "reviewer", "reason", "note")} if e and e.get("verdict") == "sent_back" else None
+        items.append(item)
+    items.sort(key=lambda x: (x["sent_back"] is not None, -x["blast"], x["id"]))
+    return {"reviewer": reviewer, "items": items, "rubric_version": rubric["version"]}
+
+
+# ---------- ledger ----------
+
+def build_ledger(root: Path) -> dict:
+    today = datetime.date.today()
+    entries = []
+    for r in LG.load(root):
+        if "_error" in r:
+            continue
+        try:
+            days = (datetime.date.fromisoformat(r["resolve_by"]) - today).days
+        except (KeyError, ValueError):
+            days = None
+        entries.append({
+            "id": r.get("id", ""), "claim": r.get("claim", ""), "p": float(r.get("p", 0) or 0), "resolve_by": r.get("resolve_by", ""),
+            "criteria": r.get("criteria", ""), "principles": list(r.get("principles", [])), "domain": r.get("domain", ""),
+            "created": r.get("created", ""), "outcome": r.get("outcome", ""), "resolved_on": r.get("resolved_on", ""),
+            "why": r.get("_body", "").strip(), "days_left": days,
+        })
+    open_ = sorted([e for e in entries if not e["outcome"]], key=lambda e: e["resolve_by"])
+    done = sorted([e for e in entries if e["outcome"]], key=lambda e: e["resolved_on"], reverse=True)
+    rows = LG.resolved(LG.load(root))
+    return {
+        "open": open_, "resolved": done, "progress": LG.progress_rows(root), "min_resolved": LG.MIN_RESOLVED,
+        "due_count": sum(1 for e in open_ if e["days_left"] is not None and e["days_left"] <= 14),
+        "brier": LG.brier(rows) if rows else None, "right": sum(LG.right_call(r) for r in rows), "n_resolved": len(rows),
+    }
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status, self.message = status, message
+
+
+def _text(body: dict, key: str, lo: int, hi: int, multiline: bool = False, required: bool = True) -> str:
+    v = body.get(key, "")
+    if v is None:
+        v = ""
+    if not isinstance(v, str):
+        raise ApiError(400, "%s must be text" % key)
+    v = v.strip() if multiline else " ".join(v.split())
+    bad = [c for c in v if ord(c) < 32 and not (multiline and c in "\n\t")]
+    if bad:
+        raise ApiError(400, "%s has control characters" % key)
+    if required and len(v) < lo:
+        raise ApiError(400, "%s needs at least %d characters" % (key, lo))
+    if len(v) > hi:
+        raise ApiError(400, "%s is too long (at most %d characters)" % (key, hi))
+    return v
+
+
+def parse_probability(v) -> float:
+    try:
+        if isinstance(v, bool):
+            raise ValueError
+        p = float(v[:-1]) / 100 if isinstance(v, str) and v.strip().endswith("%") else float(v)
+    except (TypeError, ValueError):
+        raise ApiError(400, "p must be a number between 0 and 1 (or a percent like 70%)")
+    if not 0 < p < 1:
+        raise ApiError(400, "p must be strictly between 0 and 1: 0 and 1 mean you cannot be wrong")
+    return round(p, 4)
+
+
+def do_review(cache: "Cache", body: dict) -> dict:
+    root = cache.root
+    gid = _text(body, "gem", 1, 300)
+    verdict = body.get("verdict")
+    if verdict not in ("checked", "sent_back"):
+        raise ApiError(400, "verdict must be checked or sent_back")
+    reviewer = cache.reviewer if cache.reviewer is not None else reviewer_from_git(root)
+    if not reviewer:
+        reviewer = _text(body, "reviewer", 2, 60)
+    if "::" in reviewer or reviewer.lower() == G.DRAFTER:
+        raise ApiError(400, "the reviewer must be a person other than the drafter (%s) and may not contain '::'" % G.DRAFTER)
+    note = _text(body, "note", 1 if verdict == "sent_back" else 0, 1000, required=verdict == "sent_back")
+    rubric = load_rubric(root)
+    reason = ""
+    if verdict == "sent_back":
+        reason = _text(body, "reason", 1, 80)
+        if reason != "other" and reason not in {str(c.get("id")) for c in rubric["criteria"]}:
+            raise ApiError(400, "reason must be a rubric criterion or other")
+    with WRITE_LOCK:
+        queue = {it["id"]: it for it in build_review(root)["items"]}
+        if gid not in queue:
+            raise ApiError(404, "that item is not in the review queue (unknown, or already checked)")
+        if verdict == "checked":
+            ok, msg = AN.record_check(root, gid, reviewer, note)
+            if not ok:
+                raise ApiError(422, msg)
+        entry = {"ts": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "gem": gid, "reviewer": reviewer,
+                 "verdict": verdict, "reason": reason, "note": note, "rubric_version": rubric["version"], "lint": queue[gid]["lint"]}
+        try:
+            append_review_log(root, entry)
+        except OSError as e:
+            raise ApiError(500, "the check was recorded on the gem but the review log could not be written: %s" % e)
+        return {"ok": True, "message": "recorded", "review": build_review(root, reviewer)}
+
+
+def do_ledger_add(cache: "Cache", body: dict) -> dict:
+    root = cache.root
+    claim = _text(body, "claim", 8, 280)
+    criteria = _text(body, "criteria", 8, 400)
+    domain = _text(body, "domain", 0, 30, required=False) or "general"
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,29}", domain):
+        raise ApiError(400, "domain must be lowercase letters, digits and dashes")
+    why = _text(body, "why", 0, 2000, multiline=True, required=False)
+    p = parse_probability(body.get("p"))
+    try:
+        resolve_by = datetime.date.fromisoformat(str(body.get("resolve_by", "")))
+    except ValueError:
+        raise ApiError(400, "resolve_by must be a date, YYYY-MM-DD")
+    if resolve_by < datetime.date.today():
+        raise ApiError(400, "resolve_by cannot be in the past: a prediction is written before the outcome is known")
+    pr = body.get("principles")
+    if not isinstance(pr, list) or not 1 <= len(pr) <= 8 or not all(isinstance(x, str) for x in pr):
+        raise ApiError(400, "name between 1 and 8 principles used")
+    gems, _ = G.load_gems(root)
+    for x in pr:
+        if x not in gems:
+            raise ApiError(400, "unknown principle %s" % x)
+    with WRITE_LOCK:
+        ok, lines, path = LG.add_entry(root, claim, p, resolve_by.isoformat(), criteria, list(dict.fromkeys(pr)), domain, why)
+    if not ok:
+        raise ApiError(409 if lines and lines[0].startswith("already exists") else 422, "; ".join(l for l in lines if l != "not written"))
+    return {"ok": True, "message": lines[0], "ledger": build_ledger(root)}
+
+
+def do_ledger_resolve(cache: "Cache", body: dict) -> dict:
+    root = cache.root
+    eid = _text(body, "id", 1, 120)
+    if not re.fullmatch(r"(ledger\.)?[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]*", eid):
+        raise ApiError(400, "not a ledger id")
+    outcome = body.get("outcome")
+    if outcome not in ("yes", "no"):
+        raise ApiError(400, "outcome must be yes or no")
+    note = _text(body, "note", 0, 500, required=False)
+    with WRITE_LOCK:
+        ok, msg = LG.resolve_entry(root, eid, outcome, note)
+    if not ok:
+        raise ApiError(409 if msg.startswith("already") else 404, msg)
+    return {"ok": True, "message": msg, "ledger": build_ledger(root)}
+
+
+POST_ROUTES = {"/api/review": do_review, "/api/ledger/add": do_ledger_add, "/api/ledger/resolve": do_ledger_resolve}
+
+
 class Cache:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, reviewer: str = None):
         self.root, self.lock, self.version, self.data = root, threading.Lock(), None, None
+        self.token = secrets.token_urlsafe(24)
+        self.reviewer = reviewer
 
     def current(self) -> dict:
         with self.lock:
@@ -155,15 +428,38 @@ def make_handler(cache: Cache, verbose: bool):
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=str(HERE / "static"), **kw)
 
-        def _json(self, obj):
+        def _json(self, obj, status=200):
             body = json.dumps(obj).encode("utf-8")
-            self.send_response(200)
+            self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
 
+        def _fail(self, status, message, close=False):
+            if close:
+                self.close_connection = True
+            self._json({"error": message}, status)
+
+        def _local(self) -> bool:
+            """Defeats DNS rebinding (Host) and cross-site pages (Origin, Sec-Fetch-Site). No CORS headers are ever sent."""
+            port = self.server.server_address[1]
+            hosts = {"127.0.0.1:%d" % port, "localhost:%d" % port}
+            if self.headers.get("Host", "") not in hosts:
+                return False
+            origin = self.headers.get("Origin")
+            if origin is not None and origin not in {"http://" + h for h in hosts}:
+                return False
+            return self.headers.get("Sec-Fetch-Site", "same-origin") in ("same-origin", "none")
+
+        def do_HEAD(self):
+            if not self._local():
+                return self._fail(403, "not a local request")
+            return super().do_HEAD()
+
         def do_GET(self):
+            if not self._local():
+                return self._fail(403, "not a local request")
             route = self.path.split("?", 1)[0]
             if route == "/api/version":
                 with cache.lock:
@@ -171,6 +467,14 @@ def make_handler(cache: Cache, verbose: bool):
                 return self._json({"version": v})
             if route == "/api/data":
                 return self._json(cache.current())
+            if route == "/api/token":
+                return self._json({"token": cache.token})
+            if route == "/api/review":
+                return self._json(build_review(cache.root, cache.reviewer if cache.reviewer is not None else reviewer_from_git(cache.root)))
+            if route == "/api/rubric":
+                return self._json(load_rubric(cache.root))
+            if route == "/api/ledger":
+                return self._json(build_ledger(cache.root))
             if route in ("/api/search", "/api/quote"):
                 from urllib.parse import parse_qs, urlparse
                 q = parse_qs(urlparse(self.path).query)
@@ -184,6 +488,34 @@ def make_handler(cache: Cache, verbose: bool):
                         res = SE.search(cache.root, text, kind, school, n=12)
                 return self._json({"q": text, "results": res})
             return super().do_GET()
+
+        def do_POST(self):
+            route = self.path.split("?", 1)[0]
+            fn = POST_ROUTES.get(route)
+            if fn is None:
+                return self._fail(404, "no such endpoint", close=True)
+            if not self._local():
+                return self._fail(403, "not a local request", close=True)
+            if not hmac.compare_digest(self.headers.get("X-MP-Token", ""), cache.token):
+                return self._fail(403, "missing or wrong token", close=True)
+            if not self.headers.get("Content-Type", "").startswith("application/json"):
+                return self._fail(415, "send application/json", close=True)
+            try:
+                n = int(self.headers.get("Content-Length", ""))
+            except ValueError:
+                return self._fail(411, "Content-Length is required", close=True)
+            if not 0 < n <= MAX_BODY:
+                return self._fail(413, "body must be between 1 byte and %d bytes" % MAX_BODY, close=True)
+            try:
+                body = json.loads(self.rfile.read(n).decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                return self._fail(400, "body is not valid JSON")
+            if not isinstance(body, dict):
+                return self._fail(400, "body must be a JSON object")
+            try:
+                return self._json(fn(cache, body))
+            except ApiError as e:
+                return self._fail(e.status, e.message)
 
         def end_headers(self):
             self.send_header("Cache-Control", "no-store")

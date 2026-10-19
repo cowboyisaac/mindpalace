@@ -74,6 +74,7 @@ Tensions work across the same structure. A school's own disagreements are named 
 | **Status and review** | `proposed`, `accepted`, `superseded`. Accepted needs a credence, a reopen condition and a check by someone other than the drafter. Today everything is still a draft. | `status:`, `checked_by:` |
 | **Credence log** | A dated, reasoned probability for a gem, only ever with a stated basis. | `credence_log:` |
 | **Finding** | An audit result about a school: class (contradiction, unrouted tension, unfalsifiable, circular, scope mismatch, unverified claim, routed), the author's strongest reply, and a suggested improvement. | `audits/<scope>/findings/` |
+| **Rubric** | The checklist for a good gem (`tools/rubric.json`): 14 criteria, 9 checked by `gemlint.py` and 5 needing a reader, each with a real good example and an illustrative bad one. It is tested against reviewer verdicts and changed only by the owner. | `tools/rubric.json`, `.claude/skills/gem-authoring/` |
 | **Ledger** | My real predictions: probability, how judged, principles used. Scored with Brier and calibration; no verdict below 10 resolved entries. Currently empty. | `tools/ledger.py` |
 | **Voice** | Whose words a piece of text is: author's, my reading, or my own. Shown as a badge. | derived from the layer |
 
@@ -125,7 +126,7 @@ Every gem lives in exactly one layer, and its folder says which. Dependencies on
 
 | Layer | Name | Folder | What it is |
 |---|---|---|---|
-| 1 | **Foundation** | `gems/foundation/` | **My own** meta principles. They hold for any reasoner, so every school may rest on them. Today nine. Three to start: Bayesian, Expected value, and Survival first (fix the worst loss you can survive, then maximize expected value inside it). Six drafted from the epistemology school: Hear the other side, Suspect your favorites, Research programmes, Test by refutation, Trust testimony, Keep alternatives alive. Each carries a falsifier; the first three carry extended readings (Cox, Dutch book, von Neumann-Morgenstern, value of information) and the six list the author rules that rest on them. |
+| 1 | **Foundation** | `gems/foundation/` | **My own** meta principles. They hold for any reasoner, so every school may rest on them. Today nine. Three to start: Bayesian, Expected value, and Survival first (fix the worst loss you can survive, then maximize expected value inside it). Six drafted from the epistemology school: Hear both sides, Suspect your favorites, Research programmes, Test by refutation, Trust testimony, Keep alternatives alive. Each carries a falsifier; the first three carry extended readings (Cox, Dutch book, von Neumann-Morgenstern, value of information) and the six list the author rules that rest on them. |
 | 2 | **Tenets** | `gems/<school>/tenets/` | A school's own meta principles: the dozen or so ideas that explain its many rules (Dalio has ten). A tenet is either `grounding: derived` (it rests on my foundation, and says why) or `grounding: native` (the school's own commitment, not derivable from mine, and it says why not). |
 | 3 | **Rules** | `gems/<school>/rules/` | The school's concrete principles, as written in its source: paraphrase, a short quote, a page. Each rests on a tenet. |
 
@@ -211,6 +212,9 @@ python3 tools/gems.py clashes     # authored clashes between specific gems, with
 python3 tools/gems.py coverage    # how much of a book its tenets explain
 python3 tools/gems.py usage       # which tenets of which school rest on each foundation principle
 python3 tools/letter.py SCHOOL    # draft notes to the author: their words, our reading, our suggestions
+python3 tools/gemlint.py [--gem ID] [--summary]   # mechanical gem-quality rubric (tools/rubric.json); never auto-fixes
+python3 tools/rubric.py report    # do the lint rules predict reviewer rejections? refuses a verdict below 10 reviews
+python3 tools/rubric.py propose   # draft rubric changes for the owner (writes only with --write)
 python3 tools/outline.py show --source sources/principles.txt --levels top,mid   # a book's outline
 python3 tools/new_school.py ID "Name" "About"   # scaffold a new school
 python3 tools/gems.py roots       # foundations ranked by transitive dependents
@@ -227,7 +231,11 @@ sh tools/verify.sh
 python3 mind_palace_explorer/server.py --open      # http://127.0.0.1:8765
 ```
 
-A local, read-only browser. Stdlib server, no build step, no external libraries; it re-reads the markdown whenever a file changes.
+A local browser. Stdlib server, no build step, no external libraries; it re-reads the markdown whenever a file changes. It is read-only except for two append-only write paths, both going through the same scripts as the command line: review verdicts (`audits/reviews/log.jsonl`, plus a second-reader check on the gem) and the decision ledger. Every write needs a per-run token, a local Host header and no foreign Origin, and nothing in the UI can edit or delete a past entry or accept a gem.
+
+- **How it works**: this README's structure, with live counts, a clickable foundation-to-quote chain, the tools, the glossary and good-gem/bad-gem examples. It opens on a first visit.
+- **Review (N)**: my unchecked drafts, the ones most gems rest on first. Check one, or send it back with a reason; each verdict is logged with the rubric flags the gem had.
+- **Decisions**: log a real prediction before the outcome, resolve it once, and see the per-school score.
 
 **Where you are is always visible.** The top row has one tab per world: **Me** (your foundation), then one tab per school, then **+ Add a school**. A coloured bar says which you are in, and for a school it shows the path *1 My principles > 2 tenets > 3 rules*, each step clickable, so a school's tenets always point back to the principles of yours they rest on.
 

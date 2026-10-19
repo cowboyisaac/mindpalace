@@ -1,7 +1,7 @@
 ---
 id: dalio.tenets.people-differ
 title: "People are wired differently, so know what each is like and fit them to the role"
-name: "Fit people to roles"
+name: "Fit the role"
 plain: People are good at different things, so put each one in the job they are built for.
 layer: tenet
 grounding: derived

@@ -1,7 +1,7 @@
 ---
 id: a16z.tenets.face-the-hard-thing
 title: "Face the hard thing plainly: write it down, assume there is a move, share the burden"
-name: "Face the hard thing"
+name: "Face it plainly"
 plain: When things look bad, say it clearly, assume there is a way out, and do not carry it alone.
 layer: tenet
 grounding: native
