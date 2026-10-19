@@ -13,10 +13,8 @@ prescribes: subordinate everything else to reaching product/market fit first
 evidence: asserted-observation
 because: [a16z.tenets.market-first]
 uses: []
-axes: [market-vs-people:market, follow-vs-lead:follow]
+axes: [market-vs-people:market]
 routes: []
-opposes:
-  - a16z.rules.horowitz-data-you-don-t-have: Andreessen says the only thing that matters is getting to product/market fit, which means finding what the market pulls from you. Horowitz warns that teams left to themselves optimize the product around the data they have. One tells you to follow the market, the other that following existing data narrows what you build.
 claims:
 falsifier:
 created: 2026-10-19

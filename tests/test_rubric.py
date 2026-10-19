@@ -86,8 +86,9 @@ SYNTHETIC = [
 class Tests(unittest.TestCase):
     def test_rubric_is_well_formed(self):
         cs = RUBRIC["criteria"]
-        self.assertEqual(RUBRIC["version"], 1)
-        self.assertTrue(10 <= len(cs) <= 14, len(cs))
+        self.assertIsInstance(RUBRIC["version"], int)
+        self.assertGreaterEqual(RUBRIC["version"], 1)
+        self.assertTrue(10 <= len(cs) <= 15, len(cs))
         ids = [c["id"] for c in cs]
         self.assertEqual(len(ids), len(set(ids)))
         for c in cs:
@@ -202,7 +203,7 @@ class Tests(unittest.TestCase):
         self.assertIn("Draft a new criterion: quote is too long", out)
         files = list((d / "audits" / "rubric" / "proposals").glob("*.md"))
         self.assertEqual(len(files), 1)
-        self.assertRegex(files[0].name, r"^\d{4}-\d{2}-\d{2}-rubric-v1\.md$")
+        self.assertRegex(files[0].name, r"^\d{4}-\d{2}-\d{2}-rubric-v%d\.md$" % RUBRIC["version"])
         self.assertIn("Status: draft", files[0].read_text())
         self.assertEqual((ROOT / "tools" / "rubric.json").read_bytes(), before)
         run(rubric.cmd_propose, d, True)

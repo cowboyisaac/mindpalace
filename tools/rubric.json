@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "criteria": [
     {
       "id": "one-claim",
@@ -312,6 +312,28 @@
         "source": "constructed"
       },
       "rests_on": [
+        "foundation.pragmatic-meaning"
+      ]
+    },
+    {
+      "id": "real-clash",
+      "title": "Real clash",
+      "applies": [
+        "rule"
+      ],
+      "why": "A clash means two passages cannot both be followed. If one actor can follow both, it is a trade-off or two halves of one piece of advice, and calling it a clash sends readers to a contradiction that is not there.",
+      "check": "judgment",
+      "good": {
+        "text": "A says always get three competing bids before choosing a supplier; B says never solicit bids, commit to one trusted supplier. For the same purchase one actor cannot do both, and neither text routes the choice.",
+        "source": "constructed"
+      },
+      "bad": {
+        "text": "Andreessen: the only thing that matters is product/market fit. Horowitz: left to themselves, teams optimize the product around the data they have.",
+        "why": "Different referents (the market vs the data you currently have): Andreessen names the goal, Horowitz warns that existing data is a narrow proxy for it. Both can be followed at once. Removed as a false clash after the owner read it.",
+        "source": "a16z.rules.andreessen-product-market-fit-first"
+      },
+      "rests_on": [
+        "foundation.hear-the-other-side",
         "foundation.pragmatic-meaning"
       ]
     }

@@ -23,6 +23,29 @@ description: Use when writing, reviewing or editing a gem, tenet, rule or founda
 4. **Check it.** `python3 tools/gemlint.py --gem ID` for the mechanical rubric, then `sh tools/verify.sh` (structure, every quote, all tests). Do not commit until both are clean.
 5. **Judgments are drafts.** Which tenet a rule follows from, whether a quote really supports the claim, whether two gems clash: say it is a judgment, label it a draft, and ask the owner to review. Do not spend model effort on what a script can decide.
 
+## Writing a clash (`opposes:`)
+
+A clash passing `gems.py check` only means the structure is valid: two gems sit on opposite poles of an axis. It says nothing about whether they actually contradict. Before asserting one, run this test on the surrounding source text, not only the 25-word quotes:
+
+1. **Same subject?** Name each side's referent in a few words. If they differ (the market vs the data you have, a goal vs a method, a thing vs a proxy for it), it is probably not a clash.
+2. **Same conditions?** Could both rules be live in one situation?
+3. **Can one actor follow both at once?** If yes, it is not a clash. Usual non-clashes: goal vs method, a rule and its own bound, strategy vs execution, two failure modes of one aim, different time horizons.
+4. **Does the author already reconcile them?** Then it is a routed tension, not a contradiction.
+5. **Steelman "they agree"** as hard as "they clash", then pick. Write the reason as a test result (how they cannot both hold), never as a restatement of the two quotes.
+
+Patterns that showed up when 17 of the first 19 authored clashes failed this test (one independent reader; see `audits/clash-reaudit/REPORT.md`):
+
+- **Different verbs:** one gem governs what you may say or ask, the other what you do or accept.
+- **Label vs trait:** "not believable", "inexperienced" and "failed repeatedly" are different predicates.
+- **Filter vs frequency:** a rule about when to act does not assume how often the chance appears.
+- **Scope slip:** compare the gem's `prescribes` with its quote; a stretched paraphrase can manufacture a clash.
+- **The author's own aim or bound:** read the paragraph around the quote for "aimed at", "unless", or a definition of when each applies.
+- **A shared concrete case:** write one situation where both `applies_when` clauses hold and a single actor cannot do both.
+
+A trade-off that needs weighing is a *tension*, not a *clash*. Do not label it a clash.
+
+Worked failure: Andreessen, "the only thing that matters is getting to product/market fit" vs Horowitz, "left to themselves, [product teams] will optimize the product around the data they have". It was asserted as follow-vs-lead. It is not a clash: Andreessen names the goal (the market's real pull); Horowitz warns that existing usage data is a narrow proxy for that market and tells the CEO to reach past it toward unmet demand. Same direction; the axis question had conflated "the market" with "the data". An independent reader, who had not written the reason, caught it in a minute. So: have a fresh reader apply this test to every clash you author, and treat the axis wording as suspect too.
+
 ## The rubric
 
 Epistemology is the boundary on this rubric. Every criterion has a `rests_on` list naming the foundation principle that justifies it (for example Test by refutation justifies the falsifier rule, Pragmatic meaning justifies condition-and-action and plain wording). If a criterion seems wrong, argue from its principle or from reviewer evidence, never from taste, and propose the change as a draft. The mapping is the owner's to review.

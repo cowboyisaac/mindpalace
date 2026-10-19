@@ -1,4 +1,3 @@
 # axis-name: pole | pole :: the plain question a reader is asking
 market-vs-people: market | people :: What decides whether a startup wins: the market, or the people who lead it?
 empower-vs-command: empower | command :: Do you let people decide and disagree, or decide for them without consensus?
-follow-vs-lead: follow | lead :: Do you follow what the market and the data pull you toward, or push past them?

@@ -94,7 +94,7 @@ Tensions work across the same structure. A school's own disagreements are named 
 | **Status and review** | `proposed`, `accepted`, `superseded`. Accepted needs a credence, a reopen condition and a check by someone other than the drafter. Today everything is still a draft. | `status:`, `checked_by:` |
 | **Credence log** | A dated, reasoned probability for a gem, only ever with a stated basis. | `credence_log:` |
 | **Finding** | An audit result about a school: class (contradiction, unrouted tension, unfalsifiable, circular, scope mismatch, unverified claim, routed), the author's strongest reply, and a suggested improvement. | `audits/<scope>/findings/` |
-| **Rubric** | The checklist for a good gem (`tools/rubric.json`): 14 criteria, 9 checked by `gemlint.py` and 5 needing a reader, each with a real good example, an illustrative bad one and the foundation principle it rests on. It is tested against reviewer verdicts and changed only by the owner. | `tools/rubric.json`, `.claude/skills/gem-authoring/` |
+| **Rubric** | The checklist for a good gem (`tools/rubric.json`): 15 criteria, 9 checked by `gemlint.py` and 6 needing a reader, each with a real good example, an illustrative bad one and the foundation principle it rests on. It is tested against reviewer verdicts and changed only by the owner. | `tools/rubric.json`, `.claude/skills/gem-authoring/` |
 | **Ledger** | My real predictions: probability, how judged, principles used. Scored with Brier and calibration; no verdict below 10 resolved entries. Currently empty. | `tools/ledger.py` |
 | **Voice** | Whose words a piece of text is: author's, my reading, or my own. Shown as a badge. | derived from the layer |
 

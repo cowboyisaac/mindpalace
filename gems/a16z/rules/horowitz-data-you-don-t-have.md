@@ -13,7 +13,7 @@ prescribes: push them to consider what the data cannot show
 evidence: asserted-observation
 because: [a16z.tenets.distrust-causal-stories]
 uses: []
-axes: [follow-vs-lead:lead]
+axes: []
 routes: []
 claims:
 falsifier:
