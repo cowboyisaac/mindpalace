@@ -231,6 +231,7 @@ function applyData(data) {
   renderStats();
   renderView();
   renderDetail();
+  hideEmptyControls();
   refreshStyles();
   S.frames = 0;
   kick(S.first ? 1 : 0.35);
@@ -503,6 +504,13 @@ function renderBanner() {
     b.hidden = false;
     b.innerHTML = `<b class="a">← ${esc(r.poles[0])}</b><span class="q">${esc(r.question || r.name)}</span><b class="b">${esc(r.poles[1])} →</b><button class="x" data-clear="lens" aria-label="Leave focus mode">×</button>`;
   } else b.hidden = true;
+}
+function hideEmptyControls() {
+  const has = { opposes: S.pairs.some(p => !isTension(p)), weighs: S.pairs.some(isTension), part_of: S.links.some(l => l.type === 'part_of') };
+  $$('[data-edge]').forEach(c => { const k = c.dataset.edge; if (k in has) c.closest('label').hidden = !has[k]; });
+  $('#lens').closest('section').hidden = !S.pairs.length;
+  const hint = document.querySelector('.controls section .hint');
+  if (hint) hint.textContent = 'Bigger dot: more gems rely on it.' + (S.data.findings.length ? ' Red badge: findings about this gem.' : '') + ' Dashed ring: referenced but not written yet.';
 }
 function syncControls() {
   $('#colorBy').value = S.colorBy;
@@ -1323,7 +1331,7 @@ function overviewHtml() {
   const noFals = d.gems.filter(g => falsClass(g) === 'missing').length, noEv = d.gems.filter(g => g.evidence === 'none').length;
   const item = n => `<li><button data-gem="${esc(n.id)}">${n.g ? lt(n.label, n.g) : `<b>${esc(n.label)}</b> not written yet`} <small>${n.nDep} rely on it</small></button></li>`;
   return `<h2>Overview</h2><p class="sub">Click a gem on the map, or pick something below.</p>
-    <h4>Check these first</h4><p class="sub">Foundations other gems rest on. If one is wrong, everything that relies on it is shaky.</p>
+    <h4>Check these first</h4><p class="sub">The gems most others rest on. If one is wrong, everything that relies on it is shaky.</p>
     <ul class="list">${found.map(item).join('') || '<li class="sub">No dependencies recorded yet.</li>'}</ul>
     ${ghosts.length ? `<h4>Referenced but not written yet</h4><ul class="list">${ghosts.map(item).join('')}</ul>` : ''}
     ${d.axes.length ? `<h4>Situations</h4><ul class="list">${d.axes.map(a => `<li><button data-view="tensions">${esc(a.question || axisName(a))}</button></li>`).join('')}</ul>` : ''}

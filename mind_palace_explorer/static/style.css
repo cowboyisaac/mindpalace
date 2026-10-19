@@ -396,3 +396,5 @@ label.pick small { color: var(--muted); }
 .situations .q { color: var(--muted); font-style: italic; }
 .situations .q small { display: inline; text-transform: none; letter-spacing: 0; font-style: normal; }
 .situations li > button > .pill { justify-self: start; }
+
+.controls [hidden] { display: none !important; }
