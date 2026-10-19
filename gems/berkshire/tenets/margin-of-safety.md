@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.margin-of-safety
 title: "Buy only when the price leaves room for being wrong"
+name: "Margin of safety"
 plain: Build in a cushion: buy only when being somewhat wrong still leaves you fine.
 layer: tenet
 grounding: derived

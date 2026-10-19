@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.underdetermination
 title: "Evidence rarely forces one theory, so keep alternatives alive"
+name: "Keep alternatives alive"
 plain: Evidence rarely forces one theory, and a failed test can be blamed on a side assumption, so keep alternatives alive.
 layer: tenet
 grounding: derived

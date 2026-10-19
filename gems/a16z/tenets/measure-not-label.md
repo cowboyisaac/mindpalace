@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.measure-not-label
 title: "Measure what a system really does; a label or hype is not evidence"
+name: "Measure, don't label"
 plain: Do not trust the label or the hype; measure what it really does.
 layer: tenet
 grounding: derived

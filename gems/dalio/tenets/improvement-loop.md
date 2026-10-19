@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.improvement-loop
 title: "Progress is a loop: goals, problems, diagnosis, design, doing"
+name: "Improvement loop"
 plain: Set a goal, find what is blocking you, fix the root cause, repeat. Every failure is a lesson.
 layer: tenet
 grounding: derived

@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.distrust-own-mind
 title: "Your own mind is the main source of error"
+name: "Distrust your own mind"
 plain: You are the easiest person to fool, so seek out people who will tell you that you are wrong.
 layer: tenet
 grounding: derived

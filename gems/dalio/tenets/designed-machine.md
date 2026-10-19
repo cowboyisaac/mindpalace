@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.designed-machine
 title: "Treat the group as a machine you design and keep improving"
+name: "Design the machine"
 plain: Treat your team as a system you can design and fix, instead of blaming individuals.
 layer: tenet
 grounding: derived

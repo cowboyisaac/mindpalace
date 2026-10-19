@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.expected-value
 title: "Decide by weighing outcomes and probabilities, not by instinct"
+name: "Weigh the odds"
 plain: Weigh what could happen and how likely it is, instead of going with your gut.
 layer: tenet
 grounding: derived

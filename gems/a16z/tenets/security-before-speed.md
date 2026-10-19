@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.security-before-speed
 title: "Do not trade security for speed in systems that cannot recover from failure"
+name: "Security before speed"
 plain: In systems where one bug can lose everything, make them correct before making them fast.
 layer: tenet
 grounding: derived

@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.destroy-own-ideas
 title: "Look hard for what is wrong in your own ideas"
+name: "Attack your ideas"
 plain: Argue against your favorite idea as hard as its critics would.
 layer: tenet
 grounding: derived

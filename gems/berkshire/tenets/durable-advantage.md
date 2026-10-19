@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.durable-advantage
 title: "Prefer simple businesses with a lasting advantage and honest managers"
+name: "Durable advantage"
 plain: Own simple businesses with a lasting edge, run by honest people.
 layer: tenet
 grounding: derived

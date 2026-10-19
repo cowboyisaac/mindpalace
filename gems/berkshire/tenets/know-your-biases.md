@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.know-your-biases
 title: "Know how your own mind misjudges, especially under pressure"
+name: "Know your biases"
 plain: Know the ways your mind fools you, especially when money, status or peers are involved.
 layer: tenet
 grounding: derived

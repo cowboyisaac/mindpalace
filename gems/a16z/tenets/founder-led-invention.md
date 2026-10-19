@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.founder-led-invention
 title: "Invention is hard to hire: founders find product cycles and managers maximize them"
+name: "Founders invent"
 plain: Founders tend to find the next big product; professional managers tend to squeeze more out of the current one.
 layer: tenet
 grounding: native

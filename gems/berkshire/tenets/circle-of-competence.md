@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.circle-of-competence
 title: "Act only where you can judge better than the market, and know where that ends"
+name: "Circle of competence"
 plain: Play only the games you actually understand, and know where your knowledge ends.
 layer: tenet
 grounding: derived

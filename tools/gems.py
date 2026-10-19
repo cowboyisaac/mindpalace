@@ -411,6 +411,8 @@ def check_problems(root: Path, source: Path = None) -> tuple:
             warnings.append("%s: tenet has no anchor (no rule or quote under it); a coherent set can float free of the world" % i)
         if layer in ("foundation", "tenet") and not g.get("plain"):
             warnings.append("%s: no plain one-liner (plain:) for a non-expert" % i)
+        if layer in ("foundation", "tenet") and not g.get("name"):
+            warnings.append("%s: no crisp name (name:, one to three words) to lead with" % i)
         for item in g.get("support", []):
             if " :: " not in item:
                 warnings.append("%s: support item has no source (write 'claim :: source')" % i)

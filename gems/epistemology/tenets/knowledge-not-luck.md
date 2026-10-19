@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.knowledge-not-luck
 title: "Knowing is more than being right: it is being right for good reason"
+name: "Knowledge, not luck"
 plain: Being right by luck is not knowing; real knowledge is being right because of how you found out.
 layer: tenet
 grounding: native

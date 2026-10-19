@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.disagree-then-commit
 title: "Disagree thoughtfully, resolve it by an agreed rule, then commit"
+name: "Disagree, then commit"
 plain: Argue it out to find the truth, then once it is decided, everyone pulls the same way.
 layer: tenet
 grounding: derived

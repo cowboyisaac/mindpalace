@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.evidence-duty
 title: "Believing on too little evidence is a fault you answer for"
+name: "Evidence duty"
 plain: It is wrong to believe something because it is comfortable; you owe your beliefs enough evidence.
 layer: tenet
 grounding: native

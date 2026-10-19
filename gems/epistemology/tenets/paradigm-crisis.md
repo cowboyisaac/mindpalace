@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.paradigm-crisis
 title: "A shared framework enables work until unsolved puzzles force a switch"
+name: "Paradigm crisis"
 plain: A shared framework makes work possible, but when the puzzles it cannot solve pile up, people switch to a rival.
 layer: tenet
 grounding: native

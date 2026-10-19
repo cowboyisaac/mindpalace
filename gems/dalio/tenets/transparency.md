@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.transparency
 title: "Put honest thoughts and evidence in the open"
+name: "Transparency"
 plain: Say what you really think, in the open, so the best idea can win.
 layer: tenet
 grounding: derived

@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.integrity-and-trust
 title: "Do business only with people you like, trust and admire, and be honest yourself"
+name: "Trust and integrity"
 plain: Do business only with people you would trust with your savings, and be honest yourself.
 layer: tenet
 grounding: native

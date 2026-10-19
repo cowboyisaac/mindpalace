@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.hear-the-other-side
 title: "You do not understand your view until you have heard the best case against it"
+name: "Hear the other side"
 plain: You do not understand your own view until you have heard the best case against it.
 layer: tenet
 grounding: derived

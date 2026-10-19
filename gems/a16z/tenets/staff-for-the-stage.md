@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.staff-for-the-stage
 title: "Hire for the stage you are in, and cover your own weak side"
+name: "Hire for the stage"
 plain: Hire the best person for the next stretch, not for a decade away, and cover what you are bad at.
 layer: tenet
 grounding: native

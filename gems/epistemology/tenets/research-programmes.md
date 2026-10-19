@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.research-programmes
 title: "Judge a body of ideas by whether it keeps predicting new things"
+name: "Research programmes"
 plain: Judge a body of ideas by whether it keeps predicting new things; drop it when it only patches itself.
 layer: tenet
 grounding: derived

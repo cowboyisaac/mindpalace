@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.assume-disruption
 title: "Assume a technology shift is coming and decide who wins it before it arrives"
+name: "Assume disruption"
 plain: If software can change your industry, assume it will, and plan for who wins.
 layer: tenet
 grounding: derived

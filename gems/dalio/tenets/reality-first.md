@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.reality-first
 title: "Start from how reality actually works, not how you wish it worked"
+name: "Reality first"
 plain: Deal with the world as it is, not as you wish it were.
 layer: tenet
 grounding: derived

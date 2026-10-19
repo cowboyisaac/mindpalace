@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.avoid-ruin
 title: "Never risk what you cannot afford to lose"
+name: "Avoid ruin"
 plain: Never use debt or take risks that could wipe you out, because one zero erases every win before it.
 layer: tenet
 grounding: derived

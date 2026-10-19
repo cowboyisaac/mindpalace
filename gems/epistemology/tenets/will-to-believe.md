@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.will-to-believe
 title: "When evidence cannot decide a forced choice, your needs may"
+name: "Will to believe"
 plain: When the facts cannot settle a choice you must make, it is fair to let what matters to you tip it.
 layer: tenet
 grounding: native

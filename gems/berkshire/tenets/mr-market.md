@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.mr-market
 title: "Treat prices as offers to use, not as verdicts on value"
+name: "Mr. Market"
 plain: The market's mood swings are an offer you can take or ignore, not an opinion you must follow.
 layer: tenet
 grounding: derived

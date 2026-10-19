@@ -1,6 +1,7 @@
 ---
 id: foundation.survival
 title: "Fix the worst loss you can survive, then choose the best expected value within it"
+name: "Survival first"
 plain: "Never bet more than you can afford to lose, however good the odds look."
 layer: foundation
 status: proposed

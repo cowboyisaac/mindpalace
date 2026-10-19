@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.own-businesses
 title: "Value a business by the cash it will give its owner"
+name: "Owner earnings"
 plain: Judge a business by the cash it will hand its owners, not by its stock chart.
 layer: tenet
 grounding: derived

@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.foundations
 title: "Justification must start from beliefs that stand on their own"
+name: "Foundations"
 plain: Some beliefs have to stand on their own, or the chain of reasons would never end.
 layer: tenet
 grounding: native

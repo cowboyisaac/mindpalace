@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.technology-optimism
 title: "Treat technology as how problems get solved, and build instead of attacking what others build"
+name: "Build, don't block"
 plain: Most problems get solved by building something better, so build instead of blocking.
 layer: tenet
 grounding: native

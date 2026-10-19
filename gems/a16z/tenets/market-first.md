@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.market-first
 title: "Pick a market with real pull first; product and team matter after that"
+name: "Market first"
 plain: A great market pulls a good-enough product out of you; a poor market sinks a great team.
 layer: tenet
 grounding: derived

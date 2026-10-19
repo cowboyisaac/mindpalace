@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.patient-concentration
 title: "With a real edge, bet big on a few ideas and wait"
+name: "Patient concentration"
 plain: When you truly have an edge, bet big on a few things and be patient.
 layer: tenet
 grounding: derived

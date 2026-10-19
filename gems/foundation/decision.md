@@ -1,6 +1,7 @@
 ---
 id: foundation.decision
 title: "Act on the option with the best expected value by your own values, and gather more information only while it is worth its cost"
+name: "Expected value"
 plain: Pick the option that works out best on average for what you actually care about, and don't pay more to find out than the answer is worth.
 layer: foundation
 status: proposed

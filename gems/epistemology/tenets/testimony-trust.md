@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.testimony-trust
 title: "Take people's word by default, and drop it on a reason to doubt"
+name: "Trust testimony"
 plain: Take people's word by default, but drop it when you have a reason to doubt.
 layer: tenet
 grounding: derived

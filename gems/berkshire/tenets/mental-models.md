@@ -1,6 +1,7 @@
 ---
 id: berkshire.tenets.mental-models
 title: "Think with many models from many fields, and use them as a checklist"
+name: "Many models"
 plain: Use ideas from many fields, so you are not the person with a hammer who sees only nails.
 layer: tenet
 grounding: derived

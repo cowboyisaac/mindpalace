@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.minimize-trust
 title: "Design so that as little as possible must go right and as few parties as possible must be trusted"
+name: "Minimize trust"
 plain: The fewer people you have to trust, the fewer ways it can fail.
 layer: tenet
 grounding: derived

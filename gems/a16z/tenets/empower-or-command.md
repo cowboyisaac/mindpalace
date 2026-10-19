@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.empower-or-command
 title: "Match your management mode to the situation: empower in peace, command in war"
+name: "Peacetime, wartime"
 plain: When things are calm, let people decide; when survival is at stake, someone has to just decide.
 layer: tenet
 grounding: derived

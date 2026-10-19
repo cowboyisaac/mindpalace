@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.distrust-causal-stories
 title: "Distrust tidy causal stories and reports from the people being judged"
+name: "Distrust the story"
 plain: People are bad at explaining why things happened, so check with sources that have no stake.
 layer: tenet
 grounding: derived

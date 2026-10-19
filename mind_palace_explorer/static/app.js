@@ -548,7 +548,7 @@ function markLists() {
 const pill = (text, cls) => `<span class="pill ${cls || ''}">${esc(text)}</span>`;
 const gemRow = id => {
   const n = S.byId.get(id), g = n && n.g;
-  return `<li><button data-gem="${esc(id)}" title="${esc(g ? (g.quote || g.prescribes) : 'not written yet')}"><b>${esc(n ? n.label : id)}</b> ${esc(g ? g.title : 'not written yet')}</button></li>`;
+  return `<li><button data-gem="${esc(id)}" title="${esc(g ? (g.quote || g.prescribes) : 'not written yet')}"><b>${esc(n ? n.label : id)}</b> ${esc(g ? nm(g) : 'not written yet')}</button></li>`;
 };
 const gemList = ids => ids.length ? `<ul class="list">${ids.map(gemRow).join('')}</ul>` : '';
 const axisName = r => r.name.replace(/-vs-/, ' vs ');
@@ -563,7 +563,7 @@ function plainStatus(row) {
 }
 function sideCard(n, cls) {
   const g = n.g;
-  return `<button class="side ${cls}" data-gem="${esc(n.id)}"><b>${esc(n.label)}</b> ${esc(g.title)}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.ref)}${g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + esc(g.where) : ''}</small></button>`;
+  return `<button class="side ${cls}" data-gem="${esc(n.id)}"><b>${esc(n.label)}</b> ${esc(nm(g))}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.ref)}${g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + esc(g.where) : ''}</small></button>`;
 }
 function clashHtml(pi, axName) {
   const p = S.pairs[pi], ax = p.axes.find(a => a.name === axName) || p.axes[0];
@@ -573,7 +573,7 @@ function clashHtml(pi, axName) {
 }
 function routerCard(id) {
   const n = S.byId.get(id), g = n.g;
-  return `<button class="card" data-gem="${esc(id)}"><b>${esc(n.label)}</b> ${esc(g.title)}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.prescribes)}</small></button>`;
+  return `<button class="card" data-gem="${esc(id)}"><b>${esc(n.label)}</b> ${esc(nm(g))}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.prescribes)}</small></button>`;
 }
 function findingLine(f) {
   return `<li><button data-finding="${esc(f.id)}"><b>${esc(fnum(f))}</b> ${esc(short(claimOf(f), 120))} <small>${esc(CLASS_LABEL[f.class] || f.class)}</small></button></li>`;
@@ -711,6 +711,7 @@ const reviewPill = g => {
   const who = (g.checked_by || []).map(x => x.split('::')[0].trim()).filter(n => n && n !== 'claude');
   return who.length ? pill('checked by ' + who.join(', '), 'good') : pill('unchecked draft', 'warn');
 };
+const nm = g => g.name || g.title;
 const plainLine = g => g.plain ? `<span class="plainline">${esc(g.plain)}</span>` : '';
 
 const countsLine = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's');
@@ -723,15 +724,15 @@ function renderMe() {
   const schools = schoolList();
   const native = tenets.filter(g => g.grounding === 'native');
   const q = S.q;
-  const rowFor = g => `<li><button data-go="${esc(g.id)}"><b>${esc(g.title)}</b> <small>${g.grounding === 'native' ? 'native' : 'derived'}</small></button></li>`;
+  const rowFor = g => `<li><button data-go="${esc(g.id)}"><b>${esc(nm(g))}</b> <small>${g.grounding === 'native' ? 'native' : 'derived'}</small></button></li>`;
   const block = p => {
     const kids = tenets.filter(g => g.because.includes(p.id));
     const by = schools.map(s => [s, kids.filter(k => k.school === s.id)]).filter(([, k]) => k.length);
     const total = closureFull(p.id).size;
-    const hit = !q || (p.ref + ' ' + p.title + ' ' + p.prescribes).toLowerCase().includes(q);
+    const hit = !q || ((p.name || '') + ' ' + p.title + ' ' + p.prescribes).toLowerCase().includes(q);
     const chips = by.map(([s, k]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(k.length, 'tenet')}</span>`).join('') || '<span class="sub">no school uses it yet</span>';
     return `<details class="fold ${hit ? '' : 'dim'}">
-      <summary><span class="ftitle fname">${esc(p.ref)}${plainLine(p)}</span><span class="fsum">${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
+      <summary><span class="ftitle fname">${esc(nm(p))}${plainLine(p)}</span><span class="fsum">${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
       <div class="fbody">
         <p><b>Formal statement:</b> ${esc(p.title)}</p>
         <p><b>In practice:</b> ${esc(p.prescribes)}</p>
@@ -769,7 +770,7 @@ function renderTenets() {
     const placedItems = o ? o.items.filter(i => i.placement && i.placement.primary === slug && i.level !== 'sub') : [];
     const via = c.g.because.map(b => S.byId.get(b)).filter(n => n && n.g && n.g.layer === 'foundation');
     const nat = c.g.grounding === 'native';
-    const hit = !q || (c.g.title + ' ' + c.g.prescribes).toLowerCase().includes(q);
+    const hit = !q || ((c.g.name || '') + ' ' + c.g.title + ' ' + c.g.prescribes).toLowerCase().includes(q);
     const written = new Set(rs.map(r => r.id));
     const gid = i => S.ctx + '.rules.' + i.ref.replace(':', '.');
     const list = placedItems.length
@@ -778,9 +779,10 @@ function renderTenets() {
       : gemList(rs.map(r => r.id));
     const ruleCount = placedItems.length ? `${placedItems.length} book principles · ${rs.length} written` : countsLine(rs.length, 'rule');
     return `<details class="fold tenetrow ${hit ? '' : 'dim'} ${nat ? 'native' : ''}">
-      <summary><span class="ftitle">${esc(c.g.title)}${plainLine(c.g)}</span>
+      <summary><span class="ftitle fname">${esc(nm(c.g))}${plainLine(c.g)}</span>
         <span class="fsum">${nat ? pill('native', 'warn') : via.map(v => `<span class="schip" style="--wc:#2f61d5">${esc(v.g.ref)}</span>`).join('')}<span class="sub"> · ${ruleCount}</span></span></summary>
       <div class="fbody">
+        <p><b>Formal statement:</b> ${esc(c.g.title)}</p>
         <p>${voicePill(c.g)}</p>
         ${evidenceHtml(c.g, rs)}
         <p class="why"><b>${nat ? 'Why it is not derived from my principles.' : 'Why it follows from my principles (my reasoning).'}</b> ${esc(c.g.body || c.g.prescribes)}</p>
@@ -861,7 +863,7 @@ function renderRulesByTenet() {
     let rs = rulesOf(c.id);
     if (q) rs = rs.filter(r => r.search.includes(q));
     if (q && !rs.length) return '';
-    return `<details class="fold" ${q ? 'open' : ''}><summary><span class="ftitle">${esc(c.g.title)}</span><span class="fsum"><span class="sub">${countsLine(rs.length, 'rule')}</span></span></summary><div class="fbody"><ul class="list">${rs.map(rule).join('') || '<li class="sub">No rules under this tenet yet.</li>'}</ul></div></details>`;
+    return `<details class="fold" ${q ? 'open' : ''}><summary><span class="ftitle">${esc(nm(c.g))}</span><span class="fsum"><span class="sub">${countsLine(rs.length, 'rule')}</span></span></summary><div class="fbody"><ul class="list">${rs.map(rule).join('') || '<li class="sub">No rules under this tenet yet.</li>'}</ul></div></details>`;
   }).join('');
   root.innerHTML = `<h2 class="pageh">${esc(s.name || S.ctx)}: rules</h2><p class="sub">The school's own principles, each with the author's words, grouped under the tenet it follows from. Click a group to open it.</p>${folds}`;
 }
@@ -927,7 +929,7 @@ function overviewHtml() {
   const found = S.nodes.filter(n => !n.ghost && !S.fwd.get(n.id).size && n.nDep > 0).sort((a, b) => b.nDep - a.nDep).slice(0, 6);
   const ghosts = S.nodes.filter(n => n.ghost).sort((a, b) => b.nDep - a.nDep).slice(0, 6);
   const noFals = d.gems.filter(g => falsClass(g) === 'missing').length, noEv = d.gems.filter(g => g.evidence === 'none').length;
-  const item = n => `<li><button data-gem="${esc(n.id)}"><b>${esc(n.label)}</b> ${esc(n.g ? n.g.title : 'not written yet')} <small>${n.nDep} rely on it</small></button></li>`;
+  const item = n => `<li><button data-gem="${esc(n.id)}"><b>${esc(n.label)}</b> ${esc(n.g ? nm(n.g) : 'not written yet')} <small>${n.nDep} rely on it</small></button></li>`;
   return `<h2>Overview</h2><p class="sub">Click a gem on the map, or pick something below.</p>
     <h4>Check these first</h4><p class="sub">Foundations other gems rest on. If one is wrong, everything that relies on it is shaky.</p>
     <ul class="list">${found.map(item).join('') || '<li class="sub">No dependencies recorded yet.</li>'}</ul>
@@ -980,7 +982,8 @@ function renderDetail() {
   el.innerHTML = `<p><button class="chip" data-clear="sel">← Overview</button></p>
     <div class="sub">${esc(lab('layer', g.layer))} · ${esc(g.layer === 'foundation' ? g.ref : g.ref + (g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + g.where : ''))} · <button data-copy="${esc(g.id)}">copy id</button></div>
     <p style="margin:6px 0">${voicePill(g)}${reviewPill(g)}</p>
-    <h2>${esc(g.title)}</h2>
+    <h2>${esc(nm(g))}</h2>
+    ${g.name ? `<p class="sub">${esc(g.title)}</p>` : ''}
     ${g.plain ? `<p class="plainbig">${esc(g.plain)}</p>` : ''}
     ${g.quote ? `<blockquote>“${esc(g.quote)}”</blockquote>` : ''}
     ${g.readings && g.readings.length ? `<h4>Extended readings</h4><ul>${g.readings.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}

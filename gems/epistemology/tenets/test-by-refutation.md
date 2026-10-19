@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.test-by-refutation
 title: "Look for what would prove a claim wrong; ideas survive tests, not proofs"
+name: "Test by refutation"
 plain: Look for the one fact that would prove you wrong; ideas survive by passing hard tests, never by being proven.
 layer: tenet
 grounding: derived

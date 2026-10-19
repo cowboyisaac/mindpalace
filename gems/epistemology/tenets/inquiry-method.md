@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.inquiry-method
 title: "Use a method of fixing belief that something outside your opinion can check"
+name: "Checkable method"
 plain: Doubt is the itch that starts a search for an answer; use a method that something outside your own opinion can check.
 layer: tenet
 grounding: derived

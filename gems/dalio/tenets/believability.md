@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.believability
 title: "Weight opinions by demonstrated record, not by rank or volume"
+name: "Believability"
 plain: Listen most to people who have actually done it and can explain why it works.
 layer: tenet
 grounding: derived

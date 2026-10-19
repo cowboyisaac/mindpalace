@@ -1,6 +1,7 @@
 ---
 id: foundation.bayes
 title: "Hold beliefs as degrees of confidence and update them by how diagnostic the evidence is"
+name: "Bayesian"
 plain: Be as sure as the evidence deserves, and change your mind exactly as much as new evidence demands.
 layer: foundation
 status: proposed

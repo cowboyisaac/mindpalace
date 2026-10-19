@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.know-your-biases
 title: "Your mind favors what flatters it, so suspect the ideas you like best"
+name: "Suspect your favorites"
 plain: Your mind favors what flatters it, so suspect the ideas you like best.
 layer: tenet
 grounding: derived

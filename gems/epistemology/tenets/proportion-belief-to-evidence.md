@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.proportion-belief-to-evidence
 title: "Hold each belief exactly as strongly as the evidence supports"
+name: "Proportion belief"
 plain: Be as sure as the evidence deserves, no more and no less.
 layer: tenet
 grounding: derived

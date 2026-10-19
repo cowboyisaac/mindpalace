@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.coherence
 title: "Beliefs can justify each other by fitting together"
+name: "Coherence"
 plain: Beliefs can hold each other up when they fit together, even if none is certain alone.
 layer: tenet
 grounding: native

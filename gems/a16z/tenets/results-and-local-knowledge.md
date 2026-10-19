@@ -1,6 +1,7 @@
 ---
 id: a16z.tenets.results-and-local-knowledge
 title: "Judge by results, and trust the people closest to the facts"
+name: "Results, local knowledge"
 plain: Judge ideas by what they actually do, not what they intend, and let the people who know the situation decide.
 layer: tenet
 grounding: derived

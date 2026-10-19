@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.pragmatic-meaning
 title: "A claim means only the difference it could make in practice"
+name: "Pragmatic meaning"
 plain: A claim means only what difference it could make in practice; if it could make none, it is empty.
 layer: tenet
 grounding: native

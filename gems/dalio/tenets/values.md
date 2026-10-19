@@ -1,6 +1,7 @@
 ---
 id: dalio.tenets.values
 title: "Pursue evolution through meaningful work and meaningful relationships"
+name: "Meaningful work"
 plain: Do work you care about with people you care about, and be honest about it.
 layer: tenet
 grounding: native

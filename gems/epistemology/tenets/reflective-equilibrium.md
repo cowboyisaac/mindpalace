@@ -1,6 +1,7 @@
 ---
 id: epistemology.tenets.reflective-equilibrium
 title: "Adjust principles and judgments against each other until they agree"
+name: "Reflective equilibrium"
 plain: Adjust your rules and your gut judgments against each other until they agree, keeping the judgments you trust most fixed.
 layer: tenet
 grounding: native
