@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mind Palace Explorer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Mind Palace <span>Explorer</span></div>
+  <div id="stats" class="stats"></div>
+  <input id="search" type="search" placeholder="Search claims  ( / )" autocomplete="off" aria-label="Search claims">
+  <div id="live" class="live" title="Refreshes automatically when gem files change">connecting</div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button role="tab" data-view="graph" aria-selected="true">Map</button>
+  <button role="tab" data-view="foundations" aria-selected="false">Foundations</button>
+  <button role="tab" data-view="tensions" aria-selected="false">Tensions</button>
+  <button role="tab" data-view="outline" aria-selected="false">Outline</button>
+  <button role="tab" data-view="findings" aria-selected="false">Findings</button>
+</nav>
+<main class="layout" id="layout">
+  <aside class="controls" id="controls" aria-label="Map controls">
+    <section>
+      <h3>Color by</h3>
+      <select id="colorBy" aria-label="Color by">
+        <option value="kind">Kind of claim</option>
+        <option value="evidence">Evidence cited</option>
+        <option value="falsifier">Can it be proven wrong?</option>
+        <option value="layer">Layer (roots, cores, rules)</option>
+        <option value="status">Status</option>
+      </select>
+      <ul id="legend" class="legend"></ul>
+      <p class="hint">Bigger dot: more gems rely on it. Red badge: findings about this gem. Dashed ring: referenced but not written yet.</p>
+    </section>
+    <section>
+      <h3>Focus on one tension</h3>
+      <select id="lens" aria-label="Focus on one tension"><option value="">Off</option></select>
+      <p class="hint">Shows only the gems on that tension, one side against the other, with the clashes drawn between them.</p>
+    </section>
+    <section>
+      <h3>When a gem is selected</h3>
+      <label class="radio"><input type="radio" name="trace" value="neighbors" checked> Light up its neighbors</label>
+      <label class="radio"><input type="radio" name="trace" value="dependents"> Light up what relies on it <small>(what breaks if it is wrong)</small></label>
+      <label class="radio"><input type="radio" name="trace" value="reasons"> Light up what it relies on</label>
+    </section>
+    <section>
+      <h3>Lines</h3>
+      <label class="check"><input type="checkbox" data-edge="opposes" checked> <i class="sw opposes"></i> Clashes</label>
+      <label class="check"><input type="checkbox" data-edge="uses" checked> <i class="sw uses"></i> Relies on (uses)</label>
+      <label class="check"><input type="checkbox" data-edge="because" checked> <i class="sw because"></i> Relies on (because)</label>
+      <label class="check"><input type="checkbox" data-edge="placed" checked> <i class="sw because"></i> Explained by a core (derived)</label>
+      <label class="check"><input type="checkbox" data-edge="part_of" checked> <i class="sw part_of"></i> Book outline</label>
+      <p class="hint">Arrows point to what a gem relies on.</p>
+    </section>
+    <section>
+      <h3>Filter</h3>
+      <select id="fSchool" aria-label="Filter by school"><option value="">All schools</option></select>
+      <select id="fKind" aria-label="Filter by kind"><option value="">All kinds</option></select>
+      <label class="check"><input type="checkbox" id="fNoFals"> Can't be proven wrong as written</label>
+      <label class="check"><input type="checkbox" id="fHasFinding"> Has a finding</label>
+    </section>
+    <section class="btns">
+      <button id="btnFit">Fit view</button>
+      <button id="btnReheat">Re-layout</button>
+      <button id="btnUnpin">Unpin all</button>
+    </section>
+  </aside>
+  <section class="stage" id="stage">
+    <div id="view-graph" class="view">
+      <svg id="svg" role="img" aria-label="Map of gems and how they relate">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" class="arrowhead"/>
+          </marker>
+        </defs>
+        <g id="world"><g id="guides"></g><g id="edges"></g><g id="nodes"></g></g>
+      </svg>
+      <div id="banner" class="banner" hidden></div>
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div class="hintbar">Drag to pan · scroll to zoom · drag a gem to pin it · double-click to unpin · Esc to clear</div>
+    </div>
+    <div id="view-foundations" class="view scroll" hidden></div>
+    <div id="view-tensions" class="view scroll" hidden></div>
+    <div id="view-outline" class="view scroll" hidden></div>
+    <div id="view-findings" class="view scroll" hidden></div>
+  </section>
+  <aside class="detail" id="detail" aria-live="polite"></aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
