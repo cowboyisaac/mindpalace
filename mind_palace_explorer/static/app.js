@@ -4,30 +4,9 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const svgEl = (tag, attrs, parent) => {
-  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-};
 const natKey = id => id.split('.').map(p => (/^\d+$/.test(p) ? p.padStart(4, '0') : p)).join('.');
 const byNat = (a, b) => (natKey(a) < natKey(b) ? -1 : natKey(a) > natKey(b) ? 1 : 0);
 const short = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
-function wrap(text, max) {
-  const words = String(text || '').split(/\s+/), lines = [];
-  let cur = '';
-  for (const w of words) {
-    if (cur && (cur + ' ' + w).length > max) { lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
-  }
-  if (cur) lines.push(cur);
-  if (lines.length > 3) { lines.length = 3; lines[2] = short(lines[2] + ' …', max); }
-  return lines;
-}
-function seeded(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; };
-}
 function mdLite(src) {
   const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
   let html = '', list = false, para = [];
@@ -51,13 +30,6 @@ function sectionsOf(body) {
 }
 
 /* ---------- vocabulary shown to humans ---------- */
-const PAL = {
-  kind: { heuristic: '#4f86f0', procedure: '#25a79a', 'empirical-claim': '#e58a2b', invariant: '#8a63e6', definition: '#8a95a5', value: '#d4568c' },
-  evidence: { none: '#d65048', 'asserted-observation': '#e58a2b', anecdote: '#d8b032', analogy: '#5aa2d8', data: '#3aa76a' },
-  falsifier: { stated: '#3aa76a', missing: '#d65048', 'not needed': '#8a95a5' },
-  status: { proposed: '#d8b032', accepted: '#3aa76a', superseded: '#8a95a5' },
-  layer: { foundation: '#2f61d5', tenet: '#d4568c', rule: '#8a95a5' },
-};
 const LABEL = {
   kind: { heuristic: 'rule of thumb', procedure: 'procedure', 'empirical-claim': 'claim about the world', invariant: 'always-true principle', definition: 'definition', value: 'value' },
   evidence: { none: 'no evidence cited', 'asserted-observation': 'asserted from experience', anecdote: 'one anecdote', analogy: 'argued by analogy', data: 'backed by data' },
@@ -80,17 +52,13 @@ const VOICE = {
 };
 const voicePill = g => { const v = VOICE[g.voice] || VOICE.author; return `<span class="pill voice-${esc(g.voice)}" title="${esc(v.tip)}">${esc(v.label)}</span>`; };
 const NEEDS_FALS = new Set(['invariant', 'heuristic', 'empirical-claim']);
-const LINK = { part_of: { dist: 55, k: 0.09 }, uses: { dist: 105, k: 0.18 }, because: { dist: 90, k: 0.22 }, placed: { dist: 120, k: 0.05 }, opposes: { dist: 160, k: 0 }, weighs: { dist: 160, k: 0 } };
-const REP = 900, LX = 230, SLOT_DY = 84;
-const TIER_Y = { foundation: -330, tenet: -60, rule: 230 };
+
 
 /* ---------- state ---------- */
 const S = {
   data: null, nodes: [], byId: new Map(), links: [], nb: new Map(), fwd: new Map(), rev: new Map(), findingsByGem: new Map(), clashesOf: new Map(), pairs: [],
-  sel: null, finding: null, pair: null, fSchool: '', tiers: false, ctx: 'me', full: null, fullById: new Map(), fullRev: new Map(), lens: null, lensRow: null, lensH: 100, trace: 'neighbors', colorBy: 'kind',
-  edgeOn: { part_of: true, uses: true, because: true, placed: true, opposes: true, weighs: true }, view: 'graph', q: '', fKind: '', fNoFals: false, fHasFinding: false,
-  tx: 0, ty: 0, k: 1, w: 800, h: 600, alpha: 0, alphaTarget: 0, running: false, userMoved: false, frames: 0, labelsOn: true, titlesOn: false,
-  collapsed: null, first: true,
+  sel: null, finding: null, pair: null, ctx: 'me', full: null, fullById: new Map(), fullRev: new Map(),
+  view: 'me', q: '', collapsed: null,
 };
 
 const falsClass = g => (g.falsifier ? 'stated' : (NEEDS_FALS.has(g.kind) || (g.claims && g.claims.length)) ? 'missing' : 'not needed');
@@ -158,27 +126,16 @@ function setFull(full) {
 const closureFull = id => closure(id, S.fullRev);
 
 function applyData(data) {
-  const prev = S.byId;
   S.data = data;
   const gemById = new Map(data.gems.map(g => [g.id, g]));
   const ghostIds = new Set();
   for (const e of data.edges) if (!gemById.has(e.target)) ghostIds.add(e.target);
 
-  const parentOf = id => (gemById.get(id) || {}).part_of || null;
-  const rootOf = id => { let c = id, n = 0; while (parentOf(c) && gemById.has(parentOf(c)) && n++ < 50) c = parentOf(c); return c; };
-  const groups = [...new Set(data.gems.map(g => rootOf(g.id)))].sort(byNat);
-  const R = 120 + 9 * Math.sqrt(data.gems.length);
-
   const prefixes = new Set(data.gems.map(g => g.id.split('.').slice(0, 2).join('.')));
   const nodes = [], byId = new Map();
   const make = (id, g, ghost) => {
-    const old = prev.get(id), rnd = seeded(id);
-    const gi = Math.max(0, groups.indexOf(g ? rootOf(id) : id));
-    const ang = (gi / Math.max(groups.length, 1)) * Math.PI * 2;
     const n = {
-      id, g, ghost, vx: 0, vy: 0,
-      x: old ? old.x : Math.cos(ang) * R + (rnd() - .5) * 90, y: old ? old.y : Math.sin(ang) * R + (rnd() - .5) * 90,
-      fx: old ? old.fx : null, fy: old ? old.fy : null, findings: [], nDep: 0, r: 7, slot: null, labelKey: '',
+      id, g, ghost, findings: [], nDep: 0,
       label: ghost ? id.split('.').slice(2).join('.') || id : g.name && g.layer !== 'rule' ? g.name : (prefixes.size === 1 ? (g.ref || id).replace(/^\S+\s/, '') : (g.ref || id)),
       search: ghost ? id.toLowerCase() : [id, g.title, g.quote, g.applies_when, g.prescribes, (g.claims || []).join(' '), (g.axes || []).join(' ')].join(' ').toLowerCase(),
     };
@@ -200,7 +157,6 @@ function applyData(data) {
   S.pairs.forEach((p, i) => {
     const s = byId.get(p.a), t = byId.get(p.b);
     if (!s || !t) return;
-    S.links.push({ s, t, type: p.kind === 'tension' ? 'weighs' : 'opposes', pair: i });
     S.nb.get(s.id).add(t.id); S.nb.get(t.id).add(s.id);
     S.clashesOf.get(s.id).push(i); S.clashesOf.get(t.id).push(i);
   });
@@ -212,345 +168,36 @@ function applyData(data) {
   for (const n of nodes) {
     n.nDep = closure(n.id, S.rev).size;
     n.findings = S.findingsByGem.get(n.id) || [];
-    const lvl = n.g ? n.g.level : '';
-    n.r = n.ghost ? 7 : 6 + 3 * Math.sqrt(n.nDep) + (lvl === 'top' ? 4 : lvl === 'mid' ? 2 : 0);
   }
   S.nodes = nodes; S.byId = byId;
-  S.tiers = new Set(data.gems.map(g => g.layer)).size > 1;
   if (S.sel && !byId.has(S.sel)) S.sel = null;
   if (S.finding && !data.findings.some(f => f.id === S.finding)) S.finding = null;
   if (S.pair != null && !S.pairs[S.pair]) S.pair = null;
-  if (S.lens && !data.axes.some(a => a.name === S.lens)) setLensState(null); else setLensState(S.lens);
   if (!S.collapsed) {
     S.collapsed = new Set();
     if (data.gems.length > 80) for (const g of data.gems) if (g.level !== 'top') S.collapsed.add(g.part_of);
   }
 
-  fillSelects();
-  buildGraph();
   renderStats();
   renderView();
   renderDetail();
-  hideEmptyControls();
-  refreshStyles();
-  S.frames = 0;
-  kick(S.first ? 1 : 0.35);
-}
-
-/* ---------- graph ---------- */
-function buildGraph() {
-  const edges = $('#edges'), nodes = $('#nodes');
-  edges.textContent = ''; nodes.textContent = '';
-  for (const l of S.links) {
-    l.el = svgEl('line', { class: 'edge ' + l.type }, edges);
-    if (l.type === 'uses' || l.type === 'because' || l.type === 'placed') l.el.setAttribute('marker-end', 'url(#arrow)');
-    if (l.type === 'opposes' || l.type === 'weighs') l.hit = svgEl('line', { class: 'edge-hit', 'data-pair': l.pair }, edges);
-  }
-  for (const n of S.nodes) {
-    n.el = svgEl('g', { class: 'node' + (n.ghost ? ' ghost' : ''), 'data-id': n.id }, nodes);
-    n.circle = svgEl('circle', { class: 'body', r: n.r }, n.el);
-    n.ring = svgEl('circle', { class: 'ring', r: n.r + 5 }, n.el);
-    n.ring.style.display = 'none';
-    n.text = svgEl('text', { class: 'lbl' }, n.el);
-    n.labelKey = '';
-    if (n.findings.length) {
-      const b = svgEl('g', { class: 'badge', transform: `translate(${(n.r * 0.8).toFixed(1)},${(-n.r * 0.8).toFixed(1)})` }, n.el);
-      svgEl('circle', { r: 7 }, b);
-      svgEl('text', {}, b).textContent = n.findings.length;
-    }
-  }
-  paint();
-}
-
-function lensTag(n) {
-  const row = S.lensRow;
-  if (!row || n.ghost) return null;
-  const tags = n.g.axes || [];
-  const a = tags.includes(row.name + ':' + row.poles[0]), b = tags.includes(row.name + ':' + row.poles[1]);
-  if (a && b) return 'both';
-  if (a) return 'a';
-  if (b) return 'b';
-  return row.routers.includes(n.id) ? 'router' : null;
-}
-function computeSlots() {
-  for (const n of S.nodes) n.slot = null;
-  if (!S.lensRow) return;
-  const A = [], B = [], C = [];
-  for (const n of S.nodes) { const t = lensTag(n); if (t) (t === 'a' ? A : t === 'b' ? B : C).push(n); }
-  const place = (arr, x, side) => { arr.sort((p, q) => byNat(p.id, q.id)); arr.forEach((n, i) => { n.slot = { x, y: (i - (arr.length - 1) / 2) * SLOT_DY, side }; }); };
-  place(A, -LX, 'a'); place(B, LX, 'b'); place(C, 0, 'c');
-  S.lensH = Math.max(A.length, B.length, C.length, 1) * SLOT_DY / 2;
-}
-
-function step() {
-  const ns = S.nodes;
-  if (S.lensRow) {
-    for (const n of ns) if (n.slot) { n.x += (n.slot.x - n.x) * 0.16; n.y += (n.slot.y - n.y) * 0.16; }
-    return;
-  }
-  const a = S.alpha, len = ns.length;
-  for (let i = 0; i < len; i++) {
-    const p = ns[i];
-    for (let j = i + 1; j < len; j++) {
-      const q = ns[j];
-      let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy;
-      if (d2 > 90000) continue;
-      if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; }
-      const w = REP * a / d2;
-      p.vx -= dx * w; p.vy -= dy * w; q.vx += dx * w; q.vy += dy * w;
-    }
-  }
-  for (const l of S.links) {
-    const s = l.s, t = l.t, P = LINK[l.type];
-    if (!P.k) continue;
-    let dx = t.x + t.vx - s.x - s.vx, dy = t.y + t.vy - s.y - s.vy;
-    const d = Math.sqrt(dx * dx + dy * dy) || 1, k = (d - P.dist) / d * P.k * a;
-    dx *= k; dy *= k;
-    t.vx -= dx * .5; t.vy -= dy * .5; s.vx += dx * .5; s.vy += dy * .5;
-  }
-  for (const p of ns) {
-    p.vx -= p.x * 0.015 * a;
-    const ty = p.g && TIER_Y[p.g.layer];
-    if (ty != null && S.tiers) p.vy += (ty - p.y) * 0.06 * a; else p.vy -= p.y * 0.015 * a;
-    p.vx *= 0.62; p.vy *= 0.62;
-    if (p.fx != null) { p.x = p.fx; p.vx = 0; } else p.x += p.vx;
-    if (p.fy != null) { p.y = p.fy; p.vy = 0; } else p.y += p.vy;
-  }
-}
-
-function kick(a) {
-  S.alpha = Math.max(S.alpha, a);
-  if (!S.running) { S.running = true; requestAnimationFrame(loop); }
-}
-function loop() {
-  const iters = S.nodes.length > 250 ? 1 : 2;
-  for (let i = 0; i < iters; i++) step();
-  S.alpha += (S.alphaTarget - S.alpha) * 0.015;
-  S.frames++;
-  if (!S.userMoved && S.frames % 12 === 0) fit();
-  paint();
-  if (S.alpha > 0.004 || S.alphaTarget > 0) requestAnimationFrame(loop);
-  else { S.running = false; if (!S.userMoved) fit(); S.first = false; }
-}
-
-function paint() {
-  for (const n of S.nodes) n.el.setAttribute('transform', 'translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')');
-  for (const l of S.links) {
-    const s = l.s, t = l.t, dx = t.x - s.x, dy = t.y - s.y, d = Math.hypot(dx, dy) || 1;
-    const arrow = l.type === 'uses' || l.type === 'because' || l.type === 'placed', ux = dx / d, uy = dy / d;
-    const x1 = (s.x + ux * s.r).toFixed(1), y1 = (s.y + uy * s.r).toFixed(1);
-    const x2 = (t.x - ux * (t.r + (arrow ? 3 : 0))).toFixed(1), y2 = (t.y - uy * (t.r + (arrow ? 3 : 0))).toFixed(1);
-    for (const e of l.hit ? [l.el, l.hit] : [l.el]) { e.setAttribute('x1', x1); e.setAttribute('y1', y1); e.setAttribute('x2', x2); e.setAttribute('y2', y2); }
-  }
-  applyView();
-}
-function applyView() {
-  $('#world').setAttribute('transform', `translate(${(S.w / 2 + S.tx).toFixed(1)},${(S.h / 2 + S.ty).toFixed(1)}) scale(${S.k.toFixed(3)})`);
-  const on = S.k > 0.6, titles = S.k > 1.6;
-  if (on !== S.labelsOn || titles !== S.titlesOn) { S.labelsOn = on; S.titlesOn = titles; refreshLabels(); }
-}
-function measure() {
-  const svg = $('#svg');
-  S.w = svg.clientWidth || 800; S.h = svg.clientHeight || 600;
-}
-function fit() {
-  if (!S.nodes.length) return;
-  measure();
-  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-  const onAxis = S.lensRow ? S.nodes.filter(n => n.slot) : [];
-  for (const n of onAxis.length ? onAxis : S.nodes) {
-    x0 = Math.min(x0, n.x - n.r); x1 = Math.max(x1, n.x + n.r); y0 = Math.min(y0, n.y - n.r); y1 = Math.max(y1, n.y + n.r + 14);
-  }
-  if (onAxis.length) { x0 -= 195; x1 += 195; y0 = -S.lensH - 70; y1 += 20; }
-  const pad = onAxis.length ? 60 : 110;
-  const bw = Math.max(x1 - x0, 60) + pad, bh = Math.max(y1 - y0, 60) + pad;
-  S.k = Math.min(S.w / bw, S.h / bh, 1.4);
-  S.tx = -((x0 + x1) / 2) * S.k; S.ty = -((y0 + y1) / 2) * S.k;
-  applyView();
-}
-function toWorld(e) {
-  const r = $('#svg').getBoundingClientRect();
-  return { x: (e.clientX - r.left - S.w / 2 - S.tx) / S.k, y: (e.clientY - r.top - S.h / 2 - S.ty) / S.k };
-}
-
-function emphasis() {
-  if (S.finding) { const f = S.data.findings.find(f => f.id === S.finding); return new Set(f ? f.gems : []); }
-  if (S.pair != null && S.pairs[S.pair]) return new Set([S.pairs[S.pair].a, S.pairs[S.pair].b]);
-  if (S.lensRow) return new Set(S.nodes.filter(n => n.slot).map(n => n.id));
-  if (S.sel && S.byId.has(S.sel)) {
-    const set = new Set([S.sel]);
-    if (S.trace === 'neighbors') for (const x of S.nb.get(S.sel) || []) set.add(x);
-    else for (const x of closure(S.sel, S.trace === 'dependents' ? S.rev : S.fwd)) set.add(x);
-    return set;
-  }
-  return null;
-}
-function passes(n) {
-  if (S.q && !n.search.includes(S.q)) return false;
-  if (n.ghost) return !(S.fKind || S.fNoFals || S.fHasFinding || S.fSchool);
-  if (S.fKind && n.g.kind !== S.fKind) return false;
-  if (S.fSchool && n.g.school !== S.fSchool) return false;
-  if (S.fNoFals && falsClass(n.g) !== 'missing') return false;
-  if (S.fHasFinding && !n.findings.length) return false;
-  return true;
-}
-const g_schoolColor = id => worldColor(id);
-function nodeColor(n) {
-  if (S.lensRow) {
-    const t = lensTag(n);
-    return t === 'a' ? 'var(--poleA)' : t === 'b' ? 'var(--poleB)' : 'var(--poleBoth)';
-  }
-  if (S.colorBy === 'school') return g_schoolColor(n.g.school);
-  const g = n.g, key = S.colorBy === 'falsifier' ? falsClass(g) : g[S.colorBy];
-  return PAL[S.colorBy][key] || '#8a95a5';
-}
-
-function setLabel(n, mode, side) {
-  const key = mode + '|' + side;
-  if (n.labelKey === key) return;
-  n.labelKey = key;
-  const t = n.text;
-  t.textContent = '';
-  t.style.textAnchor = side === 'a' ? 'end' : side === 'b' ? 'start' : 'middle';
-  const x = side === 'a' ? -(n.r + 9) : side === 'b' ? n.r + 9 : 0;
-  const lines = mode === 'title' && n.g ? wrap(n.g.title, S.lensRow ? 28 : 26) : [];
-  const y0 = side === 'c' ? n.r + 13 : -(lines.length * 6.5) + 4;
-  svgEl('tspan', { x, y: y0, class: 'lblid' }, t).textContent = n.label;
-  for (const l of lines) svgEl('tspan', { x, dy: 13, class: 'lbltitle' }, t).textContent = l;
-}
-function refreshLabels() {
-  const em = emphasis();
-  for (const n of S.nodes) {
-    const few = em && em.size <= 12;
-    const emph = !!S.lensRow || n.id === S.sel || (few && em.has(n.id));
-    const big = n.g && n.g.layer !== 'rule';
-    n.text.style.display = (S.labelsOn || n.r > 11 || emph) ? '' : 'none';
-    setLabel(n, (emph || S.titlesOn || (big && S.k > 0.5)) ? 'title' : 'id', S.lensRow && n.slot ? n.slot.side : 'c');
-  }
-}
-function edgeVisible(l) {
-  if (S.lensRow) return (l.type === 'opposes' || l.type === 'weighs') && S.pairs[l.pair].axes.some(a => a.name === S.lens);
-  return S.edgeOn[l.type];
-}
-function refreshStyles() {
-  const em = emphasis(), ring = S.lensRow ? new Set(S.lensRow.routers) : null;
-  const dimmed = new Set();
-  for (const n of S.nodes) {
-    const hidden = !!S.lensRow && !n.slot;
-    const dim = (em && !em.has(n.id)) || !passes(n);
-    if (dim) dimmed.add(n.id);
-    n.el.style.display = hidden ? 'none' : '';
-    n.el.classList.toggle('dim', dim);
-    n.el.classList.toggle('sel', n.id === S.sel);
-    n.el.classList.toggle('pinned', n.fx != null);
-    if (!n.ghost) n.circle.style.fill = nodeColor(n);
-    n.ring.style.display = ring && ring.has(n.id) ? '' : 'none';
-  }
-  for (const l of S.links) {
-    const vis = edgeVisible(l);
-    l.el.classList.toggle('off', !vis);
-    if (l.hit) l.hit.classList.toggle('off', !vis);
-    if (l.type === 'opposes' || l.type === 'weighs') {
-      const chosen = S.pair === l.pair, outside = em && !(em.has(l.s.id) && em.has(l.t.id)) && !S.lensRow;
-      const touchesSel = S.sel && (l.s.id === S.sel || l.t.id === S.sel);
-      l.el.classList.toggle('hi', chosen || !!touchesSel || !!S.lensRow);
-      l.el.classList.toggle('dim', (S.pair != null && !chosen) || !!outside || (!S.lensRow && (dimmed.has(l.s.id) || dimmed.has(l.t.id))));
-      continue;
-    }
-    const hi = em && em.has(l.s.id) && em.has(l.t.id) && (l.type !== 'part_of' || S.trace === 'neighbors' || S.finding);
-    l.el.classList.toggle('hi', !!hi);
-    l.el.classList.toggle('dim', !hi && (!!em || dimmed.has(l.s.id) || dimmed.has(l.t.id)));
-  }
-  $('#svg').classList.toggle('lens', !!S.lensRow);
-  refreshLabels();
-  renderGuides();
-  renderLegend();
-  renderBanner();
-  syncControls();
-}
-
-function renderGuides() {
-  const g = $('#guides');
-  g.textContent = '';
-  const r = S.lensRow;
-  if (!r) return;
-  const H = S.lensH + 40;
-  svgEl('line', { x1: 0, y1: -H, x2: 0, y2: H, class: 'guide' }, g);
-  svgEl('text', { x: -LX, y: -H - 20, class: 'guidehead a' }, g).textContent = r.poles[0];
-  svgEl('text', { x: LX, y: -H - 20, class: 'guidehead b' }, g).textContent = r.poles[1];
-}
-function renderLegend() {
-  const ul = $('#legend');
-  if (S.lensRow) {
-    const r = S.lensRow;
-    ul.innerHTML = `<li><i class="dot" style="background:var(--poleA)"></i>leans ${esc(r.poles[0])}</li><li><i class="dot" style="background:var(--poleB)"></i>leans ${esc(r.poles[1])}</li>` +
-      `<li><i class="dot" style="background:var(--poleBoth)"></i>holds both sides</li><li><i class="dot" style="border:3px solid var(--gold)"></i>states a rule for choosing</li><li><i class="sw opposes"></i>clash</li><li><i class="sw weighs"></i>tension to weigh</li>`;
-    return;
-  }
-  ul.innerHTML = Object.entries(PAL[S.colorBy]).map(([k, c]) => `<li><i class="dot" style="background:${c}"></i>${esc(lab(S.colorBy, k))}</li>`).join('');
-}
-function renderBanner() {
-  const b = $('#banner');
-  if (S.finding) {
-    const f = S.data.findings.find(f => f.id === S.finding);
-    b.hidden = false;
-    b.innerHTML = `<span>Finding <b>${esc(f ? fnum(f) : S.finding)}</b>: ${esc(f ? short(claimOf(f), 110) : '')}</span><button class="x" data-clear="finding" aria-label="Clear">×</button>`;
-  } else if (S.pair != null && S.pairs[S.pair]) {
-    const p = S.pairs[S.pair], a = S.byId.get(p.a), c = S.byId.get(p.b);
-    b.hidden = false;
-    b.innerHTML = `<span>${isTension(p) ? 'Tension to weigh' : 'Clash'}: <b>${esc(a.label)}</b> ${esc(short(a.g.title, 40))} <b>vs</b> <b>${esc(c.label)}</b> ${esc(short(c.g.title, 40))}</span><button class="x" data-clear="pair" aria-label="Clear">×</button>`;
-  } else if (S.lensRow) {
-    const r = S.lensRow;
-    b.hidden = false;
-    b.innerHTML = `<b class="a">← ${esc(r.poles[0])}</b><span class="q">${esc(r.question || r.name)}</span><b class="b">${esc(r.poles[1])} →</b><button class="x" data-clear="lens" aria-label="Leave focus mode">×</button>`;
-  } else b.hidden = true;
-}
-function hideEmptyControls() {
-  const has = { opposes: S.pairs.some(p => !isTension(p)), weighs: S.pairs.some(isTension), part_of: S.links.some(l => l.type === 'part_of') };
-  $$('[data-edge]').forEach(c => { const k = c.dataset.edge; if (k in has) c.closest('label').hidden = !has[k]; });
-  $('#lens').closest('section').hidden = !S.pairs.length;
-  const hint = document.querySelector('.controls section .hint');
-  if (hint) hint.textContent = 'Bigger dot: more gems rely on it.' + (S.data.findings.length ? ' Red badge: findings about this gem.' : '') + ' Dashed ring: referenced but not written yet.';
-}
-function syncControls() {
-  $('#colorBy').value = S.colorBy;
-  $('#lens').value = S.lens || '';
-  $$('input[name=trace]').forEach(r => { r.checked = r.value === S.trace; });
-  $$('[data-edge]').forEach(c => { c.checked = S.edgeOn[c.dataset.edge]; });
-  $('#fKind').value = S.fKind;
-  $('#fSchool').value = S.fSchool;
 }
 
 /* ---------- selection ---------- */
-function select(id, opt) {
-  opt = opt || {};
+function select(id) {
   if (!S.byId.has(id)) return;
   S.sel = id; S.finding = null; S.pair = null;
-  if (opt.center && !S.lensRow) { const n = S.byId.get(id); S.userMoved = true; measure(); S.tx = -n.x * S.k; S.ty = -n.y * S.k; applyView(); }
-  refreshStyles(); renderDetail(); markLists(); writeHash();
+  renderDetail(); markLists(); writeHash();
 }
 function go(id) {
   const g = S.fullById.get(id);
   if (!g) return;
   if (!S.byId.has(id)) setCtx(g.layer === 'foundation' ? 'me' : g.school, undefined, true);
-  select(id, { center: S.view === 'graph' });
+  select(id);
 }
-function clearSelection() { S.sel = null; S.finding = null; S.pair = null; refreshStyles(); renderDetail(); markLists(); writeHash(); }
-function openFinding(id) { S.finding = id; S.sel = null; S.pair = null; refreshStyles(); renderDetail(); markLists(); writeHash(); }
-function openPair(i) { S.pair = i; S.sel = null; S.finding = null; refreshStyles(); renderDetail(); markLists(); writeHash(); }
-function setLensState(name) {
-  S.lens = name || null;
-  S.lensRow = name ? (S.data.axes.find(a => a.name === name) || null) : null;
-  if (!S.lensRow) S.lens = null;
-  computeSlots();
-}
-function setLens(name) {
-  setLensState(name);
-  S.pair = null;
-  S.userMoved = false; S.frames = 0;
-  refreshStyles(); renderDetail(); writeHash();
-  kick(0.9);
-}
+function clearSelection() { S.sel = null; S.finding = null; S.pair = null; renderDetail(); markLists(); writeHash(); }
+function openFinding(id) { S.finding = id; S.sel = null; S.pair = null; renderDetail(); markLists(); writeHash(); }
+function openPair(i) { S.pair = i; S.sel = null; S.finding = null; renderDetail(); markLists(); writeHash(); }
 function markLists() {
   $$('[data-gem]', $('#stage')).forEach(b => b.classList.toggle('sel', b.dataset.gem === S.sel));
   $$('.fcard').forEach(c => c.classList.toggle('sel', c.dataset.fid === S.finding));
@@ -567,14 +214,6 @@ const gemRow = id => {
 const gemList = ids => ids.length ? `<ul class="list">${ids.map(gemRow).join('')}</ul>` : '';
 const axisName = r => r.name.replace(/-vs-/, ' vs ');
 
-function plainStatus(row) {
-  const ids = new Set([...row.poles.flatMap(p => row.by_pole[p]), ...row.routers]);
-  const fs = S.data.findings.filter(f => f.status === 'open' && f.class === 'unrouted-tension' && f.gems.some(g => ids.has(g)));
-  if (row.status === 'one-sided') return { text: 'Only one side appears so far', cls: '', fs };
-  if (row.status === 'NO ROUTER') return { text: 'No gem here is marked as stating a rule for choosing between the sides', cls: 'warn', fs };
-  if (fs.length) return { text: 'The text gives a rule, but open findings say it does not fully decide', cls: 'warn', fs };
-  return { text: 'The text gives a rule; not yet tested', cls: '', fs };
-}
 function sideCard(n, cls) {
   const g = n.g;
   return `<button class="side ${cls}" data-gem="${esc(n.id)}">${lt(n.label, g)}${g.doubt ? ' ' + doubtPill(g.doubt) : ''}${g.quote ? `<span class="q">“${esc(g.quote)}”</span>` : ''}<small>${esc(g.ref)}${g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + esc(g.where) : ''}</small></button>`;
@@ -603,36 +242,11 @@ function routerCard(id) {
 function findingLine(f) {
   return `<li><button data-finding="${esc(f.id)}"><b>${esc(fnum(f))}</b> ${esc(short(claimOf(f), 120))} <small>${esc(CLASS_LABEL[f.class] || f.class)}</small></button></li>`;
 }
-function axisBlock(row, opts) {
-  opts = opts || {};
-  const st = plainStatus(row);
-  const ids = new Set([...row.poles.flatMap(p => row.by_pole[p]), ...row.routers]);
-  const pairsHere = S.pairs.map((p, i) => [p, i]).filter(([p]) => p.axes.some(a => a.name === row.name));
-  const allTension = pairsHere.length > 0 && pairsHere.every(([p]) => isTension(p)), anyTension = pairsHere.some(([p]) => isTension(p));
-  const pairHead = allTension ? 'What has to be weighed between the two sides' : anyTension ? 'Where the two sides meet' : 'Where the two sides collide';
-  const fs = S.data.findings.filter(f => f.gems.some(g => ids.has(g)));
-  const q = S.q;
-  const hit = !q || [...ids].some(i => S.byId.get(i).search.includes(q));
-  const holdsBoth = row.routers.filter(i => row.poles.every(p => row.by_pole[p].includes(i)));
-  const sides = row.poles.map((p, k) => `<b class="${k ? 'b' : 'a'}">${esc(p)}</b>`).join(' <span class="sub">vs</span> ');
-  return `<section class="axisrow ${hit ? '' : 'dim'}">
-    <div class="axishead"><h3>${esc(row.question || axisName(row))}</h3>${opts.noLens ? '' : `<button class="chip" data-lens="${esc(row.name)}">Focus on this in the map</button>`}</div>
-    <p class="sub">${sides} · ${pill(st.text, st.cls)}</p>
-    <h4>${pairHead}</h4>
-    ${pairsHere.length ? pairsHere.map(([, i]) => pairCardHtml(i, row.name)).join('') : '<p class="sub">No clash or tension to weigh has been recorded for this question yet.</p>'}
-    <h4>What the text offers to decide between them</h4>
-    ${row.routers.length ? row.routers.map(routerCard).join('') : '<p class="sub">No gem here is marked as stating a rule for choosing. That records what has been checked, not that the text has none.</p>'}
-    ${holdsBoth.length ? `<p class="sub">${holdsBoth.map(i => esc(S.byId.get(i).label)).join(', ')} carr${holdsBoth.length > 1 ? 'y' : 'ies'} both sides in one claim.</p>` : ''}
-    ${fs.length ? `<h4>What the audit found</h4><ul class="list">${fs.map(findingLine).join('')}</ul>` : ''}
-    ${opts.compact ? '' : `<details><summary class="sub">All ${ids.size} gems on this tension</summary>${row.poles.map((p, k) => `<p class="sub"><b class="${k ? 'b' : 'a'}">${esc(p)}</b></p>${gemList(row.by_pole[p])}`).join('')}</details>`}
-  </section>`;
-}
-
 /* ---------- views ---------- */
-const VIEWS_FOR = ctx => ctx === 'me' ? [['me', 'My principles'], ['graph', 'Map']]
+const VIEWS_FOR = ctx => ctx === 'me' ? [['me', 'My principles']]
   : PSEUDO.includes(ctx) ? []
-  : [['tenets', 'Tenets'], ['outline', 'Rules'], ...(S.data && S.data.axes.length ? [['tensions', 'Situations']] : []), ...(S.data && S.data.findings.length ? [['findings', 'Findings']] : []), ['graph', 'Map']];
-const ALL_VIEWS = ['graph', 'me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search', 'about', 'review', 'decisions'];
+  : [['tenets', 'Tenets'], ['outline', 'Rules'], ...(S.data && S.data.axes.length ? [['tensions', 'Situations']] : []), ...(S.data && S.data.findings.length ? [['findings', 'Findings']] : [])];
+const ALL_VIEWS = ['me', 'tenets', 'tensions', 'outline', 'findings', 'add', 'search', 'about', 'review', 'decisions'];
 const defaultView = ctx => ctx === 'review' ? 'review' : ctx === 'decisions' ? 'decisions' : ctx === 'about' ? 'about' : ctx === 'me' ? 'me' : ctx === 'add' ? 'add' : ctx === 'search' ? 'search' : 'tenets';
 
 function setCtx(ctx, view, keepSel) {
@@ -640,7 +254,7 @@ function setCtx(ctx, view, keepSel) {
   const changed = ctx !== S.ctx;
   S.ctx = ctx;
   S.view = view || (changed || !VIEWS_FOR(ctx).some(v => v[0] === S.view) ? defaultView(ctx) : S.view);
-  if (changed) { S.lens = null; S.lensRow = null; S.fSchool = ''; S.userMoved = false; if (!keepSel) { S.sel = null; S.finding = null; S.pair = null; } }
+  if (changed && !keepSel) { S.sel = null; S.finding = null; S.pair = null; }
   applyData(scopeData(S.full, ctx));
   renderChrome();
   setView(S.view);
@@ -682,7 +296,7 @@ function renderChrome() {
       </div>`;
   }
   $('#subtabs').innerHTML = VIEWS_FOR(S.ctx).map(([v, label]) => `<button role="tab" data-view="${v}" aria-selected="${S.view === v}">${label}</button>`).join('');
-  $('#subtabs').hidden = !VIEWS_FOR(S.ctx).length;
+  $('#subtabs').hidden = VIEWS_FOR(S.ctx).length < 2;
 }
 
 function setView(v) {
@@ -690,9 +304,7 @@ function setView(v) {
   $$('#subtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
   $$('.step[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   for (const name of ALL_VIEWS) $('#view-' + name).hidden = name !== v;
-  $('#layout').classList.toggle('nocontrols', v !== 'graph');
   renderView();
-  if (v === 'graph') { measure(); applyView(); if (!S.userMoved) fit(); }
   writeHash();
 }
 function renderView() {
@@ -775,7 +387,7 @@ function renderMe() {
     const chips = by.map(([s, k]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(k.length, 'tenet')}</span>`).join('') +
       directBy.map(([s, r]) => `<span class="schip" style="--wc:${worldColor(s.id)}">${esc(s.name.split(',')[0].split(' (')[0])} · ${countsLine(r.length, 'author rule')}</span>`).join('') || '<span class="sub">no school uses it yet</span>';
     return `<details class="fold ${hit ? '' : 'dim'}">
-      <summary><span class="ftitle fname">${esc(nm(p))}${plainLine(p)}</span><span class="fsum">${doubtPill(p.doubt)}${chips}<span class="sub"> · ${total} gems rest on it in all</span></span></summary>
+      <summary><span class="ftitle fname">${esc(nm(p))}${plainLine(p)}</span><span class="fsum">${doubtPill(p.doubt)}${chips}<span class="sub"> · ${total} ${total === 1 ? 'gem rests' : 'gems rest'} on it in all</span></span></summary>
       <div class="fbody">
         <p><b>Formal statement:</b> ${esc(p.title)}</p>
         <p><b>In practice:</b> ${esc(p.prescribes)}</p>
@@ -1311,7 +923,7 @@ function findingHtml(f) {
     <div class="suggest"><h4>Suggested improvement (mine, not the author's)</h4><p>${esc(f.routing_rule)}</p></div>
     ${sec.Unverified ? `<h4>Still to check</h4>${mdLite(sec.Unverified)}` : ''}
     ${rest.map(k => `<h4>${esc(k)}</h4>${mdLite(sec[k])}`).join('')}
-    <p><button class="chip" data-showfinding="${esc(f.id)}">Show these gems in the map</button></p></div>`;
+    </div>`;
 }
 function renderFindings() {
   const root = $('#view-findings'), d = S.data, q = S.q;
@@ -1330,7 +942,7 @@ function overviewHtml() {
   const ghosts = S.nodes.filter(n => n.ghost).sort((a, b) => b.nDep - a.nDep).slice(0, 6);
   const noFals = d.gems.filter(g => falsClass(g) === 'missing').length, noEv = d.gems.filter(g => g.evidence === 'none').length;
   const item = n => `<li><button data-gem="${esc(n.id)}">${n.g ? lt(n.label, n.g) : `<b>${esc(n.label)}</b> not written yet`} <small>${n.nDep} rely on it</small></button></li>`;
-  return `<h2>Overview</h2><p class="sub">Click a gem on the map, or pick something below.</p>
+  return `<h2>Overview</h2><p class="sub">Open a gem from any list, or pick something below.</p>
     <h4>Check these first</h4><p class="sub">The gems most others rest on. If one is wrong, everything that relies on it is shaky.</p>
     <ul class="list">${found.map(item).join('') || '<li class="sub">No dependencies recorded yet.</li>'}</ul>
     ${ghosts.length ? `<h4>Referenced but not written yet</h4><ul class="list">${ghosts.map(item).join('')}</ul>` : ''}
@@ -1345,7 +957,7 @@ function pairHtml(i) {
   const ids = new Set([p.a, p.b]);
   const fs = S.data.findings.filter(f => f.gems.some(g => ids.has(g)));
   return `<p><button class="chip" data-clear="pair">← Overview</button></p><h2>${isTension(p) ? 'Two claims to weigh against each other' : 'Two claims that cannot both hold'}</h2>` + pairCardHtml(i) +
-    rows.map(r => { const st = plainStatus(r); return `<h4>The question they answer differently</h4><p><b>${esc(r.question || axisName(r))}</b></p><p>${pill(st.text, st.cls)} <button class="chip" data-lens="${esc(r.name)}">Focus on this in the map</button></p>` +
+    rows.map(r => { return `<h4>The question they answer differently</h4><p><b>${esc(r.question || axisName(r))}</b></p>` +
       (r.routers.length ? `<p class="sub">What the text offers to decide:</p>${r.routers.map(routerCard).join('')}` : ''); }).join('') +
     (fs.length ? `<h4>What the audit found</h4><ul class="list">${fs.map(findingLine).join('')}</ul>` : '');
 }
@@ -1361,8 +973,7 @@ function renderDetail() {
   if (S.pair != null && S.pairs[S.pair]) { el.innerHTML = pairHtml(S.pair); return; }
   const n = S.sel && S.byId.get(S.sel);
   if (!n) {
-    if (S.lensRow) el.innerHTML = `<p><button class="chip" data-clear="lens">← Overview</button></p>` + axisBlock(S.lensRow, { compact: true, noLens: true });
-    else el.innerHTML = overviewHtml();
+    el.innerHTML = overviewHtml();
     return;
   }
   if (n.ghost) {
@@ -1376,8 +987,6 @@ function renderDetail() {
   const parent = g.part_of && S.byId.get(g.part_of);
   const children = S.links.filter(l => l.t === n && l.type === 'part_of').map(l => l.s.id).sort(byNat);
   const tensionRows = (g.axes || []).map(t => { const [name, pole] = t.split(':'), row = S.data.axes.find(a => a.name === name); return row ? { row, pole } : null; }).filter(Boolean);
-  const seg = [['neighbors', 'Neighbors'], ['dependents', 'What relies on it'], ['reasons', 'What it relies on']]
-    .map(([v, t]) => `<button data-trace="${v}" aria-pressed="${S.trace === v}">${t}</button>`).join('');
   el.innerHTML = `<p><button class="chip" data-clear="sel">← Overview</button></p>
     <div class="sub">${esc(lab('layer', g.layer))} · ${esc(g.layer === 'foundation' ? g.ref : g.ref + (g.page ? ' · pdf p.' + g.page : g.where ? ' · ' + g.where : ''))} · <button data-copy="${esc(g.id)}">copy id</button></div>
     <p style="margin:6px 0">${voicePill(g)}${reviewPill(g)}${doubtPill(g.doubt)}</p>
@@ -1397,9 +1006,8 @@ function renderDetail() {
     ${g.undercutters && g.undercutters.length ? `<h4>What would undercut the evidence (without refuting the claim)</h4><ul>${g.undercutters.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${credenceHtml(g)}
     ${revisionHtml(g)}
-    ${tensionRows.length ? `<h4>Sits on these tensions</h4><ul class="list">${tensionRows.map(({ row, pole }) => `<li><button data-lens="${esc(row.name)}">${esc(row.question || axisName(row))} <small>leans ${esc(pole)}${g.routes.includes(row.name) ? ' · states a rule for choosing' : ''}</small></button></li>`).join('')}</ul>` : ''}
+    ${tensionRows.length ? `<h4>Questions it answers</h4><ul class="list">${tensionRows.map(({ row, pole }) => `<li><button data-view="tensions">${esc(row.question || axisName(row))} <small>leans ${esc(pole)}${g.routes.includes(row.name) ? ' · states a rule for choosing' : ''}</small></button></li>`).join('')}</ul>` : ''}
     <h4>How it connects</h4>
-    <div class="seg" role="group" aria-label="Light up on the map">${seg}</div>
     <p class="sub">${n.nDep ? `<b>${n.nDep}</b> gem${n.nDep > 1 ? 's' : ''} rely on this, directly or through others.` : 'No other gem relies on this yet.'}</p>
     ${relies.length ? `<p class="sub">It relies on</p>${gemList(relies)}` : '<p class="sub">It relies on no other gem.</p>'}
     ${relied.length ? `<p class="sub">Directly relied on by</p>${gemList(relied)}` : ''}
@@ -1411,17 +1019,6 @@ function renderDetail() {
 }
 
 /* ---------- controls, hash, events ---------- */
-function fillSelects() {
-  const lens = $('#lens'), cur = S.lens || '';
-  lens.innerHTML = '<option value="">Off</option>' + S.data.axes.map(a => `<option value="${esc(a.name)}">${esc(axisName(a))}</option>`).join('');
-  lens.value = cur;
-  const kinds = [...new Set(S.data.gems.map(g => g.kind))].sort(), fk = $('#fKind');
-  fk.innerHTML = '<option value="">All kinds</option>' + kinds.map(k => `<option value="${esc(k)}">${esc(lab('kind', k))}</option>`).join('');
-  fk.value = S.fKind;
-  const fs = $('#fSchool');
-  fs.innerHTML = '<option value="">All schools</option>' + (S.data.schools || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-  fs.value = S.fSchool;
-}
 function setLive(on, msg) {
   const el = $('#live');
   el.className = 'live ' + (on ? 'on' : 'off') + (msg ? ' flash' : '');
@@ -1433,39 +1030,25 @@ function writeHash() {
   p.set('c', S.ctx);
   p.set('v', S.view);
   if (S.sel) p.set('g', S.sel);
-  if (S.lens) p.set('a', S.lens);
   if (S.finding) p.set('f', S.finding);
   if (S.pair != null) p.set('p', S.pair);
-  if (S.trace !== 'neighbors') p.set('t', S.trace);
   history.replaceState(null, '', '#' + p.toString());
 }
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.get('c')) S.ctx = p.get('c');
   if (ALL_VIEWS.includes(p.get('v'))) S.view = p.get('v');
-  if (['neighbors', 'dependents', 'reasons'].includes(p.get('t'))) S.trace = p.get('t');
-  return { g: p.get('g'), a: p.get('a'), f: p.get('f'), p: p.get('p') };
+  return { g: p.get('g'), f: p.get('f'), p: p.get('p') };
 }
 
 function wireControls() {
-  $('#colorBy').addEventListener('change', e => { S.colorBy = e.target.value; refreshStyles(); });
-  $('#lens').addEventListener('change', e => setLens(e.target.value));
-  $('#fKind').addEventListener('change', e => { S.fKind = e.target.value; refreshStyles(); });
-  $('#fSchool').addEventListener('change', e => { S.fSchool = e.target.value; refreshStyles(); });
-  $('#fNoFals').addEventListener('change', e => { S.fNoFals = e.target.checked; refreshStyles(); });
-  $('#fHasFinding').addEventListener('change', e => { S.fHasFinding = e.target.checked; refreshStyles(); });
-  $$('input[name=trace]').forEach(r => r.addEventListener('change', () => { S.trace = r.value; refreshStyles(); renderDetail(); writeHash(); }));
-  $$('[data-edge]').forEach(c => c.addEventListener('change', () => { S.edgeOn[c.dataset.edge] = c.checked; refreshStyles(); }));
-  $('#btnFit').addEventListener('click', () => { S.userMoved = false; fit(); });
-  $('#btnReheat').addEventListener('click', () => { S.userMoved = false; S.frames = 0; kick(1); });
-  $('#btnUnpin').addEventListener('click', () => { S.nodes.forEach(n => { n.fx = n.fy = null; }); refreshStyles(); kick(0.4); });
-  $('#search').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); refreshStyles(); renderView(); });
+  $('#search').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); renderView(); });
   $('#search').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { const m = S.nodes.find(n => !n.ghost && passes(n)); if (m) select(m.id, { center: S.view === 'graph' }); }
+    if (e.key === 'Enter') { const m = S.nodes.find(n => !n.ghost && (!S.q || n.search.includes(S.q))); if (m) select(m.id); }
   });
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-ctx],[data-view],[data-go],[data-gem],[data-lens],[data-finding],[data-pair],[data-trace],[data-copy],[data-toggle],[data-showfinding],[data-clear]');
+    const t = e.target.closest('[data-ctx],[data-view],[data-go],[data-gem],[data-finding],[data-pair],[data-copy],[data-toggle],[data-clear]');
     if (!t) return;
     const d = t.dataset;
     if (d.ctx) setCtx(d.ctx);
@@ -1473,13 +1056,9 @@ function wireControls() {
     else if (d.go) go(d.go);
     else if (d.gem) go(d.gem);
     else if (d.pair != null && d.pair !== '') openPair(Number(d.pair));
-    else if (d.lens) { setLens(d.lens); if (S.view !== 'graph') setView('graph'); }
-    else if (d.showfinding) { openFinding(d.showfinding); setView('graph'); }
     else if (d.finding) openFinding(d.finding);
-    else if (d.trace) { S.trace = d.trace; refreshStyles(); renderDetail(); writeHash(); }
     else if (d.copy) { try { navigator.clipboard.writeText(d.copy); } catch (_) { /* clipboard unavailable */ } }
     else if (d.toggle) { if (S.collapsed.has(d.toggle)) S.collapsed.delete(d.toggle); else S.collapsed.add(d.toggle); renderOutline(); }
-    else if (d.clear === 'lens') setLens(null);
     else if (d.clear) clearSelection();
   });
   document.addEventListener('keydown', e => {
@@ -1488,64 +1067,8 @@ function wireControls() {
     else if (e.key === 'Escape') {
       if (typing) document.activeElement.blur();
       else if (S.finding || S.sel || S.pair != null) clearSelection();
-      else if (S.lens) setLens(null);
     }
   });
-  new ResizeObserver(() => { measure(); applyView(); }).observe($('#stage'));
-}
-
-function wireGraph() {
-  const svg = $('#svg'), tip = $('#tooltip');
-  let drag = null, last = { id: null, t: 0 };
-  svg.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    const ne = e.target.closest('.node'), ee = e.target.closest('.edge-hit');
-    svg.setPointerCapture(e.pointerId);
-    if (ne) drag = { type: 'node', n: S.byId.get(ne.dataset.id), sx: e.clientX, sy: e.clientY, moved: false };
-    else drag = { type: ee ? 'edge' : 'pan', pair: ee ? Number(ee.dataset.pair) : null, sx: e.clientX, sy: e.clientY, tx: S.tx, ty: S.ty, moved: false };
-    if (!ne) svg.classList.add('panning');
-    tip.hidden = true;
-  });
-  svg.addEventListener('pointermove', e => {
-    if (!drag) {
-      const ne = e.target.closest('.node'), ee = e.target.closest('.edge-hit'), r = $('#stage').getBoundingClientRect();
-      if (!ne && !ee) { tip.hidden = true; return; }
-      tip.hidden = false;
-      if (ne) { const n = S.byId.get(ne.dataset.id); tip.textContent = n.ghost ? n.id + ' (not written yet)' : n.label + ' · ' + n.g.title; }
-      else { const pp = S.pairs[Number(ee.dataset.pair)]; tip.textContent = (isTension(pp) ? 'Tension to weigh: ' : 'Clash: ') + short(pp.reason, 170); }
-      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 290) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px';
-      return;
-    }
-    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
-    drag.moved = true; S.userMoved = true;
-    if (drag.type === 'node' && !S.lensRow) { const p = toWorld(e); drag.n.fx = p.x; drag.n.fy = p.y; S.alphaTarget = 0.2; kick(0.3); }
-    else { S.tx = drag.tx + dx; S.ty = drag.ty + dy; applyView(); }
-  });
-  const end = () => {
-    if (!drag) return;
-    const d = drag; drag = null; S.alphaTarget = 0; svg.classList.remove('panning');
-    if (!d.moved) {
-      if (d.type === 'node') {
-        const now = Date.now();
-        if (last.id === d.n.id && now - last.t < 350) { d.n.fx = d.n.fy = null; kick(0.3); refreshStyles(); last = { id: null, t: 0 }; return; }
-        last = { id: d.n.id, t: now };
-        select(d.n.id);
-      } else if (d.type === 'edge') openPair(d.pair);
-      else clearSelection();
-    } else if (d.type === 'node') refreshStyles();
-  };
-  svg.addEventListener('pointerup', end);
-  svg.addEventListener('pointercancel', end);
-  svg.addEventListener('pointerleave', () => { tip.hidden = true; });
-  svg.addEventListener('wheel', e => {
-    e.preventDefault();
-    const r = svg.getBoundingClientRect(), mx = e.clientX - r.left - S.w / 2, my = e.clientY - r.top - S.h / 2;
-    const wx = (mx - S.tx) / S.k, wy = (my - S.ty) / S.k;
-    S.k = Math.min(4, Math.max(0.15, S.k * Math.exp(-e.deltaY * 0.0015)));
-    S.tx = mx - wx * S.k; S.ty = my - wy * S.k; S.userMoved = true;
-    applyView();
-  }, { passive: false });
 }
 
 async function poll() {
@@ -1558,14 +1081,13 @@ async function poll() {
 async function init() {
   const h = readHash();
   if (!location.hash) { try { if (!localStorage.getItem('mp_seen_about')) { S.ctx = 'about'; S.view = 'about'; localStorage.setItem('mp_seen_about', '1'); } } catch (_) { /* storage unavailable */ } }
-  wireControls(); wireGraph(); wireWrite();
+  wireControls(); wireWrite();
   try { await load(false); } catch (e) { console.error(e); setLive(false); $('#detail').innerHTML = '<div class="empty">' + (e instanceof TypeError ? 'The page hit an error: ' + esc(e.message) : 'Could not reach the server.') + '</div>'; return; }
   if (!VIEWS_FOR(S.ctx).some(v => v[0] === S.view) && S.view !== defaultView(S.ctx)) S.view = defaultView(S.ctx);
-  if (h.a) setLensState(h.a);
   if (h.f) S.finding = h.f; else if (h.p != null && S.pairs[Number(h.p)]) S.pair = Number(h.p); else if (h.g && S.byId.has(h.g)) S.sel = h.g;
   renderChrome();
   setView(S.view);
-  refreshStyles(); renderDetail();
+  renderDetail();
   setInterval(poll, 2000);
 }
 init();

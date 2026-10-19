@@ -126,7 +126,7 @@ sh tools/verify.sh                                  # structure, every quote aga
 python3 mind_palace_explorer/server.py --open       # the browser at http://127.0.0.1:8765
 ```
 
-In the explorer, start on **Me / My principles** to see the foundation and which schools rest on each principle. Pick a school and walk **1 My principles, 2 tenets, 3 rules**: each step is clickable and points back to what it rests on. The **Map** shows the same structure as a graph, and **Search texts** searches the source texts.
+In the explorer, start on **Me / My principles** to see the foundation and which schools rest on each principle. Pick a school and walk **1 My principles, 2 tenets, 3 rules**: each step is clickable and points back to what it rests on. **Situations** shows what a school's passages say to do in each situation, and **Search texts** searches the source texts.
 
 The sections below are reference: the three voices, the layers and their enforced rules, the shape of a gem, the rigor built in, the tools, the explorer, and the audit method.
 
@@ -266,7 +266,6 @@ A local browser. Stdlib server, no build step, no external libraries; it re-read
 - **School / Tenets**: one collapsed row per tenet showing which of your principles it rests on (or "native"). Expand for the reasoning and the rules that follow from it.
 - **School / Rules**: the school's own principles with the author's words, grouped under tenets (or the book's own outline where it has one).
 - **School / Situations and Findings**: the questions a school's passages answer, each with the situation, what to do and the author's words, plus any recorded clash or tension to weigh, and the audit findings. A tab appears only when the school has something to show in it.
-- **Map**: force-directed, scoped to where you are. Select a gem to see its clashes, or light up what relies on it. "Focus on one tension" lays the two sides out in columns.
 
 Search with `/`. State is kept in the URL hash, so views can be bookmarked.
 
