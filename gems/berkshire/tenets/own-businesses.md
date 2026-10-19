@@ -1,0 +1,23 @@
+---
+id: berkshire.tenets.own-businesses
+title: "Value a business by the cash it will give its owner"
+plain: Judge a business by the cash it will hand its owners, not by its stock chart.
+layer: tenet
+grounding: derived
+status: proposed
+kind: heuristic
+provenance: berkshire
+ref: Tenet 4
+applies_when: you value an asset or judge a manager
+prescribes: think as an owner: estimate the cash a business can return over its life, judge performance per share, and treat accounting as a tool rather than the goal
+evidence: none
+because: [foundation.decision]
+uses: []
+axes: []
+routes: []
+claims:
+falsifier: Valuation by expected owner cash flows predicts long-run returns no better than momentum or reported earnings.
+created: 2026-10-19
+---
+
+Expected value needs a stream of consequences to weigh. For a business, the consequences to the owner are cash flows, so valuation is expected cash discounted for time. Draft: my derivation, not yet reviewed.

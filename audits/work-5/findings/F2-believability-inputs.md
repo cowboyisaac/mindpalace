@@ -3,7 +3,7 @@ id: work5.F2
 class: circular
 confidence: 0.55
 status: open
-gems: [dalio.work.5.4.d, dalio.work.5.2.b, dalio.work.5.1.b, dalio.work.5]
+gems: [dalio.rules.work.5.4.d, dalio.rules.work.5.2.b, dalio.rules.work.5.1.b, dalio.rules.work.5]
 steelman: Believability is not peer opinion alone. The appendix says Bridgewater also collects reviews, tests and the choices people make, combines them with algorithms "based on stress-tested logic", and has employees vet that logic. Recorded outcomes (5.4.d) anchor the score.
 routing_rule: Candidate: publish the weight given to outcome-based versus opinion-based inputs, and score raters by how well their ratings predict later outcomes, so a rater's believability is earned from outcomes and not from other raters.
 ---

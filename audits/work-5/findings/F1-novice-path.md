@@ -3,7 +3,7 @@ id: work5.F1
 class: unrouted-tension
 confidence: 0.7
 status: open
-gems: [dalio.work.5.2.b, dalio.work.5.2.c, dalio.work.5.2.e, dalio.work.5.3.b, dalio.work.5.4.a, dalio.work.5.1.a]
+gems: [dalio.rules.work.5.2.b, dalio.rules.work.5.2.c, dalio.rules.work.5.2.e, dalio.rules.work.5.3.b, dalio.rules.work.5.4.a, dalio.rules.work.5.1.a]
 steelman: Dalio names the case in 5.2.c and 5.2.e and gives a path in 5.3.b (appeal to other believable people; if several are convinced, make sure the decider hears it). He would say the system is a filter by design and that a good ear for reasoning catches the real gems.
 routing_rule: Candidate: when a proposer with no record offers an argument that names an observation that would prove it wrong, and the loss if they are right exceeds a stated multiple of the cheapest test, run that test whatever the vote; someone other than the proposal's senior opponents designs it.
 ---

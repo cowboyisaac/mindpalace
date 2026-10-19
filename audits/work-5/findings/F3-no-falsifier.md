@@ -3,7 +3,7 @@ id: work5.F3
 class: unfalsifiable
 confidence: 0.8
 status: open
-gems: [dalio.work.5, dalio.work.5.2.b, dalio.work.5.5.c]
+gems: [dalio.rules.work.5, dalio.rules.work.5.2.b, dalio.rules.work.5.5.c]
 steelman: Dalio says the weighted answer "isn't always the best answer" but that his teams have found it beats the boss and the equal-weighted vote (p.261), which implies internal tracking. The three-person rule is explicitly not fixed (5.5.c). His case rests on long practice, not a controlled trial.
 routing_rule: Candidate falsifier: over N logged decisions, record the weighted vote, the equal-weighted vote, the Responsible Party's view and the outcome; the weighted vote must beat both on a proper scoring rule, and if it does not after N decisions the rule is demoted.
 ---

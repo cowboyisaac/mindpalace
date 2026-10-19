@@ -1,0 +1,22 @@
+---
+id: berkshire.rules.munger-earn-your-opinions
+title: "Argue the opposing case better than its advocates before claiming an opinion"
+status: proposed
+kind: heuristic
+provenance: berkshire
+ref: Munger, USC Law (2007)
+where: "USC Gould School of Law commencement address, 2007"
+quote: "unless I can state the arguments against my position better than the people do who are supporting it."
+applies_when: when you are drifting toward one side of a contested question
+prescribes: argue the opposing case better than its advocates before claiming an opinion
+evidence: asserted-observation
+because: [berkshire.tenets.destroy-own-ideas]
+uses: []
+axes: []
+routes: []
+claims:
+falsifier:
+created: 2026-10-19
+---
+
+Source: USC Gould School of Law commencement address, 2007 (munger-usc-law-2007.txt). The principle is stated here in my own words; the quote is the author's.

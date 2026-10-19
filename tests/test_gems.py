@@ -122,6 +122,33 @@ class Tests(unittest.TestCase):
         (d / "gems" / "u" / "a" / "1.md").write_text(GEM.format(n=1, kind="procedure", page=1, quote="hello world", because="", axes="", opposes="").replace("id: t.a.1", "id: u.a.1"))
         self.assertEqual(gems.cmd_check(d), 1)
 
+    def _layered(self, tenet_extra="", tenet_because="foundation.f", tenet_layer="tenet"):
+        d = make_repo({"1": {}})
+        (d / "gems" / "schools.txt").write_text("t | T | x\n")
+        (d / "gems" / "foundation").mkdir()
+        (d / "gems" / "t" / "tenets").mkdir()
+        base = GEM.format(n=1, kind="procedure", page=1, quote="hello world", because="", axes="", opposes="")
+        (d / "gems" / "foundation" / "f.md").write_text(base.replace("id: t.a.1", "id: foundation.f").replace("level: top", "level: top\nlayer: foundation"))
+        tenet = base.replace("id: t.a.1", "id: t.tenets.x").replace("because: []", "because: [%s]" % tenet_because)
+        tenet = tenet.replace("level: top", "level: top\nlayer: %s\n%s" % (tenet_layer, tenet_extra))
+        (d / "gems" / "t" / "tenets" / "x.md").write_text(tenet)
+        return d
+
+    def test_derived_tenet_resting_on_foundation_is_valid(self):
+        self.assertEqual(gems.cmd_check(self._layered("grounding: derived")), 0)
+
+    def test_tenet_without_grounding_fails(self):
+        self.assertEqual(gems.cmd_check(self._layered("")), 1)
+
+    def test_derived_tenet_with_no_foundation_fails(self):
+        self.assertEqual(gems.cmd_check(self._layered("grounding: derived", tenet_because="")), 1)
+
+    def test_native_tenet_resting_on_foundation_fails(self):
+        self.assertEqual(gems.cmd_check(self._layered("grounding: native")), 1)
+
+    def test_layer_must_match_folder(self):
+        self.assertEqual(gems.cmd_check(self._layered("grounding: derived", tenet_layer="rule")), 1)
+
     def test_pending_ref_is_warning_not_error(self):
         d = make_repo({"1": {"because": "t.a.99"}})
         self.assertEqual(gems.cmd_check(d), 0)

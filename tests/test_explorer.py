@@ -28,6 +28,14 @@ class ExplorerTests(unittest.TestCase):
         d = make_repo({"1": {}})
         json.dumps(server.build_data(d))
 
+    def test_payload_names_schools_and_scopes_axes_to_them(self):
+        d = make_repo({"1": {}})
+        data = server.build_data(d)
+        self.assertIn("t", {s["id"] for s in data["schools"]})
+        self.assertIn("foundation", {s["id"] for s in data["schools"]})
+        self.assertTrue(all("school" in a for a in data["axes"]))
+        self.assertEqual(data["gems"][0]["school"], "t")
+
     def test_version_changes_when_a_gem_is_edited(self):
         d = make_repo({"1": {}})
         before = server.tree_version(d)

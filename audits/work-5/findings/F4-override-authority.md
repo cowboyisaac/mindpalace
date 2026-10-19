@@ -3,7 +3,7 @@ id: work5.F4
 class: unrouted-tension
 confidence: 0.7
 status: open
-gems: [dalio.work.5, dalio.work.5.5.b, dalio.work.5.5.d]
+gems: [dalio.rules.work.5, dalio.rules.work.5.5.b, dalio.rules.work.5.5.d]
 steelman: 5.5.d gives a test: pin down exactly what you disagree with, the risks of being wrong and your reasons, or defer. The intro says the Responsible Party must first try to resolve the dispute, and 5.5.b says an override is a bold bet that results will judge.
 routing_rule: Candidate: list the decision types where the vote binds and where the Responsible Party decides; have someone other than the Responsible Party judge whether the disagreement is articulated; set a minimum margin below which the Responsible Party may decide alone.
 ---

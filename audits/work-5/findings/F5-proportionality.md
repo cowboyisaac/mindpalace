@@ -3,7 +3,7 @@ id: work5.F5
 class: unrouted-tension
 confidence: 0.75
 status: open
-gems: [dalio.work.5.2.c, dalio.work.5.5.a, dalio.work.5.6, dalio.work.5.5]
+gems: [dalio.rules.work.5.2.c, dalio.rules.work.5.5.a, dalio.rules.work.5.6, dalio.rules.work.5.5]
 steelman: Dalio tells the reader to play probabilities (5.2.c), to know when to stop debating (5.5.a) and to go slowly only on important matters (5.6). Proportionality may be covered in Life 5 (weigh consequences, expected value), which this pilot did not read.
 routing_rule: Candidate: size testing and debate to expected loss. If the chance the dissenter is right times the cost if they are, exceeds the cost of the cheapest decisive test, run the test; set a time box when the decision window is finite; name who rules on what counts as important.
 ---

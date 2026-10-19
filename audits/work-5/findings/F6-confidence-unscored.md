@@ -3,7 +3,7 @@ id: work5.F6
 class: unrouted-tension
 confidence: 0.5
 status: open
-gems: [dalio.work.5.2.f, dalio.work.5.4.c, dalio.work.5.4.d]
+gems: [dalio.rules.work.5.2.f, dalio.rules.work.5.4.c, dalio.rules.work.5.4.d]
 steelman: 5.2.f is a communication norm, not a measurement rule. The appendix describes tools that collect reviews, tests and choices only in general terms, so confidence may be recorded somewhere it does not detail.
 routing_rule: Candidate: log each stated confidence with a resolvable claim and score it with a proper scoring rule, so that believability includes calibration and not only wins.
 ---

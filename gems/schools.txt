@@ -1,2 +1,7 @@
-# school id | name | what it is. Every school's gems live in gems/<id>/ and rest on gems/universal/.
-dalio | Ray Dalio, Principles | Radical truth, believability-weighted decisions, the 5-step loop. First school; treated as hypotheses to test.
+# school id | name | what it is | local source text (gitignored, optional)
+# gems/foundation/  = my own meta principles (shared by every school)
+# gems/<id>/tenets/ = the school's meta principles: what explains its rules (derived from the foundation, or native to the school)
+# gems/<id>/rules/  = the school's own concrete principles, quoted from its source
+# To add a school: add a line here, create gems/<id>/tenets and gems/<id>/rules, and (optionally) gems/<id>/axes.txt.
+dalio | Ray Dalio, Principles | Radical truth, believability-weighted decisions, the 5-step loop. Treated as hypotheses to test. | sources/principles.txt
+berkshire | Berkshire Hathaway | Buffett and Munger: own businesses with a margin of safety, stay inside a circle of competence, think with a latticework of mental models. Bootstrapped from primary texts; hypotheses to test. | sources/berkshire.txt
