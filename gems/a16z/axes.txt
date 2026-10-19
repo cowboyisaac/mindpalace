@@ -1,6 +1,4 @@
 # axis-name: pole | pole :: the plain question a reader is asking
 market-vs-people: market | people :: What decides whether a startup wins: the market, or the people who lead it?
 empower-vs-command: empower | command :: Do you let people decide and disagree, or decide for them without consensus?
-move-fast-vs-secure: move-fast | secure :: Do you push ahead and build, or slow down to verify and protect?
-solvable-vs-limits: solvable | limits :: Is every problem solvable with more technology, or are there provable limits?
 follow-vs-lead: follow | lead :: Do you follow what the market and the data pull you toward, or push past them?

@@ -156,7 +156,7 @@ Each school also has its own `axes.txt` (the tensions inside it), an `outline/<s
 
 To add a mind (a school): `python3 tools/new_school.py <id> "<Name>" "<what it is>" [--source sources/<id>.txt]` scaffolds `gems/<id>/{tenets,rules}`, a tension list, and its line in `gems/schools.txt`. Then write its tenets (derived ones with `because: [foundation....]`, native ones with a note on why they are not derivable) and its rules (a short quote, a `where` pointer or page, `because: [<id>.tenets....]`). A school with a local source text gets every quote checked against it. The browser picks the new school up automatically.
 
-Schools so far (counts from `gems.py usage`): `dalio` (Ray Dalio, *Principles*; 10 tenets, 29 rules written, 160 book principles placed), `berkshire` (Buffett and Munger; 11 tenets, 49 rules from the Owner's Manual, letters and talks), and `a16z` (Andreessen and Horowitz's public essays and a16z crypto researchers; 12 tenets, 41 rules; the two Horowitz books need your copies: `python3 tools/ingest.py book.pdf --school a16z --name hard-thing`). Every tenet and derivation is a first draft.
+Schools so far (counts from `gems.py usage`): `dalio` (Ray Dalio, *Principles*; 10 tenets, 29 rules written, 160 book principles placed), `berkshire` (Buffett and Munger; 11 tenets, 49 rules from the Owner's Manual, letters and talks), and `a16z` (Andreessen and Horowitz's public essays on startups, management and building; 9 tenets, 30 rules; general principles only, nothing specific to a technology such as blockchains or zero-knowledge proofs; the two Horowitz books need your copies: `python3 tools/ingest.py book.pdf --school a16z --name hard-thing`). Every tenet and derivation is a first draft.
 
 ## A gem
 

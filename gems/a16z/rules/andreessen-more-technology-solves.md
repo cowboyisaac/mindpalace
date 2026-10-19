@@ -13,10 +13,8 @@ prescribes: look first for a technological fix rather than retreat
 evidence: asserted-observation
 because: [a16z.tenets.technology-optimism]
 uses: []
-axes: [solvable-vs-limits:solvable]
+axes: []
 routes: []
-opposes:
-  - a16z.rules.bonneau-tradeoffs-can-be-proven: The manifesto says there is no material problem that cannot be solved with more technology. Christ and Bonneau report that no stateless blockchain scheme, however clever, is feasible without additional measures. This is not a direct contradiction, since another design might solve the underlying problem, but a provable impossibility is something the first claim leaves out.
 claims:
 falsifier:
 created: 2026-10-19

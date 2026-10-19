@@ -5,4 +5,4 @@
 # To add a school: add a line here, create gems/<id>/tenets and gems/<id>/rules, and (optionally) gems/<id>/axes.txt.
 dalio | Ray Dalio, Principles | Radical truth, believability-weighted decisions, the 5-step loop. Treated as hypotheses to test. | sources/principles.txt
 berkshire | Berkshire Hathaway | Buffett and Munger: own businesses with a margin of safety, stay inside a circle of competence, think with a latticework of mental models. Bootstrapped from primary texts; hypotheses to test. | sources/berkshire.txt
-a16z | a16z (Andreessen Horowitz) | Marc Andreessen and Ben Horowitz on startups, culture, building and technology, plus the firm's published research. Public writings only so far; the books need the owner's copies. Hypotheses to test. | sources/a16z.txt
+a16z | a16z (Andreessen Horowitz) | Marc Andreessen and Ben Horowitz on startups, management, culture and building. General philosophy and principles only; their technology-specific writing (for example on blockchains or zero-knowledge proofs) is left out. Public writings only so far; the books need the owner's copies. Hypotheses to test. | sources/a16z.txt
