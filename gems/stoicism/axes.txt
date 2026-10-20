@@ -1,0 +1,2 @@
+# axis-name: pole | pole :: the plain question a reader is asking
+virtue-alone-vs-plus: virtue-alone | virtue-plus :: Is virtue all that a good life needs, or do health and means also count?
