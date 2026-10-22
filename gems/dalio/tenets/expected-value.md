@@ -23,4 +23,4 @@ falsifier:
 created: 2026-10-19
 ---
 
-This is Dalio's 'what to do' question.
+This is Dalio's 'what to do' question, and it is Expected value in his voice: weigh each outcome by its probability and value instead of going with your gut. It adds only practical riders (write the rules down, keep them simple), which are not derived. An independent advocate and skeptic both found it follows directly from the foundation principle.

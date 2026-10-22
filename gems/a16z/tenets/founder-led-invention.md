@@ -21,4 +21,6 @@ falsifier: Professional CEOs find new product cycles as often as founding CEOs d
 created: 2026-10-19
 ---
 
+Closest foundation principle: none does real work; nearest is Expected value (put the scarce capability where it pays). What is left over: the empirical claim that founders find new products and managers exploit them.
+
 A claim about how organizations behave, drawn from Horowitz's experience. The foundation has nothing on who should run a company, so I mark it native. Draft: my derivation, not yet reviewed.

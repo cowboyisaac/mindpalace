@@ -21,4 +21,6 @@ falsifier:
 created: 2026-10-19
 ---
 
+Closest foundation principle: Pragmatic meaning and Trust testimony. What is left over: morale and crisis psychology, which the foundation does not cover.
+
 A leadership practice about morale and communication under stress, a commitment more than a derivation. The foundation does not address how a leader should carry a crisis, so I mark it native. Draft: my derivation, not yet reviewed.

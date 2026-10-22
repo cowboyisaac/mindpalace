@@ -21,6 +21,8 @@ falsifier: Incumbents that ignore a forecast technology shift do no worse than t
 created: 2026-10-19
 ---
 
+Closest foundation principle: Expected value. What is left over: the forecast that technology shifts are likely and being unprepared is costly, an empirical bet.
+
 Not derived from my foundation. It needs the premise that software shifts are likely and being unprepared costs more than preparing, an empirical bet about technology and markets. The foundation does not contain that premise, so this is the school's own commitment.
 
 Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

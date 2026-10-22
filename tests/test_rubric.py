@@ -147,7 +147,10 @@ class Tests(unittest.TestCase):
     def test_native_tenet_must_not_cite_a_foundation_principle(self):
         g = dict(GOOD_TENET, grounding="native", because=["foundation.bayes"])
         self.assertIn("grounding-explained", gemlint.lint_gem(g, {"foundation.bayes": {}}))
-        self.assertNotIn("grounding-explained", gemlint.lint_gem(dict(g, because=[]), {}))
+        native_ok = dict(g, because=[], _body="Closest foundation principle: Bayesian. What is left over: a value the foundation does not supply, stated at some length here.")
+        self.assertNotIn("grounding-explained", gemlint.lint_gem(native_ok, {}))
+        native_silent = dict(g, because=[], _body="It is the school's own commitment and not derivable from the foundation as it stands today at all.")
+        self.assertIn("grounding-explained", gemlint.lint_gem(native_silent, {}))
 
     def test_lint_all_runs_on_the_real_palace_and_summary_prints(self):
         flagged = gemlint.lint_all(ROOT)

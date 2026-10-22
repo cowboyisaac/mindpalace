@@ -21,6 +21,8 @@ falsifier: People who rehearse loss or hardship in advance are no less shaken wh
 created: 2026-10-20
 ---
 
+Closest foundation principle: Survival first (know the worst you can absorb and decide in advance how you would act). What is left over: the premise that rehearsing loss blunts its harm, and the value placed on equanimity.
+
 Not derived from my foundation. Survival first supports knowing your worst case, but not the empirical premise this tenet needs, that rehearsing a loss blunts its harm.
 
 Draft (2026-10-20): my reading of the Stoic texts and my derivation; not yet checked by the owner.

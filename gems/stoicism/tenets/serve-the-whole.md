@@ -21,6 +21,8 @@ falsifier:
 created: 2026-10-20
 ---
 
+Closest foundation principle: Expected value (whose good counts is its free parameter). What is left over: the value that the common good counts, grounded in a claim about a rational whole.
+
 Not derived from my foundation. It is a value commitment about what you owe others; the foundation does not say whose good counts.
 
 The rules show Stoic variants that this tenet flattens: Hierocles' graded circles of concern and Cicero's order of duties.

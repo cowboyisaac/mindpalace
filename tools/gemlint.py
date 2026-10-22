@@ -93,7 +93,9 @@ def _grounding_explained(g, layer, gems):
     found = [d for d in (g.get("because") or []) if d.startswith("foundation.") and (not gems or d in gems)]
     if gr not in G.GROUNDING or _wc(g.get("_body")) < 12:
         return True
-    return (gr == "derived") != bool(found)
+    if (gr == "derived") != bool(found):
+        return True
+    return gr == "native" and not re.search(r"closest foundation principle\s*:", _s(g, "_body"), re.I)
 
 
 def _evidence_backed(g, layer, gems):

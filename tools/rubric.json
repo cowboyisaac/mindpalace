@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "criteria": [
     {
       "id": "one-claim",
@@ -232,7 +232,7 @@
       "applies": [
         "tenet"
       ],
-      "why": "A derived tenet must say which foundation principle it rests on and why, and a native one must say why it is not derivable, or the derivation is only a label.",
+      "why": "A derived tenet must say which foundation principle it rests on and why, and a native one must start by naming the closest foundation principle and what is left over that the foundation does not supply. Otherwise a derivation is only a label, and a link left out is an accident instead of a considered choice.",
       "check": "mechanical",
       "good": {
         "text": "Derived: \"Your estimate of value is itself uncertain (Bayesian), and a wrong estimate must not be able to ruin you (survival)...\" and it cites both foundation principles.",

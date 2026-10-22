@@ -23,4 +23,6 @@ falsifier:
 created: 2026-10-19
 ---
 
+Closest foundation principle: Expected value (what you value is its free parameter). What is left over: the value itself: what Dalio chose to want from work and relationships.
+
 The free parameter. The universal roots say how to pursue what you want, not what to want; this is what Dalio chose to want.

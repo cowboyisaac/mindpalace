@@ -22,6 +22,8 @@ falsifier:
 created: 2026-10-20
 ---
 
+Closest foundation principle: Expected value (opportunity cost: time is the binding budget). What is left over: the attention stance and the standard of what is worth a short life.
+
 Not derived from my foundation. It is a stance about attention and the use of a short life; the foundation says how to reason and choose, not what to keep in mind.
 
 The three rules on leaving life concern when departure is permitted and are filed here provisionally; they do not concern spending a short life well.

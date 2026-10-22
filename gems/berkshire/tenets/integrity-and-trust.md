@@ -21,4 +21,6 @@ falsifier:
 created: 2026-10-19
 ---
 
+Closest foundation principle: Trust testimony (who is cheaper to rely on). What is left over: 'be honest yourself whatever the payoff', which is a value.
+
 This sets who you are willing to deal with, a choice of goals and character that the foundation does not make. A part of it could be argued from source reliability (trusted sources are cheaper to rely on), but Buffett states it as a commitment independent of payoff, so I mark it native. Draft: my derivation, not yet reviewed.

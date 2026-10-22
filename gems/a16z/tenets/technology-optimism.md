@@ -21,4 +21,6 @@ falsifier:
 created: 2026-10-19
 ---
 
+Closest foundation principle: Expected value. What is left over: a value and a faith that building a better thing solves most problems.
+
 A faith about the world, stated in a manifesto, and a value. The foundation says how to weigh evidence about a technology, not that technology is good, so I mark it native. It pulls against the survival principle; see the clash with the security-first rule. Draft: my derivation, not yet reviewed.

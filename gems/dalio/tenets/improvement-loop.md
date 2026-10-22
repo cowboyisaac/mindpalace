@@ -6,7 +6,7 @@ plain: Set a goal, find what is blocking you, fix the root cause, repeat. Every 
 layer: tenet
 grounding: derived
 status: proposed
-doubt: 0.50 :: Kept as derived with a stated extra premise. It is a thin framing, and the goal step is a value.
+doubt: 0.55 :: Thin framing; the goal step is a value and problems having findable root causes is a premise.
 kind: heuristic
 provenance: dalio
 ref: Tenet 2
@@ -15,7 +15,7 @@ quote: "Your evolutionary process can be described as a 5-Step Process for getti
 applies_when: you want to get somewhere and something is in the way
 prescribes: set a goal, notice problems, diagnose root causes, design a fix and do it, and turn the pain of each failure into a lesson (pain plus reflection equals progress)
 evidence: none
-because: [foundation.bayes, foundation.decision]
+because: [foundation.bayes, foundation.decision, foundation.reality-decides]
 uses: []
 axes: []
 routes: []
@@ -28,4 +28,6 @@ Learning from prediction error (update) plus acting to improve (decide), run rep
 
 Extra premise (stated after an independent read): problems have findable root causes and a repeated update-and-act cycle is the right procedure; the goal step is a value.
 
-Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.
+Failure is the world's clear feedback on the real goal (Reality decides); the goal step stays a value.
+
+Draft (2026-10-22): re-checked by an advocate and a skeptic reading independently; not yet checked by the owner.

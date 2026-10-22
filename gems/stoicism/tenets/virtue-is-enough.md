@@ -21,6 +21,8 @@ falsifier:
 created: 2026-10-20
 ---
 
+Closest foundation principle: Expected value (what you value is its free parameter). What is left over: the value that virtue is the only good.
+
 Not derived from my foundation. It is the central Stoic value commitment, a claim about what is good, which the foundation (about belief and choice, not about what to want) does not make.
 
 The rules show Stoic variants that this tenet flattens: Panaetius and Posidonius, as reported by Diogenes Laertius, deny that virtue is self-sufficing (see the recorded tension).

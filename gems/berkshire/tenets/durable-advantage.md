@@ -21,6 +21,8 @@ falsifier: Businesses with durable advantages earn no better return on the price
 created: 2026-10-19
 ---
 
+Closest foundation principle: Expected value (through Bayesian's assumption that outcomes can be estimated). What is left over: the claim that predictable, protected businesses with honest managers pay after price.
+
 Not derived from my foundation. It needs the premise that predictable businesses with a protected position and honest managers beat other options after price; a strategy commitment, since expected value does not prefer predictability. The foundation does not contain that premise, so this is the school's own commitment.
 
 Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.

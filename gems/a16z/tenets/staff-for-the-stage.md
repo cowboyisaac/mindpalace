@@ -21,4 +21,6 @@ falsifier: Hiring for the next nine months produces better outcomes than hiring 
 created: 2026-10-19
 ---
 
+Closest foundation principle: Suspect your favorites (cover what you are bad at). What is left over: organizational rules of thumb, including the nine-month horizon, which cannot be derived.
+
 These are management rules drawn from experience running companies. The foundation says nothing about hiring or teams, and I cannot derive a figure such as nine months from it, so I mark this native. Draft: my derivation, not yet reviewed.

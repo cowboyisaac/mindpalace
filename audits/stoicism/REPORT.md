@@ -8,7 +8,7 @@ Authors in public-domain English translation: Epictetus, Enchiridion (Carter) an
 
 ## Result
 
-10 tenets (2 derived, 8 native), 49 rules, 1 recorded tension, 0 clashes.
+10 tenets (3 derived, 7 native after the later two-sided re-check, in which Accept what is became derived again), 49 rules, 1 recorded tension, 0 clashes.
 
 - **Derivations.** 3 were claimed derived; the reader found 1 followed, 1 followed with a plain extra premise, and 1 had the wrong parent. "Accept what is" became native. "Test impressions" gained Bayesian as a parent. "Process, not result" stays derived (0.75) with the line that the stronger Stoic claim, that outcomes are indifferent, is a value and not derived. Two natives were partly derivable (the effort-allocation half of "Up to you", the delay-and-test half of "Tame the passions"); their notes now say which half is native. Overlap between tenets was the main structural finding.
 - **Rules.** 34 of 49 were fine. Eight rules were misfiled, mostly Marcus, Seneca and Epictetus lines about judgment filed under the author's topic and not the mechanism the line states; paraphrases that turned a definition or description into an imperative were corrected. Applied at 0.5 and above: 8 fixes. Flagged unsure, not rewritten (0.35 to 0.45): 3 rules. Left unchanged (0.3 and below): 5 rules.

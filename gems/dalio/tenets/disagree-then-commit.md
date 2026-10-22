@@ -6,7 +6,6 @@ plain: Argue it out to find the truth, then once it is decided, everyone pulls t
 layer: tenet
 grounding: derived
 status: proposed
-doubt: 0.55 :: Kept as derived with a stated extra premise. The commit norm does not follow from the foundation.
 kind: heuristic
 provenance: dalio
 ref: Tenet 8
@@ -15,7 +14,7 @@ quote: "Have thoughtful disagreements where there are quality back-and-forths in
 applies_when: people see the same facts differently
 prescribes: argue to understand rather than to win, get in sync where you can, use the agreed way of deciding where you cannot, and then everyone gets behind the decision
 evidence: none
-because: [foundation.bayes, foundation.decision]
+because: [foundation.bayes, foundation.decision, foundation.hear-the-other-side]
 uses: []
 axes: []
 routes: []
@@ -28,4 +27,6 @@ A disagreement is evidence about your own estimate; once more discussion is not 
 
 Extra premise (stated after an independent read): once a decision is made, unified action beats continued dissent; the agreed decision rule is Dalio's addition.
 
-Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.
+Hear both sides supplies the 'argue it out to understand' half; the commit norm stays an extra domain premise.
+
+Draft (2026-10-22): re-checked by an advocate and a skeptic reading independently; not yet checked by the owner.

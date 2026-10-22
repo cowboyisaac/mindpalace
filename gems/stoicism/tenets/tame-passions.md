@@ -22,6 +22,8 @@ falsifier: People who restrain anger and fear before acting on them decide no be
 created: 2026-10-20
 ---
 
+Closest foundation principle: Suspect your favorites (the mind favors what flatters or frightens it). What is left over: how much feeling is fitting, on which the Stoics differ.
+
 Not derived from my foundation as a whole. The delay-and-test half (pause, ask what judgment the feeling rests on, let reason decide) follows from Suspect your favorites and Expected value plus the premise that strong feeling degrades judgment. The native half is the stance on what to do with feelings, which the rules show differently: Seneca allows moderate grief and says not mourning is better, Epictetus asks for more, and Diogenes Laertius reports that the wise man feels no fear.
 
 Draft (2026-10-20): revised after an independent read; not yet checked by the owner.

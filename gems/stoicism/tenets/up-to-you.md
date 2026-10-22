@@ -22,6 +22,8 @@ falsifier: People who concentrate effort and concern on what is up to them end u
 created: 2026-10-20
 ---
 
+Closest foundation principle: Expected value (put effort where it changes outcomes). What is left over: the strong dichotomy: body, property and reputation are not yours and concern belongs only to your own judgments, a classification and a value.
+
 Not derived from my foundation as a whole. The effort-allocation half (spend effort where it can change outcomes) follows from Expected value. The native residue is the strong dichotomy: body, property and reputation are not yours, and concern belongs only to your own judgments. That is a value and a classification, and as stated it is empirically contestable, since health and wealth are partly within reach of your effort.
 
 Draft (2026-10-20): revised after an independent read; not yet checked by the owner.

@@ -21,6 +21,8 @@ falsifier: Startups in large markets with weak teams and products do not outperf
 created: 2026-10-19
 ---
 
+Closest foundation principle: Reality decides (reaching product/market fit is its feedback half). What is left over: the empirical claim that the market outweighs team and product.
+
 Not derived from my foundation. It needs the premise that market size and pull have the widest range of outcomes and so outweigh team and product; Andreessen's claim from experience, not a measurement. The foundation does not contain that premise, so this is the school's own commitment.
 
 Draft (2026-10-19): revised after an independent read of whether this follows from my foundation; not yet checked by the owner.
