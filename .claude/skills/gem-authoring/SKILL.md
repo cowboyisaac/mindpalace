@@ -23,6 +23,11 @@ description: Use when writing, reviewing or editing a gem, tenet, rule or founda
 4. **Check it.** `python3 tools/gemlint.py --gem ID` for the mechanical rubric, then `sh tools/verify.sh` (structure, every quote, all tests). Do not commit until both are clean.
 5. **Judgments are drafts.** Which tenet a rule follows from, whether a quote really supports the claim, whether two gems clash: say it is a judgment, label it a draft, and ask the owner to review. Do not spend model effort on what a script can decide.
 
+## Two quote traps, from the Stoic and Naval audits
+
+- **A quote that cannot stand alone.** A quote that opens with a pronoun or connective ("But that only works...", "They're just reading you...", "To summarize the fourth type:") may leave its referent outside the 25 words, so the rule says more or less than the author did. Check each such quote in its paragraph and requote from the sentence that names the subject. Do not lint this: self-contained sentences like "It is far better to weight the opinions of more capable decision makers" start with "It" and are fine.
+- **The wrong speaker.** In an interview or edited conversation a quote can be the interviewer's summary and not the author's words (Nivi's "stirring the pot" line filed as Naval's). For transcripts, find the nearest preceding speaker label before accepting a quote, and mark conversation transcripts `source_kind: transcript`, never primary.
+
 ## Writing a clash (`opposes:`)
 
 A clash passing `gems.py check` only means the structure is valid: two gems sit on opposite poles of an axis. It says nothing about whether they actually contradict. Before asserting one, run this test on the surrounding source text, not only the 25-word quotes:

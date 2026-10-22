@@ -87,10 +87,10 @@ def chunks(text: str):
         for c in pieces:
             w = len(c.split())
             if buf and words + w > 180:
-                yield (str(i) if paged else "", " ".join(buf)); buf, words = [], 0
+                yield (str(i) if paged else "", "\n".join(buf)); buf, words = [], 0
             buf.append(c); words += w
         if buf:
-            yield (str(i) if paged else "", " ".join(buf))
+            yield (str(i) if paged else "", "\n".join(buf))
 
 
 def _sig(p: Path) -> str:
@@ -169,11 +169,12 @@ def _normalised(path: str) -> str:
 
 def _spans(raw: str, qtok: set, maxw: int) -> list:
     out = []
-    for s in re.split(r"(?<=[.!?;])\s+(?=[\"“'‘(A-Z0-9])", raw):
+    for s in re.split(r"(?<=[.!?;:])\s+(?=[\"“'‘(A-Z0-9])|\n+", raw):
+        s = re.sub(r"^(?:Naval|Nivi|Brett Hall|Brett|Tim Ferriss|Tim):\s*", "", s)
         words = s.split()
         if not words:
             continue
-        cands = [words] if len(words) <= maxw else [words[i:i + maxw] for i in range(0, len(words) - maxw + 1, 2)]
+        cands = [words] if len(words) <= maxw else [words[i:i + maxw] for i in range(0, len(words) - maxw + 1)]
         for w in cands:
             toks = set(re.findall(r"[a-z0-9]+", " ".join(w).lower()))
             hit = len(qtok & toks)

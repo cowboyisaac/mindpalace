@@ -49,6 +49,14 @@ class SearchTests(unittest.TestCase):
         self.assertLessEqual(len(top.split()), 25)
         self.assertIn(gems.norm(top), gems.norm(TEXT))
 
+    def test_quote_spans_do_not_merge_a_heading_into_the_next_sentence(self):
+        text = "Take Accountability to Earn Equity\n\nApr 13 2019\n\nNaval: Accountability is important because it brings leverage.\n\nHe said: What is true for one is not true for many.\n"
+        raw = next(search.chunks(text))[1]
+        spans = [t for _, t in search._spans(raw, {"accountability", "leverage", "true", "many"}, 25)]
+        self.assertIn("Accountability is important because it brings leverage.", spans)
+        self.assertIn("What is true for one is not true for many.", spans)
+        self.assertFalse(any("Apr 13 2019" in t or t.startswith("Naval:") for t in spans))
+
     def test_index_refreshes_when_a_source_changes(self):
         d = repo_with_source()
         self.assertEqual(search.search(d, "gardens", kind="source")[0]["name"], "essay")
