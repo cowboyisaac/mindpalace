@@ -260,6 +260,9 @@ function setCtx(ctx, view, keepSel) {
   setView(S.view);
 }
 
+function aboutHead(t) { const m = String(t || '').match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(t || ''); }
+function aboutRest(t) { return String(t || '').slice(aboutHead(t).length).trim(); }
+
 function renderChrome() {
   if (!S.full) return;
   const schools = schoolList();
@@ -288,7 +291,7 @@ function renderChrome() {
   } else {
     const s = schools.find(x => x.id === S.ctx) || {};
     const used = S.data.gems.filter(g => g.layer === 'foundation').length;
-    bar.innerHTML = `<div class="ctxmain"><b>You are in: ${esc(s.name || S.ctx)}.</b> <span class="sub">${esc(s.about || '')}</span></div>
+    bar.innerHTML = `<div class="ctxmain"><b>You are in: ${esc(s.name || S.ctx)}.</b> <span class="sub">${esc(aboutHead(s.about))}</span>${aboutRest(s.about) ? `<details class="aboutmore"><summary class="sub">Sources and what is left out</summary><p class="sub">${esc(aboutRest(s.about))}</p></details>` : ''}</div>
       <div class="path" aria-label="How the layers connect">
         <button class="step" data-ctx="me"><i>1</i> My principles <small>${used} used here</small></button><span class="arr">›</span>
         <button class="step ${S.view === 'tenets' ? 'on' : ''}" data-view="tenets"><i>2</i> ${esc(s.name.split(',')[0].split(' (')[0])} tenets</button><span class="arr">›</span>
